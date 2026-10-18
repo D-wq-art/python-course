@@ -1,97 +1,578 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Python с нуля — Курс программирования</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
-    </style>
-    <script>
-      // 在 React 加载前立即设置主题，避免闪烁
-      (function () {
-        const isInIframe = window.self !== window.top;
-
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
-
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
-        }
-      })();
-    </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PY//GENESIS — неоновый тренажёр Python · Полная версия</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06060e;--panel:#0c0c18;--line:#1c1c30;--cyan:#00f0ff;--mag:#ff2bd6;--pur:#8a4bff;--grn:#3dff8f;--amb:#ffb347;--txt:#dfe6ff;--dim:#8b93b8;--mono:'JetBrains Mono',monospace;--disp:'Orbitron',sans-serif;--body:'Rajdhani',sans-serif}
+.light{--bg:#f5f5f7;--panel:#ffffff;--line:#e0e0e8;--cyan:#0891b2;--mag:#db2777;--pur:#7c3aed;--grn:#059669;--amb:#d97706;--txt:#1a1a1a;--dim:#6b7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--body);font-size:17px;overflow-x:hidden;transition:background .3s,color .3s}
+.floor{position:fixed;left:0;right:0;bottom:0;height:46vh;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,rgba(0,240,255,.13) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(255,43,214,.11) 0 1px,transparent 1px 44px);transform:perspective(500px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(to top,#000 20%,transparent);animation:grid 3s linear infinite}
+.light .floor{background:repeating-linear-gradient(90deg,rgba(8,145,178,.08) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(219,39,119,.06) 0 1px,transparent 1px 44px)}
+@keyframes grid{to{background-position:0 44px,0 44px}}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px 5vw;background:rgba(6,6,14,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.light nav{background:rgba(255,255,255,.92)}
+.logo{font-family:var(--disp);font-weight:900;font-size:20px;color:#fff;text-shadow:0 0 14px var(--cyan)}
+.light .logo{color:#1a1a1a;text-shadow:none}
+.logo b{color:var(--cyan)}
+nav a{color:var(--dim);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{color:var(--cyan)}
+.theme-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--txt);background:transparent;cursor:pointer;display:grid;place-items:center;font-size:18px;transition:.2s}
+.theme-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn{font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:1px;padding:12px 26px;border-radius:8px;cursor:pointer;background:rgba(0,240,255,.06);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.3),inset 0 0 12px rgba(0,240,255,.1);transition:.2s}
+.btn:hover{background:rgba(0,240,255,.16);box-shadow:0 0 26px rgba(0,240,255,.5)}
+.btn.mag{border-color:var(--mag);color:var(--mag);background:rgba(255,43,214,.06);box-shadow:0 0 16px rgba(255,43,214,.3)}
+.btn.grn{border-color:var(--grn);color:var(--grn);background:rgba(61,255,143,.06);box-shadow:0 0 16px rgba(61,255,143,.3)}
+.btn.sm{padding:7px 14px;font-size:12px}
+main{position:relative;z-index:1}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:60px 6vw 30px;min-height:76vh}
+h1.gl{font-family:var(--disp);font-size:clamp(38px,6vw,74px);line-height:.95;color:#fff;position:relative;text-shadow:0 0 20px rgba(0,240,255,.5)}
+.light h1.gl{color:#1a1a1a;text-shadow:none}
+h1.gl::before,h1.gl::after{content:attr(data-text);position:absolute;inset:0}
+h1.gl::before{color:var(--mag);clip-path:inset(0 0 62% 0);animation:gl1 2.4s infinite steps(2)}
+h1.gl::after{color:var(--cyan);clip-path:inset(58% 0 0 0);animation:gl2 3.1s infinite steps(2)}
+@keyframes gl1{0%,92%{transform:none;opacity:0}94%{transform:translate(-3px,-2px);opacity:.8}98%{transform:translate(2px,1px);opacity:.6}}
+@keyframes gl2{0%,90%{transform:none;opacity:0}93%{transform:translate(3px,2px);opacity:.8}97%{transform:translate(-2px,-1px);opacity:.6}}
+.tag{color:var(--dim);font-size:19px;max-width:520px;margin:18px 0 26px}
+.stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap}
+.stat b{font-family:var(--disp);font-size:26px;color:var(--cyan);display:block}
+.stat span{color:var(--dim);font-size:14px}
+.machine{position:relative}
+.term{background:#0a0a16;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 0 34px rgba(138,75,255,.28)}
+.light .term{background:#1a1a1a}
+.term header{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.term header i{width:10px;height:10px;border-radius:50%}
+.term pre{font:13px/1.7 var(--mono);padding:14px;min-height:180px;white-space:pre-wrap}
+.eq{display:flex;gap:5px;align-items:flex-end;height:52px;margin:26px 4px 0}
+.eq i{width:8px;background:linear-gradient(to top,var(--mag),var(--cyan));box-shadow:0 0 8px rgba(255,43,214,.5);animation:eq 1s ease-in-out infinite alternate}
+.eq i:nth-child(2n){animation-delay:.2s}.eq i:nth-child(3n){animation-delay:.4s}.eq i:nth-child(5n){animation-delay:.6s}
+@keyframes eq{from{height:14%}to{height:100%}}
+.torus{position:absolute;right:-26px;top:30%;width:118px;height:118px;border:10px solid var(--mag);border-radius:50%;box-shadow:0 0 26px var(--mag),inset 0 0 18px rgba(255,43,214,.6);animation:spin 6s linear infinite;opacity:.85}
+@keyframes spin{from{transform:rotateX(66deg) rotateZ(0)}to{transform:rotateX(66deg) rotateZ(360deg)}}
+.cube{position:absolute;width:32px;height:32px;background:linear-gradient(135deg,var(--pur),var(--cyan));opacity:.45;transform:rotate(45deg);animation:fl 5s ease-in-out infinite}
+.cube.c2{right:8%;bottom:-30px;animation-delay:1.2s}.cube.c3{left:-14px;top:-18px;width:22px;height:22px;animation-delay:2s}
+@keyframes fl{50%{translate:0 -14px}}
+.sec{padding:56px 6vw}
+.sec h2{font-family:var(--disp);font-size:clamp(22px,3vw,36px);color:#fff}
+.light .sec h2{color:#1a1a1a}
+.sec h2 em{font-style:normal;color:var(--cyan);text-shadow:0 0 16px var(--cyan)}
+.light .sec h2 em{text-shadow:none}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:24px}
+.mod{background:linear-gradient(180deg,rgba(138,75,255,.07),transparent);border:1px solid var(--line);border-radius:12px;padding:16px;transition:.25s;cursor:pointer}
+.mod:hover{transform:translateY(-4px);border-color:var(--mc);box-shadow:0 0 20px color-mix(in srgb,var(--mc) 40%,transparent)}
+.mod h3{font-family:var(--disp);font-size:14px;color:var(--mc)}
+.mod p{color:var(--dim);font-size:14px;margin:6px 0}
+.mod ul{list-style:none;color:var(--dim);font-size:14px;margin:8px 0}
+.mod li::before{content:'▸ ';color:var(--mc)}
+.chip{font:700 11px var(--mono);padding:3px 9px;border-radius:20px;border:1px solid var(--mc);color:var(--mc)}
+.bar{height:6px;background:#151527;border-radius:4px;margin-top:10px;overflow:hidden}
+.light .bar{background:#e5e7eb}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 10px var(--cyan);transition:.4s}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}
+.how div{border:1px solid var(--line);border-radius:12px;padding:18px;background:rgba(12,12,24,.6)}
+.light .how div{background:#ffffff}
+.how b{font-family:var(--disp);color:var(--cyan);font-size:15px}
+.how p{color:var(--dim);font-size:15px;margin-top:8px}
+.hubtop{display:flex;justify-content:center;align-items:center;gap:22px;padding:30px 4vw 4px}
+.magbtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,240,255,.06);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 12px rgba(0,240,255,.3);transition:.2s}
+.magbtn:hover{background:rgba(0,240,255,.15);box-shadow:0 0 20px rgba(0,240,255,.5)}
+.searchbar{max-width:760px;margin:12px auto 0;padding:0 4vw;display:none;gap:10px}
+.searchbar.open{display:flex}
+input.search{flex:1;background:#0d0d1c;border:1px solid var(--line);border-radius:8px;color:var(--txt);font:16px var(--body);padding:10px 14px;outline:none}
+.light input.search{background:#f9fafb;border-color:#d1d5db}
+input.search:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.25)}
+.topics{max-width:760px;margin:18px auto 0;padding:0 4vw 90px}
+.topics h4{font:700 11px var(--mono);letter-spacing:1px;color:var(--pur);margin:16px 4px 6px}
+.topic{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:rgba(12,12,24,.5);color:var(--dim);font-size:16px;transition:.15s}
+.light .topic{background:#ffffff}
+.topic:hover{border-color:var(--cyan);color:var(--txt)}
+.topic.done{color:var(--grn)}
+.topic.cur{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.25)}
+.topic.lock{opacity:.45;cursor:not-allowed}
+.suggest{border:1px dashed var(--mag);border-radius:12px;padding:22px;text-align:center;margin:20px 0;color:var(--dim);background:rgba(255,43,214,.04)}
+.suggest .dimsmall{font-size:13px;margin-top:12px}
+.stats-view{max-width:860px;margin:30px auto;padding:0 4vw}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:24px}
+.stat-card{border:1px solid var(--line);border-radius:12px;padding:18px;background:rgba(12,12,24,.5)}
+.light .stat-card{background:#ffffff}
+.stat-card h4{font-family:var(--disp);font-size:13px;color:var(--mc);margin-bottom:8px}
+.stat-card .num{font-family:var(--disp);font-size:28px;color:var(--cyan);margin:4px 0}
+.stat-card .bar{margin-top:10px}
+.lesson{padding:26px 4vw 90px;max-width:920px;margin:0 auto}
+.lesson h2{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:4px}
+.light .lesson h2{color:#1a1a1a}
+.theory p{margin:10px 0;font-size:17px}
+.theory code,.goal code{font:14px var(--mono);color:var(--amb);background:#12122a;padding:2px 6px;border-radius:5px}
+.light .theory code,.light .goal code{background:#f3f4f6;color:#d97706}
+.theory ul{margin:8px 0 8px 24px;color:var(--dim)}
+.theory li{margin:4px 0}
+.note{border-left:3px solid var(--pur);background:rgba(138,75,255,.08);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0;font-size:15px}
+.block{margin:20px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0a0a16}
+.light .block{background:#ffffff}
+.block>header{padding:9px 14px;font:700 12px var(--mono);letter-spacing:1px;color:var(--dim);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+pre.code,textarea.ed,pre.out{font:14px/1.65 var(--mono);padding:14px;width:100%;background:transparent;color:var(--txt)}
+pre.code{margin:0}
+textarea.ed{resize:vertical;min-height:150px;outline:none;border:none;display:block}
+textarea.stdin{font:13px var(--mono);background:#0d0d1c;color:var(--dim);border:none;border-top:1px dashed var(--line);padding:8px 14px;width:100%;outline:none;resize:vertical;min-height:34px}
+.light textarea.stdin{background:#f9fafb;border-color:#d1d5db}
+pre.out{min-height:40px;color:var(--grn);white-space:pre-wrap;border-top:1px solid var(--line)}
+.err{color:#ff5470}
+.btns{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.kw{color:var(--mag)}.st{color:var(--grn)}.nu{color:var(--amb)}.bi{color:var(--cyan)}.cm{color:#5b6285;font-style:italic}
+.goal{margin:12px 2px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#0d0d1c;color:var(--txt);cursor:pointer;font:16px var(--body)}
+.light .opt{background:#f9fafb}
+.opt:hover{border-color:var(--cyan)}
+.opt.ok{border-color:var(--grn);box-shadow:0 0 12px rgba(61,255,143,.35)}
+.opt.bad{border-color:#ff5470;opacity:.7}
+.why{font-size:14px;color:var(--dim);margin:4px 4px 10px}
+.arcade{max-width:860px;margin:30px auto;border:1px solid var(--mag);border-radius:14px;box-shadow:0 0 30px rgba(255,43,214,.25),inset 0 0 40px rgba(255,43,214,.05);padding:26px;background:rgba(10,10,22,.88)}
+.light .arcade{background:#ffffff;border-color:var(--mag)}
+.hearts{color:var(--mag);font-size:20px;letter-spacing:4px;text-shadow:0 0 10px var(--mag)}
+.score{font:700 14px var(--mono);color:var(--cyan)}
+.how-to{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:rgba(12,12,24,.5)}
+.light .how-to{background:#f9fafb}
+.how-to h3{font-family:var(--disp);color:var(--mag);margin-bottom:12px}
+.how-to p{margin:8px 0;color:var(--dim)}
+.how-to ul{margin:10px 0 10px 24px;color:var(--dim)}
+.how-to li{margin:6px 0}
+.how-to b{color:var(--cyan)}
+.tab-btns{display:flex;gap:10px;margin-bottom:20px}
+.tab-btn{flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--dim);cursor:pointer;font:700 14px var(--mono);transition:.2s}
+.tab-btn.active{border-color:var(--mag);color:var(--mag);background:rgba(255,43,214,.08)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(90px);transition:.35s;background:#0c0c18;border:1px solid var(--grn);color:var(--grn);padding:12px 22px;border-radius:10px;font:700 14px var(--mono);box-shadow:0 0 20px rgba(61,255,143,.4);z-index:50;opacity:0}
+.light #toast{background:#ffffff;border-color:var(--grn)}
+#toast.show{transform:translateX(-50%);opacity:1}
+#toast.bad{border-color:#ff5470;color:#ff5470;box-shadow:0 0 20px rgba(255,84,112,.4)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="floor"></div>
+<nav>
+  <div class="logo">PY<b>//</b>GENESIS</div>
+  <a href="#program" onclick="show('landing')">Программа</a>
+  <a href="#how" onclick="show('landing')">Как учим</a>
+  <a href="#" onclick="openStats();return false">Статистика</a>
+  <a href="#" onclick="openGame();return false">Аркада</a>
+  <button class="theme-btn" onclick="toggleTheme()" title="Переключить тему" id="themeBtn">🌙</button>
+  <button class="btn sm" onclick="openApp()">Продолжить</button>
+</nav>
+<main>
+<section id="view-landing">
+  <div class="hero">
+    <div>
+      <h1 class="gl" data-text="PY//GENESIS">PY//GENESIS</h1>
+      <p class="tag">Неоновый тренажёр Python: пишешь настоящий код в браузере с первого урока. От <code>print()</code> до выпускного квеста — по школьной программе, шаг за шагом.</p>
+      <button class="btn" onclick="openApp()">НАЧАТЬ ОБУЧЕНИЕ</button>
+      <button class="btn mag" onclick="openGame()">АРКАДА: BUG HUNTER</button>
+      <div class="stats">
+        <div class="stat"><b id="stL">0</b><span>тем и задач</span></div>
+        <div class="stat"><b>9</b><span>модулей до выпуска</span></div>
+        <div class="stat"><b>100%</b><span>прогресс в браузере</span></div>
+      </div>
+    </div>
+    <div class="machine">
+      <div class="term"><header><i style="background:var(--mag)"></i><i style="background:var(--amb)"></i><i style="background:var(--grn)"></i></header><pre id="heroCode"></pre></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="torus"></div><div class="cube"></div><div class="cube c2"></div><div class="cube c3"></div>
+    </div>
+  </div>
+  <section class="sec" id="program"><h2>ПРОГРАММА · <em>9 МОДУЛЕЙ</em></h2><div class="mods" id="mods"></div></section>
+  <section class="sec" id="how"><h2>КАК УЧИМ · <em>ПРАКТИКА В КАЖДОЙ ТЕМЕ</em></h2>
+    <div class="how">
+      <div><b>RUNNER В БРАУЗЕРЕ</b><p>Настоящий Python 3 (Pyodide): запускай примеры и свой код кнопкой, смотри вывод и ошибки как в терминале.</p></div>
+      <div><b>2-3 ЗАДАЧИ НА ТЕМУ</b><p>Каждая тема заканчивается простыми задачами с автопроверкой: ввод-вывод, вычисления, преобразования.</p></div>
+      <div><b>ЗАЧЕМ АРКАДА</b><p>Уроки учат писать код, а аркада «Bug Hunter» учит видеть ошибки до запуска: лишний отступ, пропущенное двоеточие, str вместо int, выход за границу списка. Это те же правила, что проверяет интерпретатор, только ошибаться здесь безопасно, а счёт показывает твою внимательность.</p></div>
+      <div><b>СПИСОК ТЕМ И ПОИСК</b><p>После «Начать обучение» открывается список всех тем с кругом прогресса наверху. Лупа рядом с кругом открывает поиск по названиям тем; если такой темы ещё нет — кнопка предложит добавить её в план курса.</p></div>
+    </div>
+  </section>
+</section>
+<section id="view-app" hidden><div id="appInner"></div></section>
+<section id="view-game" hidden><div class="arcade" id="arcade"></div></section>
+<section id="view-stats" hidden><div class="stats-view" id="statsInner"></div></section>
+</main>
+<div id="toast"></div>
+<script>
+/* ========== ДАННЫЕ КУРСА ========== */
+const COURSE=[
+{id:'m1',t:'Модуль 1 · Старт системы',c:'#00f0ff',d:'Первые команды, переменные, типы, ввод',lessons:[
+ {id:'m1l1',t:'print() и комментарии',th:'<p>Python выполняет команды сверху вниз. <code>print()</code> выводит значение на экран, текст в кавычках — строка. Строка с <code>#</code> — комментарий, Python его игнорирует.</p>',ex:'# первая программа\nprint("Привет, мир!")\nprint("2 + 2 =", 2 + 2)',tasks:[
+  {g:'Выведи одну строку: «Привет, Python!»',s:'# твой код здесь\n',c:{has:['Привет, Python!']}},
+  {g:'Выведи две строки: «Строка 1» и «Строка 2».',s:'# твой код здесь\n',c:{has:['Строка 1','Строка 2']}},
+  {g:'Выведи выражение 3 * 4 = и результат (Python должен посчитать сам).',s:'# твой код здесь\n',c:{has:['3 * 4 =','12']}}
+ ],qs:[{q:'Что выведет print("2+2=", 2+2)?',o:['2+2= 4','2+2= 2+2','ошибку'],c:0,w:'Выражение вне кавычек Python сначала вычисляет.'}]},
+ {id:'m1l2',t:'Переменные',th:'<p>Переменная — коробка с именем: <code>имя = значение</code>. Имя начинается с буквы или <code>_</code>, без пробелов.</p>',ex:'name = "Нео"\nage = 16\nprint(name, age)',tasks:[
+  {g:'Создай переменную x со значением 10 и выведи её.',s:'# твой код здесь\n',c:{has:['10']}},
+  {g:'Создай переменные city (строка «Москва») и year (число 2026), выведи их через запятую.',s:'# твой код здесь\n',c:{has:['Москва','2026']}},
+  {g:'Создай переменную temp со значением 25.5 и выведи её.',s:'# твой код здесь\n',c:{has:['25.5']}}
+ ],qs:[{q:'Какое имя переменной допустимо?',o:['2player','my score','level_2'],c:2,w:'Имя не может начинаться с цифры и содержать пробелы.'}]},
+ {id:'m1l3',t:'Типы и преобразования',th:'<p>Типы: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>. <code>input()</code> всегда возвращает строку; превратить её в число помогают <code>int()</code> и <code>float()</code>.</p>',ex:'a = "10"\nb = int(a) + 5\nprint(b, type(a))',tasks:[
+  {g:'Считай число из ввода и выведи его, увеличенное на 5.',s:'# твой код здесь\n',i:'7\n',c:{has:['12']}},
+  {g:'Считай два числа и выведи их сумму.',s:'# твой код здесь\n',i:'3\n4\n',c:{has:['7']}},
+  {g:'Считай строку и выведи её длину с помощью len().',s:'# твой код здесь\n',i:'hello\n',c:{has:['5']}}
+ ],qs:[{q:'Какой тип у значения "16"?',o:['int','str','float'],c:1,w:'Кавычки делают значение строкой.'}]},
+ {id:'m1l4',t:'type() и None',th:'<p><code>type()</code> показывает тип значения. <code>None</code> — это «ничего», заглушка для переменной, в которой пока нет данных.</p>',ex:'x = None\nprint(type(x), type(3.14), type(True))',tasks:[
+  {g:'Выведи тип значения 42.',s:'# твой код здесь\n',c:{has:["<class 'int'>"]}},
+  {g:'Выведи типы значений 3.14 и "3.14" в одну строку.',s:'# твой код здесь\n',c:{has:["<class 'float'>","<class 'str'>"]}},
+  {g:'Создай переменную x со значением None и выведи её тип.',s:'# твой код здесь\n',c:{has:["<class 'NoneType'>"]}}
+ ],qs:[{q:'Что такое None?',o:['ноль','отсутствие значения','пустая строка'],c:1,w:'None — отдельное значение «ничего», не 0 и не "".'}]},
+ {id:'m1l5',t:'Арифметика',th:'<p>Операторы: <code>+ - * /</code> (обычное деление), <code>//</code> (целая часть), <code>%</code> (остаток), <code>**</code> (степень). Скобки меняют приоритет.</p>',ex:'print(7 / 2, 7 // 2, 7 % 2)\nprint(2 ** 3, (1 + 2) * 4)',tasks:[
+  {g:'Стороны прямоугольника 6 и 8. Выведи площадь.',s:'# твой код здесь\n',c:{has:['48']}},
+  {g:'Стороны прямоугольника 6 и 8. Выведи периметр.',s:'# твой код здесь\n',c:{has:['28']}},
+  {g:'Выведи остаток от деления 17 на 5.',s:'# твой код здесь\n',c:{has:['2']}}
+ ],qs:[{q:'Сколько будет 7 // 2?',o:['3','3.5','1'],c:0,w:'// отбрасывает дробную часть.'}]}
+]},
+{id:'m2',t:'Модуль 2 · Строки',c:'#3dff8f',d:'Индексы, срезы, методы, f-строки, проверки',lessons:[
+ {id:'m2l1',t:'Индексы, срезы, len',th:'<p>Строка — последовательность символов: <code>s[0]</code> первый, <code>s[-1]</code> последний, <code>s[1:4]</code> срез. <code>len(s)</code> — длина, <code>+</code> склеивает, <code>*</code> повторяет.</p>',ex:'s = "Python"\nprint(s[0], s[-1], len(s))\nprint(s[1:4])',tasks:[
+  {g:'Считай слово и выведи его длину.',s:'# твой код здесь\n',i:'неон\n',c:{has:['4']}},
+  {g:'Считай слово и выведи первый символ.',s:'# твой код здесь\n',i:'неон\n',c:{has:['н']}},
+  {g:'Считай слово и выведи первые три символа.',s:'# твой код здесь\n',i:'неон\n',c:{has:['нео']}}
+ ],qs:[{q:'Что выведет print("Python"[1:4])?',o:['yth','Pyt','ytho'],c:0,w:'Срез берёт символы с 1 по 3, конец не включается.'}]},
+ {id:'m2l2',t:'Методы и f-строки',th:'<p>У строк есть методы: <code>upper()</code>, <code>lower()</code>, <code>strip()</code>, <code>replace()</code>, <code>title()</code>. f-строка <code>f"...{имя}..."</code> подставляет значения в фигурные скобки.</p>',ex:'name = "neo"\nprint(f"Агент {name.upper()}")\nprint("  pad  ".strip().replace("pad", "core"))',tasks:[
+  {g:'Считай имя и выведи его в верхнем регистре.',s:'# твой код здесь\n',i:'neo\n',c:{has:['NEO']}},
+  {g:'Считай имя и выведи «Привет, ИМЯ!» используя f-строку.',s:'# твой код здесь\n',i:'neo\n',c:{has:['Привет, neo!']}},
+  {g:'Считай фразу и выведи её с заглавной буквы (capitalize).',s:'# твой код здесь\n',i:'привет мир\n',c:{has:['Привет мир']}}
+ ],qs:[{q:'Какой метод делает строку полностью заглавной?',o:['capitalize()','upper()','title()'],c:1,w:'upper() — все символы заглавные; title() — каждое слово.'}]},
+ {id:'m2l3',t:'in, not in, is',th:'<p><code>in</code> проверяет вхождение подстроки или элемента. <code>==</code> сравнивает значения, а <code>is</code> — тождественность; с <code>None</code> всегда пишем <code>is None</code>.</p>',ex:'print("py" in "python")\nx = None\nprint(x is None)',tasks:[
+  {g:'Считай слово; если в нём есть буква «а» — выведи «есть», иначе «нет».',s:'# твой код здесь\n',i:'казак\n',c:{has:['есть']}},
+  {g:'Считай слово; если в нём есть подстрока «neo» — выведи «найдено», иначе «не найдено».',s:'# твой код здесь\n',i:'neonline\n',c:{has:['найдено']}},
+  {g:'Создай переменную x = None и выведи результат проверки x is None.',s:'# твой код здесь\n',c:{has:['True']}}
+ ],qs:[{q:'С чем обычно используют is?',o:['со сравнением чисел','с None','со строками'],c:1,w:'is None — стандартная проверка «пусто ли».'}]}
+]},
+{id:'m3',t:'Модуль 3 · Условия',c:'#ffb347',d:'if / elif / else, логика, цепочки сравнений',lessons:[
+ {id:'m3l1',t:'if / elif / else',th:'<p>Условие даёт развилку: <code>if</code> — «если», <code>elif</code> — «иначе если», <code>else</code> — «во всех прочих случаях». Блок выделяется отступом в 4 пробела.</p>',ex:'mark = 4\nif mark == 5:\n    print("отлично")\nelif mark >= 3:\n    print("зачёт")\nelse:\n    print("провал")',tasks:[
+  {g:'Считай число: если оно > 0, выведи «положительное», иначе «отрицательное или ноль».',s:'# твой код здесь\n',i:'5\n',c:{has:['положительное']}},
+  {g:'Считай оценку: 5 → «отлично», 4 → «хорошо», 3 → «удовлетворительно», иначе → «повтори».',s:'# твой код здесь\n',i:'4\n',c:{has:['хорошо']}},
+  {g:'Считай число: если чётное (делится на 2), выведи «чётное», иначе «нечётное».',s:'# твой код здесь\n',i:'7\n',c:{has:['нечётное']}}
+ ],qs:[{q:'Чем в Python выделяется блок кода?',o:['фигурными скобками','отступами','точкой с запятой'],c:1,w:'Отступы — часть синтаксиса Python.'}]},
+ {id:'m3l2',t:'and / or / not и цепочки',th:'<p>Логические операторы комбинируют условия: <code>and</code>, <code>or</code>, <code>not</code>. Сравнения можно цеплять: <code>18 <= t <= 25</code>.</p>',ex:'t = 22\nif 18 <= t <= 25 and not False:\n    print("комфорт")',tasks:[
+  {g:'Считай число: если оно от 1 до 10 включительно, выведи «в диапазоне», иначе «вне диапазона».',s:'# твой код здесь\n',i:'5\n',c:{has:['в диапазоне']}},
+  {g:'Считай возраст и билет («да»/«нет»). Вход разрешён, если возраст >= 12 и билет «да»: выведи «доступ открыт», иначе «отказ».',s:'# твой код здесь\n',i:'14\nда\n',c:{has:['доступ открыт']}},
+  {g:'Считай число: если оно делится и на 2, и на 3, выведи «делится на 6», иначе «нет».',s:'# твой код здесь\n',i:'12\n',c:{has:['делится на 6']}}
+ ],qs:[{q:'Чему равно True and False?',o:['True','False','ошибка'],c:1,w:'and требует истинности обеих частей.'}]}
+]},
+{id:'m4',t:'Модуль 4 · Циклы',c:'#ff2bd6',d:'while, for и range, break / continue / else',lessons:[
+ {id:'m4l1',t:'Цикл while',th:'<p><code>while условие:</code> повторяет блок, пока условие истинно. Обязательно меняй переменную внутри, иначе цикл будет вечным.</p>',ex:'fuel = 3\nwhile fuel > 0:\n    print("топливо:", fuel)\n    fuel -= 1',tasks:[
+  {g:'Выведи числа от 1 до 5 включительно, каждое с новой строки.',s:'# твой код здесь\n',c:{has:['1','5']}},
+  {g:'Считай n и выведи числа от 1 до n.',s:'# твой код здесь\n',i:'3\n',c:{has:['1','3']}},
+  {g:'Считай n и отсчитай от n до 1 (каждое число с новой строки), затем выведи «Старт!».',s:'# твой код здесь\n',i:'3\n',c:{has:['3','1','Старт!']}}
+ ],qs:[{q:'Что будет, если условие while никогда не станет ложным?',o:['цикл выполнится один раз','бесконечный цикл','ошибка синтаксиса'],c:1,w:'Пока условие истинно, цикл не останавливается.'}]},
+ {id:'m4l2',t:'for и range',th:'<p><code>for i in range(a, b, step)</code> перебирает числа от a до b-1. Перебирать можно и строку: <code>for ch in "PY"</code>.</p>',ex:'for i in range(1, 4):\n    print(i, "виток")',tasks:[
+  {g:'Выведи числа от 1 до 10 включительно, каждое с новой строки.',s:'# твой код здесь\n',c:{has:['1','10']}},
+  {g:'Выведи все чётные числа от 2 до 10 включительно, каждое с новой строки.',s:'# твой код здесь\n',c:{has:['2','10'],no:['11','12']}},
+  {g:'Выведи квадраты чисел от 1 до 5 (1, 4, 9, 16, 25).',s:'# твой код здесь\n',c:{has:['1','25']}}
+ ],qs:[{q:'Какие числа даст range(1, 5)?',o:['1..5','1..4','0..5'],c:1,w:'Конец диапазона не включается.'}]},
+ {id:'m4l3',t:'break, continue, else',th:'<p><code>break</code> мгновенно выходит из цикла, <code>continue</code> прыгает к следующему витку. Блок <code>else</code> у цикла выполнится, только если цикл не прервали break-ом.</p>',ex:'for i in range(5):\n    if i == 2: continue\n    if i == 4: break\n    print(i)',tasks:[
+  {g:'Выведи числа от 1 до 10, но пропусти 5 (continue).',s:'# твой код здесь\n',c:{has:['1','10'],no:['\n5\n']}},
+  {g:'Считывай числа по одному до нуля (break). Печатай только положительные (отрицательные пропускай через continue).',s:'# твой код здесь\n',i:'5\n-3\n2\n0\n',c:{has:['5','2'],no:['-3']}},
+  {g:'Выведи числа от 1 до 10, но остановись на 7 (break).',s:'# твой код здесь\n',c:{has:['1','7'],no:['8\n']}}
+ ],qs:[{q:'Когда else у цикла НЕ выполнится?',o:['если сработал break','если цикл пустой','никогда'],c:0,w:'else у цикла пропускается при выходе через break.'}]}
+]},
+{id:'m5',t:'Модуль 5 · Функции',c:'#8a4bff',d:'def, return, аргументы по умолчанию, рекурсия',lessons:[
+ {id:'m5l1',t:'Что такое функция: def и return',th:'<p>Функция — это именованный блок кода, который пишется один раз, а вызывается сколько угодно. Функции нужны, чтобы не повторять один и тот же код и чтобы разбить программу на понятные кусочки: каждая функция решает одну задачу.</p><p>Не путай две вещи. <b>Определение</b> — <code>def имя(параметры):</code> — это лишь инструкция «вот что умеет функция»; при определении код внутри не выполняется. <b>Вызов</b> — <code>имя(аргументы)</code> — вот тут код реально работает. Параметры — это «слоты» в определении, аргументы — конкретные значения, которые ты подаёшь при вызове.</p><p><code>return</code> возвращает результат туда, где функция вызвана: его можно записать в переменную, напечатать или передать в другую функцию. Функция без return возвращает <code>None</code>.</p>',ex:'def greet(name):\n    return f"Привет, {name}!"\n\n# одно определение — много вызовов\nprint(greet("Нео"))\nprint(greet("Тринити"))',tasks:[
+  {g:'Опиши функцию square(x), возвращающую квадрат числа. Выведи square(6).',s:'# твой код здесь\n',c:{has:['36']}},
+  {g:'Опиши функцию add(a, b), возвращающую сумму. Выведи add(3, 7).',s:'# твой код здесь\n',c:{has:['10']}},
+  {g:'Опиши функцию is_even(n), возвращающую True если чётное. Выведи для 4 и 7.',s:'# твой код здесь\n',c:{has:['True','False']}}
+ ],qs:[{q:'Что делает return?',o:['печатает значение','возвращает значение из функции','повторяет функцию'],c:1,w:'return отдаёт результат туда, где функция вызвана.'}]},
+ {id:'m5l2',t:'Аргументы по умолчанию',th:'<p>Параметру можно задать значение по умолчанию: <code>def power(x, n=2)</code>. Тогда вызывать можно и коротко: <code>power(3)</code>.</p>',ex:'def power(x, n=2):\n    return x ** n\nprint(power(3), power(3, 3))',tasks:[
+  {g:'Опиши greet(name, punct="!"), возвращающую f"Привет, {name}{punct}". Выведи greet("Морфеус").',s:'# твой код здесь\n',c:{has:['Привет, Морфеус!']}},
+  {g:'Опиши multiply(x, y=2), возвращающую x * y. Выведи multiply(5) и multiply(5, 3).',s:'# твой код здесь\n',c:{has:['10','15']}},
+  {g:'Опиши repeat(s, n=3), возвращающую s * n. Выведи repeat("ha") и repeat("hi", 4).',s:'# твой код здесь\n',c:{has:['hahaha','hihihihi']}}
+ ],qs:[{q:'Что выведет print(power(5)) при def power(x, n=2)?',o:['25','10','5'],c:0,w:'n по умолчанию равен 2, значит 5 ** 2.'}]},
+ {id:'m5l3',t:'Функции + циклы и строки',th:'<p>Внутри функции живут любые конструкции: условия, циклы, другие функции. Срез <code>s[::-1]</code> переворачивает строку — классика обработки текста.</p>',ex:'def rev(s):\n    return s[::-1]\nprint(rev("python"))',tasks:[
+  {g:'Опиши is_palindrome(s), возвращающую True/False. Выведи результат для «казак» и «неон».',s:'# твой код здесь\n',c:{has:['True','False']}},
+  {g:'Опиши count_vowels(s), возвращающую количество букв «а», «е», «о» (только строчных). Выведи для «мама».',s:'# твой код здесь\n',c:{has:['2']}}
+ ],qs:[{q:'Что делает срез s[::-1]?',o:['копирует строку','переворачивает строку','удаляет первый символ'],c:1,w:'Шаг -1 идёт по строке в обратном порядке.'}]},
+ {id:'m5l4',t:'Рекурсия: функция вызывает себя',th:'<p>Рекурсия — это приём, при котором функция внутри себя вызывает саму себя. Чтобы рекурсия не крутилась вечно, нужны две части: <b>базовый случай</b> — простейший вариант, где ответ готов сразу, без рекурсии, и <b>рекурсивный шаг</b> — вызов той же функции, но с задачей поменьше.</p><p>Как это работает: вызовы складываются в «стек» друг на друга (factorial(5) ждёт factorial(4), тот ждёт factorial(3)…), пока не дойдут до базового случая. После этого ответы начинают возвращаться обратно по цепочке. Если базового случая нет, вызовы копятся до лимита глубины — и Python бросает <code>RecursionError</code> (как сдвинуть этот лимит — увидим в модуле 9).</p>',ex:'def factorial(n):\n    if n <= 1:            # базовый случай\n        return 1\n    return n * factorial(n - 1)   # рекурсивный шаг\n\nprint(factorial(5))',tasks:[
+  {g:'Опиши рекурсивную функцию sum_to(n): если n == 0 — вернуть 0, иначе n + sum_to(n - 1). Выведи sum_to(5).',s:'# твой код здесь\n',c:{has:['15']}},
+  {g:'Опиши рекурсивную функцию countdown(n): печатает n и вызывает себя с n - 1; базовый случай n == 0 печатает «Старт!». Вызови countdown(3).',s:'# твой код здесь\n',c:{has:['3','2','1','Старт!']}},
+  {g:'Опиши рекурсивную функцию digits(n) — количество цифр числа: если n < 10 — вернуть 1, иначе 1 + digits(n // 10). Выведи digits(2026).',s:'# твой код здесь\n',c:{has:['4']}}
+ ],qs:[{q:'Что обязательно нужно для завершения рекурсии?',o:['базовый случай с готовым ответом','ключевое слово global','цикл внутри функции'],c:0,w:'Без базового случая функция вызывает себя бесконечно.'},{q:'Что произойдёт без базового случая?',o:['функция вернёт 0','бесконечная рекурсия и RecursionError','ничего страшного'],c:1,w:'Вызовы копятся, пока не упрутся в лимит глубины Python.'}]}
+]},
+{id:'m6',t:'Модуль 6 · Коллекции',c:'#ff2bd6',d:'Списки, словари, кортежи, множества',lessons:[
+ {id:'m6l1',t:'Списки и срезы',th:'<p>Список — упорядоченная изменяемая коллекция: <code>lst = [1, 2, 3]</code>. Обращение по индексу <code>lst[0]</code>, срез <code>lst[1:3]</code>, длина <code>len(lst)</code>. Добавление: <code>lst.append(x)</code>, удаление: <code>lst.pop()</code> (последний) или <code>lst.pop(i)</code>.</p>',ex:'nums = [10, 20, 30, 40]\nprint(nums[0], nums[-1], len(nums))\nnums.append(50)\nprint(nums)',tasks:[
+  {g:'Создай список чисел [3, 1, 4, 1, 5] и выведи его длину.',s:'# твой код здесь\n',c:{has:['5']}},
+  {g:'Создай список [10, 20, 30], добавь 40 методом append() и выведи список.',s:'# твой код здесь\n',c:{has:['[10, 20, 30, 40]']}},
+  {g:'Создай список [5, 10, 15, 20, 25] и выведи срез от второго до четвёртого элемента.',s:'# твой код здесь\n',c:{has:['[10, 15, 20]']}}
+ ],qs:[{q:'Что вернёт nums.pop() на списке [1, 2, 3]?',o:['3','1','None'],c:0,w:'pop() без индекса убирает и возвращает последний элемент.'}]},
+ {id:'m6l2',t:'Методы списков и кортежи',th:'<p>У списков есть методы: <code>sort()</code> сортирует на месте, <code>reverse()</code> переворачивает, <code>count(x)</code> считает вхождения, <code>index(x)</code> ищет позицию. Кортеж <code>(1, 2, 3)</code> — как список, но неизменяемый.</p>',ex:'nums = [3, 1, 4, 1, 5]\nnums.sort()\nprint(nums)\nprint(nums.count(1))',tasks:[
+  {g:'Создай список [5, 2, 8, 1, 9], отсортируй и выведи.',s:'# твой код здесь\n',c:{has:['[1, 2, 5, 8, 9]']}},
+  {g:'Создай список [1, 2, 3, 2, 1] и выведи, сколько раз в нём встречается 2.',s:'# твой код здесь\n',c:{has:['2']}},
+  {g:'Создай кортеж (10, 20, 30) и выведи второй элемент.',s:'# твой код здесь\n',c:{has:['20']}}
+ ],qs:[{q:'Чем кортеж отличается от списка?',o:['разным синтаксисом, но одинаковым поведением','кортеж нельзя изменять','ничем'],c:1,w:'Кортеж неизменяемый: нельзя append, sort, изменять элементы.'}]},
+ {id:'m6l3',t:'Словари',th:'<p>Словарь хранит пары «ключ: значение»: <code>d = {"имя": "Нео", "возраст": 16}</code>. Обращение: <code>d["имя"]</code>. Добавить/изменить: <code>d["ключ"] = значение</code>. Получить значение безопасно: <code>d.get("ключ", "по умолчанию")</code>.</p>',ex:'agent = {"name": "Нео", "rank": "operator"}\nprint(agent["name"])\nagent["rank"] = "chosen"\nprint(agent.get("city", "неизвестно"))',tasks:[
+  {g:'Создай словарь person с ключами "name" (значение "Аня") и "age" (значение 15). Выведи age.',s:'# твой код здесь\n',c:{has:['15']}},
+  {g:'Создай пустой словарь d, добавь в него ключ "score" со значением 100, выведи словарь.',s:'# твой код здесь\n',c:{has:['score','100']}},
+  {g:'Считай слово; посчитай, сколько раз встречается каждая буква, используя словарь. Выведи количество букв «а».',s:'# твой код здесь\n',i:'абракадабра\n',c:{has:['5']}}
+ ],qs:[{q:'Что вернёт d.get("x", 0), если ключа "x" нет в словаре?',o:['0','None','ошибку'],c:0,w:'get() возвращает значение по умолчанию, если ключа нет.'}]},
+ {id:'m6l4',t:'Множества (set)',th:'<p>Множество — неупорядоченная коллекция уникальных элементов: <code>s = {1, 2, 3}</code>. Операции: <code>add(x)</code>, <code>s1 | s2</code> (объединение), <code>s1 & s2</code> (пересечение), <code>s1 - s2</code> (разность). Удобно, чтобы убрать дубликаты.</p>',ex:'a = {1, 2, 3, 4}\nb = {3, 4, 5, 6}\nprint(a & b, a | b, a - b)',tasks:[
+  {g:'Создай список [1, 2, 2, 3, 3, 3] и выведи количество уникальных элементов (через set).',s:'# твой код здесь\n',c:{has:['3']}},
+  {g:'Создай два множества {1,2,3,4} и {3,4,5,6}, выведи их пересечение.',s:'# твой код здесь\n',c:{has:['{3, 4}']}},
+  {g:'Создай множество, добавь в него элементы 5, 5, 5 (три раза), выведи его длину.',s:'# твой код здесь\n',c:{has:['1']}}
+ ],qs:[{q:'Что вернёт len(set("aabbc"))?',o:['3','5','1'],c:0,w:'set оставляет только уникальные символы: a, b, c.'}]}
+]},
+{id:'m7',t:'Модуль 7 · Файлы и исключения',c:'#ffb347',d:'Чтение, запись, with, try/except',lessons:[
+ {id:'m7l1',t:'Чтение и запись файлов',th:'<p>Открыть файл: <code>f = open("имя.txt", "w")</code> («w» — запись, «r» — чтение, «a» — добавление). Закрыть: <code>f.close()</code>. Лучший способ — <code>with open(...) as f:</code>, файл закроется сам.</p>',ex:'# записываем\nwith open("hello.txt", "w") as f:\n    f.write("Привет, мир!")\n# читаем\nwith open("hello.txt", "r") as f:\n    print(f.read())',tasks:[
+  {g:'Запиши в файл "test.txt" строку "python", затем прочитай его и выведи содержимое.',s:'# твой код здесь\n',c:{has:['python']}},
+  {g:'Запиши в файл "nums.txt" числа от 1 до 5, каждое на новой строке. Затем прочитай файл и выведи первую строку (strip() чтобы убрать перенос).',s:'# твой код здесь\n',c:{has:['1']}},
+  {g:'Запиши в файл "log.txt" строку "start". Добавь в тот же файл (режим "a") строку " end". Прочитай и выведи всё содержимое.',s:'# твой код здесь\n',c:{has:['start end']}}
+ ],qs:[{q:'В чём преимущество with open(...) as f:',o:['файл работает быстрее','файл закрывается автоматически','нельзя писать в файл'],c:1,w:'with гарантирует, что файл закроется, даже если в блоке будет ошибка.'}]},
+ {id:'m7l2',t:'try / except',th:'<p>Если код может упасть (деление на ноль, неверный ввод), оборачиваем в <code>try:</code>, а «запасной план» — в <code>except ИмяОшибки:</code>. Код в <code>finally:</code> выполнится всегда.</p>',ex:'try:\n    x = int("abc")\nexcept ValueError:\n    print("это не число")\nfinally:\n    print("готово")',tasks:[
+  {g:'Считай ввод. Попробуй превратить в число. Если получится — выведи число + 10, иначе «ошибка ввода».',s:'# твой код здесь\n',i:'abc\n',c:{has:['ошибка ввода']}},
+  {g:'Считай два числа. Выведи результат деления первого на второе. Если второе равно 0 — выведи «делить на 0 нельзя».',s:'# твой код здесь\n',i:'10\n0\n',c:{has:['делить на 0 нельзя']}},
+  {g:'Считай ввод. В try преврати в int и выведи. В except выведи «не число». В finally выведи «— конец».',s:'# твой код здесь\n',i:'hello\n',c:{has:['не число','— конец']}}
+ ],qs:[{q:'Когда выполняется блок finally?',o:['только если try прошёл без ошибок','только если была ошибка','всегда'],c:2,w:'finally выполняется независимо от того, было исключение или нет.'}]},
+ {id:'m7l3',t:'Собственные ошибки (raise)',th:'<p>Можно бросать свои ошибки: <code>raise ValueError("плохое значение")</code>. Это полезно, когда твоя функция хочет сигнализировать о недопустимом входе. Можно определить свой класс ошибки: <code>class MyErr(Exception): pass</code>.</p>',ex:'def check_age(age):\n    if age < 0:\n        raise ValueError("возраст не может быть отрицательным")\n    return age\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print("ошибка:", e)',tasks:[
+  {g:'Опиши функцию check_pos(n): если n < 0, бросает ValueError с сообщением «отрицательное». В try вызови check_pos(-3) и поймай ошибку, выведи сообщение.',s:'# твой код здесь\n',c:{has:['отрицательное']}},
+  {g:'Определи класс NotPositiveError (наследник Exception). В функции проверь число: если <= 0, брось NotPositiveError. В try вызови с -1 и выведи «поймано».',s:'# твой код здесь\n',c:{has:['поймано']}}
+ ],qs:[{q:'Что делает raise ValueError("ошибка")?',o:['печатает ошибку','бросает исключение, которое нужно ловить','возвращает None'],c:1,w:'raise прерывает выполнение и бросает исключение в стек вызовов.'}]}
+]},
+{id:'m8',t:'Модуль 8 · ООП',c:'#00f0ff',d:'Классы, объекты, наследование, магические методы',lessons:[
+ {id:'m8l1',t:'Класс и объект',th:'<p>Класс — чертёж объекта: <code>class Agent:</code>. В методе <code>__init__(self, имя):</code> задаём атрибуты. Создаём объект: <code>a = Agent("Нео")</code>. <code>self</code> — ссылка на сам объект.</p>',ex:'class Agent:\n    def __init__(self, name):\n        self.name = name\n    def greet(self):\n        return f"Привет, я {self.name}"\n\na = Agent("Нео")\nprint(a.greet())',tasks:[
+  {g:'Создай класс Dog с __init__(self, name) и методом bark(self), возвращающим f"{name} говорит гав!". Создай собаку Рекс и выведи результат bark().',s:'# твой код здесь\n',c:{has:['Рекс говорит гав!']}},
+  {g:'Создай класс Point с атрибутами x и y (оба int). Создай точку (3, 4) и выведи сумму координат через метод sum().',s:'# твой код здесь\n',c:{has:['7']}},
+  {g:'Создай класс Counter с атрибутом count=0 и методами inc() (увеличивает на 1) и value() (возвращает count). Создай, вызови inc() 3 раза, выведи value().',s:'# твой код здесь\n',c:{has:['3']}}
+ ],qs:[{q:'Что такое self в методе класса?',o:['ссылка на класс','ссылка на конкретный объект','глобальная переменная'],c:1,w:'self указывает на тот объект, для которого метод вызван.'}]},
+ {id:'m8l2',t:'Наследование',th:'<p>Дочерний класс получает атрибуты и методы родителя: <code>class Warrior(Agent):</code>. Можно переопределять методы или расширять через <code>super().__init__(...)</code>.</p>',ex:'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "..."\n\nclass Dog(Animal):\n    def speak(self):\n        return f"{self.name}: гав!"\n\nprint(Dog("Рекс").speak())',tasks:[
+  {g:'Создай класс Shape с методом area(), возвращающим 0. Создай дочерний Circle с __init__(r) и методом area(), возвращающим 3 * r * r (округлённое π). Создай Circle(2) и выведи area().',s:'# твой код здесь\n',c:{has:['12']}},
+  {g:'Создай класс Person с __init__(self, name) и методом info() → "имя: X". Создай дочерний Student(name, grade) с переопределённым info() → "имя: X, класс: Y". Выведи Student("Аня", 9).info().',s:'# твой код здесь\n',c:{has:['имя: Аня, класс: 9']}},
+  {g:'Создай родитель Vehicle(name), дочерний Car(name, doors) вызывающий super().__init__(name). Добавь метод info() у Car. Создай Car("tesla", 4) и выведи info().',s:'# твой код здесь\n',c:{has:['tesla']}}
+ ],qs:[{q:'Что делает super().__init__(...)?',o:['создаёт новый класс','вызывает __init__ родителя','возвращает родителя'],c:1,w:'super() позволяет дочернему классу использовать логику инициализации родителя.'}]},
+ {id:'m8l3',t:'Магические методы',th:'<p>Магические методы обёрнуты в двойные подчёркивания: <code>__str__</code> — как объект превращать в строку для print, <code>__len__</code> — для len(), <code>__add__</code> — для +. Они делают объекты «нативными».</p>',ex:'class Vec:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __str__(self):\n        return f"({self.x}, {self.y})"\n    def __add__(self, other):\n        return Vec(self.x + other.x, self.y + other.y)\n\nprint(Vec(1, 2) + Vec(3, 4))',tasks:[
+  {g:'Создай класс Box с __init__(self, name, size). Определи __str__, чтобы print(Box("A", 5)) вывел "Box A: 5".',s:'# твой код здесь\n',c:{has:['Box A: 5']}},
+  {g:'Создай класс Team со списком members в __init__. Определи __len__, чтобы len(team) возвращало количество участников. Создай команду из 3 человек и выведи len().',s:'# твой код здесь\n',c:{has:['3']}},
+  {g:'Создай класс Money(amount). Определи __add__, чтобы Money(100) + Money(200) возвращало Money(300). Выведи сумму через print (через __str__).',s:'# твой код здесь\n',c:{has:['300']}}
+ ],qs:[{q:'Какой магический метод вызывается при print(объект)?',o:['__repr__','__str__','__print__'],c:1,w:'print() использует __str__ для превращения объекта в строку.'}]}
+]},
+{id:'m9',t:'Модуль 9 · Библиотеки и выпуск',c:'#3dff8f',d:'math, random, datetime, functools, лимиты и квест',lessons:[
+ {id:'m9l1',t:'math и random',th:'<p>Библиотеки подключаем через <code>import</code>. <code>math</code> даёт <code>sqrt</code>, <code>pi</code>, <code>ceil</code>, <code>floor</code>. <code>random</code> — <code>randint(a, b)</code>, <code>choice(lst)</code>, <code>random()</code>.</p>',ex:'import math, random\nprint(math.sqrt(16), math.pi)\nprint(random.randint(1, 6))',tasks:[
+  {g:'Выведи квадратный корень из 81 с помощью math.sqrt.',s:'# твой код здесь\n',c:{has:['9']}},
+  {g:'Выведи случайное целое число от 1 до 10 (random.randint). Тест пройдёт при любом результате.',s:'# твой код здесь\n',c:{has:[]}},
+  {g:'Создай список ["a","b","c","d"]. С помощью random.choice() выбери случайный элемент и выведи его.',s:'# твой код здесь\n',c:{has:[]}}
+ ],qs:[{q:'Что вернёт random.randint(1, 1)?',o:['всегда 1','ошибку','случайное число'],c:0,w:'Если диапазон 1..1, выбор единственный — 1.'}]},
+ {id:'m9l2',t:'datetime',th:'<p><code>datetime</code> работает с датами и временем. <code>datetime.now()</code> — текущий момент. <code>timedelta(days=7)</code> — промежуток. Арифметика с датами работает «из коробки».</p>',ex:'from datetime import datetime, timedelta\nnow = datetime.now()\nprint(now.year, now.month, now.day)\nprint((now + timedelta(days=7)).strftime("%Y-%m-%d"))',tasks:[
+  {g:'Импортируй datetime. Выведи текущий год (now.year).',s:'# твой код здесь\n',c:{has:['20']}},
+  {g:'Импортируй datetime и timedelta. Создай дату «через 10 дней от сегодня» и выведи её день (.day).',s:'# твой код здесь\n',c:{has:[]}},
+  {g:'Импортируй datetime. Создай объект datetime.now() и выведи строку вида «год-месяц» (через strftime("%Y-%m")).',s:'# твой код здесь\n',c:{has:[]}}
+ ],qs:[{q:'Что возвращает timedelta(days=5)?',o:['объект «5 дней», который можно прибавлять к дате','число 5','текущую дату + 5'],c:0,w:'timedelta — это промежуток времени, не конкретная дата.'}]},
+ {id:'m9l3',t:'functools: partial, reduce, cache',th:'<p><code>functools</code> — ящик инструментов для функций. <code>partial(f, x)</code> «замораживает» часть аргументов и возвращает новую функцию. <code>reduce(f, список)</code> сворачивает список в одно значение. Декоратор <code>@cache</code> запоминает результаты вызовов — медленная рекурсия (см. модуль 5) становится мгновенной.</p>',ex:'from functools import partial, reduce\nadd = lambda a, b: a + b\nadd10 = partial(add, 10)\nprint(add10(5), reduce(add, [1, 2, 3, 4]))',tasks:[
+  {g:'С помощью functools.reduce и lambda вычисли произведение чисел списка [1, 2, 3, 4, 5] и выведи его.',s:'# твой код здесь\n',c:{has:['120']}},
+  {g:'Опиши mul(a, b). Сделай double = functools.partial(mul, 2) и выведи double(21).',s:'# твой код здесь\n',c:{has:['42']}},
+  {g:'Примени @functools.cache к функции fib(n) (fib(0)=0, fib(1)=1, иначе fib(n-1)+fib(n-2)). Выведи fib(50) — без кэша это считалось бы вечность.',s:'# твой код здесь\n',c:{has:['12586269025']}}
+ ],qs:[{q:'Что делает декоратор @cache?',o:['запрещает вызывать функцию дважды','запоминает результаты вызовов с теми же аргументами','ускоряет интернет'],c:1,w:'Кэш хранит пары «аргументы → результат» и при повторе отдаёт готовый ответ.'}]},
+ {id:'m9l4',t:'Пробиваем лимиты Python',th:'<p>У Python есть встроенные пределы — и их можно сдвинуть библиотеками:</p><ul><li><b>точность float:</b> 0.1 + 0.2 != 0.3 → модуль <code>decimal</code> даёт точную арифметику;</li><li><b>глубина рекурсии ~1000:</b> <code>sys.setrecursionlimit(n)</code> поднимает потолок;</li><li><b>печать огромных int ограничена 4300 цифрами:</b> <code>sys.set_int_max_str_digits(n)</code> снимает замок;</li><li><b>скорость наивной рекурсии:</b> <code>@cache</code> из functools убирает экспоненциальный взрыв.</li></ul><p>Рекурсию мы изучили в модуле 5, а @cache — в прошлой теме: здесь мы просто снимаем встроенные предохранители языка.</p>',ex:'from decimal import Decimal\nprint(0.1 + 0.2 == 0.3)\nprint(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))',tasks:[
+  {g:'Выведи сумму Decimal("0.1") и Decimal("0.2") — ровно, без хвоста float.',s:'# твой код здесь\n',c:{has:['0.3'],no:['0.30000000000000004']}},
+  {g:'Опиши depth(n): если n == 0 вернуть 1, иначе 1 + depth(n - 1). В try вызови depth(2000), при RecursionError выведи «лимит». Затем sys.setrecursionlimit(10000) и выведи depth(2000).',s:'# твой код здесь\n',c:{has:['лимит','2001']}},
+  {g:'Число 2**20000 имеет больше цифр, чем Python разрешает печатать. Примени sys.set_int_max_str_digits(100000) и выведи, сколько цифр у 2**20000 (len(str(...))).',s:'# твой код здесь\n',c:{has:['6021']}}
+ ],qs:[{q:'Какой модуль даёт точную десятичную арифметику без ошибок float?',o:['math','decimal','random'],c:1,w:'Decimal хранит числа точно, в отличие от двоичного float.'},{q:'Какую ошибку вызывает слишком глубокая рекурсия?',o:['RecursionError','MemoryError','SyntaxError'],c:0,w:'При превышении лимита глубины Python бросает RecursionError.'}]},
+ {id:'m9q',t:'◆ ВЫПУСКНОЙ КВЕСТ',th:'<p>Финальная задача, объединяющая всё: классы, файлы, списки, библиотеки. Решив её, ты завершаешь курс.</p>',
+ tasks:[{g:'<b>Задача:</b> «Журнал оценок». Напиши класс Student(name) с методом add_mark(n) (добавляет оценку в список marks) и методом avg() (возвращает среднее как float).<br><br>Создай трёх студентов: Аня (оценки 5,5,4,4), Борис (3,4,5) и Вика (5,5,5,5,5). Для каждого выведи строку вида «Имя: X.XX» (среднее с двумя знаками после точки).<br><br>Затем запиши в файл "report.txt" ту же информацию в три строки и выведи «записано».',
+ s:'# твой код здесь\n',c:{has:['Аня: 4.50','Борис: 4.00','Вика: 5.00','записано']}}],
+ qs:[{q:'Как отформатировать число 4.5 с двумя знаками после точки в f-строке?',o:['f"{4.5:.2f}"','f"{4.5:2}"','round(4.5, 2)'],c:0,w:'В f-строке :.2f даёт формат float с двумя знаками после точки.'}]}
+]}
+];
+const GAME=[
+{code:'print("Привет")\n print("мир")',q:'Где ошибка?',o:['строка 2: лишний отступ','строка 1: нет скобок','нет ошибки','нужны кавычки-апострофы'],c:0,w:'Отступы должны быть согласованы: лишний отступ — IndentationError.'},
+{code:'x = 5\nif x > 3\n    print("больше")',q:'Что не так?',o:['нет двоеточия после условия','нужно == вместо >','print без отступа','нет ошибки'],c:0,w:'После условия if обязательно двоеточие.'},
+{code:'x = 3\ny = 2\nprint(x / y)',q:'Что выведет код?',o:['1.5','1','2','ошибку'],c:0,w:'/ — обычное деление, результат float.'},
+{code:'for i in range(3):\nprint(i)',q:'Где ошибка?',o:['нет отступа в теле цикла','range не существует','нужно while','нет ошибки'],c:0,w:'Тело цикла обязано иметь отступ.'},
+{code:'a = "5"\nb = 2\nprint(a + b)',q:'Что произойдёт?',o:['TypeError','7','"52"','52'],c:0,w:'str + int невозможно: нужно int(a) + b.'},
+{code:'i = 0\nwhile i < 3:\n    print(i)',q:'Чем закончится запуск?',o:['бесконечный цикл','выведет 0 1 2','выведет 1 2 3','ошибка'],c:0,w:'i не меняется — условие всегда истинно.'},
+{code:'def f(x):\n    return x * 2\nprint(f(3) + 1)',q:'Что выведет код?',o:['7','6','33','ошибку'],c:0,w:'f(3) = 6, плюс 1 = 7.'},
+{code:'print(len("Python") // 2)',q:'Что выведет код?',o:['3','2.5','2','6'],c:0,w:'len = 6, целочисленное деление на 2 даёт 3.'},
+{code:'nums = [1, 2, 3]\nprint(nums[3])',q:'Что произойдёт?',o:['IndexError','3','None','1'],c:0,w:'Индексы идут от 0, nums[3] за границей списка.'},
+{code:'d = {"a": 1}\nprint(d["b"])',q:'Что произойдёт?',o:['KeyError','0','None','1'],c:0,w:'Ключа "b" нет в словаре — d.get("b") был бы безопаснее.'},
+{code:'lst = [3, 1, 2]\nlst.sort()\nprint(lst[0])',q:'Что выведет код?',o:['1','3','2','ошибку'],c:0,w:'sort() сортирует по возрастанию, минимальный элемент — первый.'},
+{code:'class A:\n    def f(self):\n        return 1\nprint(A.f())',q:'Что не так?',o:['вызов f() через класс без объекта','класс не создан','return должен быть строкой','нет ошибки'],c:0,w:'Метод нужно вызывать на объекте: A().f().'}
+];
+/* ========== ДВИЖОК ========== */
+const $=s=>document.querySelector(s);
+const FLAT=[];COURSE.forEach(m=>m.lessons.forEach(l=>{l.mid=m.id;FLAT.push(l)}));
+let S=JSON.parse(localStorage.getItem('pygen_v3')||'{"done":{}}');
+const save=()=>localStorage.setItem('pygen_v3',JSON.stringify(S));
+let toastT;function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className='show'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='',2600)}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hl(code){const re=/(#[^\n]*)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*)\b|\b(print|input|int|str|float|len|range|type|list|dict|sum|min|max|abs|round|bool|split|join|upper|lower|strip|replace|title|append|open|import|from|as)\b|\b(def|return|if|elif|else|while|for|in|break|continue|and|or|not|class|try|except|finally|raise|with|lambda|pass|None|True|False|self|super)\b/g;
+return esc(code).replace(re,(m,c,s,n,b,k)=>c?`<span class="cm">${c}</span>`:s?`<span class="st">${s}</span>`:n?`<span class="nu">${n}</span>`:b?`<span class="bi">${b}</span>`:`<span class="kw">${k}</span>`)}
+function show(v){['landing','app','game','stats'].forEach(x=>$('#view-'+x).hidden=x!==v);if(v==='landing')renderMods();window.scrollTo(0,0)}
+const pctAll=()=>{const done=Object.keys(S.done).length;return {done,total:FLAT.length,pct:Math.round(done/FLAT.length*100)}};
+function ringSVG(size,r,fs){const p=pctAll();const C=2*Math.PI*r;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+ <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#151527" stroke-width="10" fill="none"/>
+ <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#rg1)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p.pct/100)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+ <defs><linearGradient id="rg1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs>
+ <text x="${size/2}" y="${size/2-4}" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="${fs}">${p.pct}%</text>
+ <text x="${size/2}" y="${size/2+20}" text-anchor="middle" fill="#8b93b8" font-family="JetBrains Mono" font-size="11">${p.done}/${p.total} тем</text></svg>`}
+/* --- Pyodide runner --- */
+let PY=null;
+async function ensurePy(){if(PY)return PY;
+ if(!window.loadPyodide){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+ PY=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+ PY.runPython(`import builtins
+def _input(prompt=""):
+    lines=globals().get("INPUT_LINES",[]);i=globals().get("INPUT_IDX",0)
+    if i>=len(lines): raise EOFError("input(): не хватило строк во вкладке «Ввод»")
+    globals()["INPUT_IDX"]=i+1; return lines[i]
+builtins.input=_input`);
+ return PY}
+async function runUser(code,stdin,outEl){outEl.textContent='загрузка Python-ядра (Pyodide)…';
+ try{const py=await ensurePy();
+  const lines=stdin.split('\n');while(lines.length&&lines[lines.length-1].trim()==='')lines.pop();
+  py.globals.set('USER_CODE',code);py.globals.set('INPUT_LINES',lines);py.globals.set('INPUT_IDX',0);
+  const wrap=`import io as _io, sys as _sys, traceback as _tb, json as _json
+_c=_io.StringIO(); _old=_sys.stdout; _sys.stdout=_c; _err=""
+try:
+    exec(compile(USER_CODE,"user","exec"),{"__name__":"__main__"})
+except BaseException:
+    _err=_tb.format_exc().strip().splitlines()[-1]
+finally:
+    _sys.stdout=_old
+_json.dumps([_c.getvalue(),_err])`;
+  const r=JSON.parse(await py.runPythonAsync(wrap));
+  outEl.innerHTML=esc(r[0])+(r[1]?`\n<span class="err">${esc(r[1])}</span>`:'');
+  return r}
+ catch(e){outEl.innerHTML=`<span class="err">раннер недоступен: нужен интернет для Pyodide CDN</span>`;return null}}
+/* --- лендинг: карта модулей --- */
+function renderMods(){const box=$('#mods');box.innerHTML='';let tot=0;
+ COURSE.forEach(m=>{const done=m.lessons.filter(l=>S.done[l.id]).length;tot+=m.lessons.length;
+  const el=document.createElement('div');el.className='mod';el.style.setProperty('--mc',m.c);
+  el.innerHTML=`<h3>${m.t}</h3><span class="chip">${done}/${m.lessons.length}</span><p>${m.d}</p><ul>${m.lessons.map(l=>`<li>${l.t}</li>`).join('')}</ul><div class="bar"><i style="width:${done/m.lessons.length*100}%"></i></div>`;
+  el.onclick=openApp;box.appendChild(el)});
+ $('#stL').textContent=tot}
+/* --- приложение: круг прогресса + список тем + поиск --- */
+function firstOpen(){return FLAT.findIndex(l=>!S.done[l.id])}
+function openApp(){show('app');
+ $('#appInner').innerHTML=`<div class="hubtop">${ringSVG(120,48,22)}
+  <button class="magbtn" onclick="toggleSearch()" title="Поиск темы"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></button></div>
+ <div class="searchbar" id="searchbar"><input class="search" id="searchInput" placeholder="Найти тему… например: словари, рекурсия, файлы" oninput="renderTopics(this.value.trim().toLowerCase())"><button class="btn sm" onclick="closeSearch()">✕</button></div>
+ <div class="topics" id="topicList"></div>`;
+ renderTopics('');window.scrollTo(0,0)}
+function toggleSearch(){const b=$('#searchbar');
+ if(b.classList.contains('open')){closeSearch();return}
+ b.classList.add('open');$('#searchInput').focus()}
+function closeSearch(){const b=$('#searchbar');if(b)b.classList.remove('open');const i=$('#searchInput');if(i)i.value='';renderTopics('')}
+function renderTopics(f){const box=$('#topicList');if(!box)return;const fo=firstOpen();let html='';let matches=0;
+ COURSE.forEach(m=>{let rows='';
+  m.lessons.forEach(l=>{const hay=(l.t+' '+m.t).toLowerCase();
+   if(f&&!hay.includes(f))return;
+   matches++;
+   const idx=FLAT.indexOf(l);
+   const st=S.done[l.id]?'done':idx===fo?'cur':idx>fo?'lock':'';
+   const ic=S.done[l.id]?'✓':st==='cur'?'▶':'🔒';
+   rows+=`<div class="topic ${st}" data-id="${l.id}"><span>${ic}</span><span style="flex:1">${l.t}</span><span class="chip" style="--mc:${m.c}">${m.id.toUpperCase()}</span></div>`});
+  if(rows)html+=`<h4>${m.t.toUpperCase()}</h4>${rows}`});
+ if(f&&matches===0){const q=esc(f);
+  html=`<div class="suggest"><p>По запросу «${q}» ничего не найдено.</p><br><button class="btn mag sm" onclick="suggest('${q.replace(/'/g,"\\'")}')">ПРЕДЛОЖИТЬ ДОБАВИТЬ ТЕМУ</button><p class="dimsmall">Предложение сохранится в этом браузере и попадёт в план следующих версий курса.</p></div>`}
+ box.innerHTML=html;
+ box.querySelectorAll('.topic').forEach(el=>el.onclick=()=>{const id=el.dataset.id;
+  if(el.classList.contains('lock')){toast('Сначала пройди предыдущие темы',true);return}
+  openLesson(id)})}
+function suggest(q){const arr=JSON.parse(localStorage.getItem('pygen_suggest')||'[]');
+ if(arr.some(x=>x.q===q)){toast('Такое предложение уже сохранено',true);return}
+ arr.push({q,date:new Date().toLocaleDateString('ru-RU')});
+ localStorage.setItem('pygen_suggest',JSON.stringify(arr));
+ toast('Предложение сохранено: «'+q+'»')}
+function openLesson(id){const l=FLAT.find(x=>x.id===id);const p=pctAll();const isQ=id==='m9q';
+ $('#appInner').innerHTML=`<div style="max-width:920px;margin:0 auto;padding:16px 4vw 0"><button class="btn sm" onclick="openApp()">◉ ${p.pct}% · К СПИСКУ ТЕМ</button></div>
+ <div class="lesson"><h2>${isQ?'◆ ВЫПУСКНОЙ КВЕСТ':'▸ '}${l.t}</h2><div class="theory">${l.th}</div>
+ ${l.ex?`<div class="block"><header>ПРИМЕР · ЗАПУСТИ И ЧИТАЙ ВЫВОД</header><pre class="code">${hl(l.ex)}</pre><div class="btns"><button class="btn sm" onclick="runEx('${l.id}')">▶ ЗАПУСТИТЬ</button></div><pre class="out" id="exOut"></pre></div>`:''}
+ ${l.tasks.map((t,i)=>`<div class="block"><header>${isQ?'ФИНАЛ':('ЗАДАЧА '+(i+1)+'/'+l.tasks.length)} · АВТОПРОВЕРКА</header>
+  <div class="goal" style="padding:12px 14px 0">${t.g}</div>
+  <textarea class="ed" id="ed${i}" spellcheck="false">${esc(t.s)}</textarea>
+  <textarea class="stdin" id="stdin${i}" title="ввод для input(), по строке на вызов">${esc(t.i||'')}</textarea>
+  <div class="btns"><button class="btn sm" onclick="runTask('${l.id}',${i},false)">▶ ЗАПУСТИТЬ</button><button class="btn sm grn" onclick="runTask('${l.id}',${i},true)">✓ ПРОВЕРИТЬ</button></div>
+  <pre class="out" id="taskOut${i}"></pre></div>`).join('')}
+ ${l.qs?(l.qs.map((q,i)=>`<div class="block"><header>КВИЗ · ВОПРОС ${i+1}</header><div style="padding:12px 14px"><div class="goal">${q.q}</div>${q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}<div class="why" id="why${i}"></div></div></div>`).join('')):''}
+ <div id="nextBox"></div></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=l.qs[+b.dataset.q];if(b.classList.contains('ok'))return;
+  if(+b.dataset.o===q.c){b.classList.add('ok');$('#why'+b.dataset.q).textContent='✓ '+q.w;quizState(l.id,+b.dataset.q,true);tryComplete(l)}
+  else{b.classList.add('bad');$('#why'+b.dataset.q).textContent='Не совсем. Подумай ещё — подсказка в теории выше.'}});
+ window.scrollTo(0,0)}
+const quizDone={};function quizState(id,qi,ok){(quizDone[id]=quizDone[id]||[])[qi]=ok}
+function runEx(id){const l=FLAT.find(x=>x.id===id);runUser(l.ex,'',$('#exOut'))}
+let taskOk={};
+function runTask(id,ti,check){const l=FLAT.find(x=>x.id===id);const t=l.tasks[ti];
+ runUser($(`#ed${ti}`).value,$(`#stdin${ti}`).value,$(`#taskOut${ti}`)).then(r=>{if(!r)return;
+  if(!check)return;
+  const out=r[0];
+  if(r[1]){toast('Ошибка в коде — читай красную строку',true);return}
+  const c=t.c;
+  const hasOk=!(c.has)||c.has.length===0||c.has.every(h=>out.includes(h));
+  const noOk=!(c.no)||c.no.every(n=>!out.includes(n));
+  const ok=hasOk&&noOk;
+  const key=id+'_'+ti;
+  if(ok){taskOk[key]=true;toast('Тест пройден!');tryComplete(l)}
+  else{taskOk[key]=false;toast('Пока не то: сверь вывод с условием',true)}})}
+function tryComplete(l){if(S.done[l.id])return;
+ if(l.tasks.some((t,i)=>!taskOk[l.id+'_'+i]))return;
+ if(l.qs&&l.qs.some((q,i)=>!(quizDone[l.id]||[])[i]))return;
+ S.done[l.id]=1;save();
+ toast(l.id==='m9q'?'КВЕСТ ПРОЙДЕН!':'тема пройдена');
+ const i=FLAT.indexOf(l);const nx=FLAT[i+1];
+ if(l.id==='m9q'){
+  $('#nextBox').innerHTML=`<p style="color:var(--grn);margin:10px 0">Курс завершён! Все темы пройдены. Закрепи навык видеть ошибки в аркаде.</p><button class="btn grn" onclick="openGame()">ЗАКРЕПИТЬ В АРКАДЕ →</button>`;
+ } else {
+  $('#nextBox').innerHTML=nx?`<button class="btn" onclick="openLesson('${nx.id}')">СЛЕДУЮЩАЯ ТЕМА →</button>`:`<button class="btn" onclick="openApp()">К СПИСКУ ТЕМ →</button>`
+ }}
+/* --- статистика по темам --- */
+function openStats(){show('stats');const p=pctAll();
+ let html=`<h2 style="font-family:var(--disp);color:#fff;text-align:center;margin-bottom:10px">СТАТИСТИКА ПРОГРЕССА</h2>
+ <div style="display:flex;justify-content:center;margin:20px 0">${ringSVG(150,58,26)}</div>
+ <div class="stats-grid">`;
+ COURSE.forEach(m=>{const done=m.lessons.filter(l=>S.done[l.id]).length;const total=m.lessons.length;const pct=Math.round(done/total*100);
+  html+=`<div class="stat-card" style="--mc:${m.c}"><h4>${m.t}</h4><div class="num">${done}/${total}</div><p style="color:var(--dim);font-size:14px">${pct}% пройдено</p><div class="bar"><i style="width:${pct}%;background:${m.c}"></i></div></div>`});
+ html+=`</div><div style="text-align:center;margin-top:30px"><button class="btn" onclick="openApp()">К СПИСКУ ТЕМ →</button></div>`;
+ $('#statsInner').innerHTML=html;window.scrollTo(0,0)}
+/* --- аркада Bug Hunter: сначала объяснение, потом игра --- */
+let G={};
+let arcadeTab='how';
+function openGame(){show('game');renderArcadeTabs()}
+function renderArcadeTabs(){const a=$('#arcade');
+ if(arcadeTab==='how'){
+  a.innerHTML=`<div class="tab-btns"><button class="tab-btn active" onclick="arcadeTab='how';renderArcadeTabs()">КАК ИГРАТЬ</button><button class="tab-btn" onclick="startGame()">ИГРАТЬ</button></div>
+ <div class="how-to"><h3>ЧТО ТАКОЕ BUG HUNTER?</h3>
+ <p>Bug Hunter — это тренировка внимания к синтаксису Python. Ты видишь код с ошибкой и выбираешь, что в нём не так. Это учит видеть проблемы <b>до запуска</b>, как это делают опытные разработчики.</p>
+ <h3 style="margin-top:16px">ПРАВИЛА</h3>
+ <ul><li><b>3 жизни</b> (♥♥♥) — каждая ошибка отнимает одну жизнь;</li><li><b>Счёт</b> — 100 очков за правильный ответ + бонус за серию (25 × длина серии);</li><li><b>Серия</b> — считается, сколько правильных ответов подряд; обнуляется при ошибке;</li><li><b>Партия</b> — 12 случайных багов из всех модулей; после окончания показывается итоговый счёт.</li></ul>
+ <h3 style="margin-top:16px">КАКИЕ ОШИБКИ ВСТРЕЧАЮТСЯ</h3>
+ <ul><li><b>Отступы:</b> лишний отступ или отсутствие отступа в теле цикла/функции (IndentationError);</li><li><b>Двоеточия:</b> забытое двоеточие после if/for/def;</li><li><b>Типы:</b> попытка сложить строку и число без преобразования;</li><li><b>Индексы:</b> выход за границу списка (IndexError) или несуществующий ключ словаря (KeyError);</li><li><b>Вызовы:</b> метод вызван через класс, а не через объект.</li></ul>
+ <h3 style="margin-top:16px">ЗАЧЕМ ЭТО НУЖНО</h3>
+ <p>Когда ты научишься видеть ошибки глазами, код будет запускаться с первого раза чаще, а отладка станет быстрее. Это навык, который приходит только с практикой — и аркада даёт её в игровой форме.</p>
+ </div>
+ <div style="text-align:center;margin-top:20px"><button class="btn mag" onclick="startGame()">▶ НАЧАТЬ ИГРАТЬ</button> <button class="btn sm" onclick="openApp()">К СПИСКУ ТЕМ</button></div>`}
+ else{
+  if(G.lives<=0||G.i>=G.shuffled.length){
+   a.innerHTML=`<div class="hearts">GAME OVER</div><h2 style="font-family:var(--disp);color:#fff;margin:10px 0">СЧЁТ: ${G.score}</h2><p style="color:var(--dim)">Ошибки — лучший учитель. Сыграй ещё раз, чтобы закрепить синтаксис.</p><br><button class="btn" onclick="startGame()">ЕЩЁ РАЗ</button> <button class="btn mag" onclick="openApp()">К УРОКАМ</button>`;return}
+  const q=G.shuffled[G.i];
+  a.innerHTML=`<div class="tab-btns"><button class="tab-btn" onclick="arcadeTab='how';renderArcadeTabs()">КАК ИГРАТЬ</button><button class="tab-btn active">ИГРАТЬ</button></div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="hearts">${'♥'.repeat(G.lives)}${'♡'.repeat(3-G.lives)}</span><span class="score">СЧЁТ ${G.score} · СЕРИЯ x${G.streak}</span></div>
+ <h3 style="font-family:var(--disp);color:var(--mag);margin:14px 0 6px">БАГ ${G.i+1}/${G.shuffled.length}: ${q.q}</h3>
+ <pre class="code" style="border:1px solid var(--line);border-radius:10px;background:#0a0a16">${hl(q.code)}</pre>
+ ${q.o.map((o,j)=>`<button class="opt" onclick="ans(${j})">${o}</button>`).join('')}`}}
+function startGame(){arcadeTab='play';G={i:0,lives:3,score:0,streak:0,shuffled:[...GAME].sort(()=>Math.random()-0.5)};renderArcadeTabs()}
+function ans(j){const q=G.shuffled[G.i];
+ if(j===q.c){const pts=100+G.streak*25;G.score+=pts;G.streak++;toast('Баг найден! +'+pts+' очков')}
+ else{G.lives--;G.streak=0;toast('Мимо: '+q.w,true)}
+ G.i++;setTimeout(renderArcadeTabs,700)}
+/* --- переключение темы --- */
+function toggleTheme(){const isLight=document.body.classList.contains('light');
+ if(isLight){document.body.classList.remove('light');localStorage.setItem('pygen_theme','dark');$('#themeBtn').textContent='🌙'}
+ else{document.body.classList.add('light');localStorage.setItem('pygen_theme','light');$('#themeBtn').textContent='☀️'}}
+function initTheme(){const theme=localStorage.getItem('pygen_theme');
+ if(theme==='light'){document.body.classList.add('light');$('#themeBtn').textContent='☀️'}
+ else{$('#themeBtn').textContent='🌙'}}
+/* --- герой: печатающийся код --- */
+const HERO=['class Agent:','    def __init__(self, name):','        self.name = name','    def greet(self):','        return f"Привет, я {self.name}"','','a = Agent("Нео")','print(a.greet())'];
+let hi=0,hj=0,hcur='';
+setInterval(()=>{if(hi>=HERO.length){hi=0;hj=0;hcur='';return}
+ hcur+=HERO[hi][hj]||'';hj++;
+ if(hj>=HERO[hi].length){hcur+='\n';hi++;hj=0}
+ $('#heroCode').innerHTML=hl(hcur)+'<span style="color:var(--cyan)">▌</span>'},34);
+initTheme();renderMods();
+</script>
+</body>
 </html>
