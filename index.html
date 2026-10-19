@@ -693,20 +693,24 @@ function toggleSearchGlobal(){
 function checkSecretWord(val){
  const v=val.trim();
  const vl=v.toLowerCase();
+ console.log('Проверка секретного слова:', v);
  if(vl==='сосиска'||vl==='hotdog'||vl==='sausage'||v==='++'){
+  console.log('Активация режима разработчика');
   activateDevMode();
   return true;
  } else if(v==='--'){
+  console.log('Деактивация режима разработчика');
   deactivateDevMode();
   return true;
  } else if(vl==='сброс'||vl==='reset'){
+  console.log('Сброс прогресса');
   resetProgress();
   return true;
  }
  return false;
 }
 function resetProgress(){
- if(!confirm('Вы уверены, что хотите сбросить ВЕСЬ прогресс? Это действие нельзя отменить.'))return;
+ if(!confirm('Вы уверены, что хотите сбросить ВЕСЬ прогресс?\n\nЭто действие нельзя отменить.\nВсе темы будут заблокированы, кроме первой.'))return;
  S={done:{}};
  save();
  devMode=false;
@@ -728,6 +732,7 @@ function resetProgress(){
  document.body.appendChild(banner);
  setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
  toast('🗑️ Весь прогресс сброшен. Начинаем с нуля!');
+ show('landing');
  renderMods();
  const tl=$('#topicList');if(tl)renderTopics('');
 }
