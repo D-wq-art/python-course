@@ -452,10 +452,42 @@ function renderMods(){const box=$('#mods');box.innerHTML='';let tot=0;
  COURSE.forEach(m=>{const done=m.lessons.filter(l=>S.done[l.id]).length;tot+=m.lessons.length;
   const el=document.createElement('div');el.className='mod';el.style.setProperty('--mc',m.c);
   el.innerHTML=`<h3>${m.t}</h3><span class="chip">${done}/${m.lessons.length}</span><p>${m.d}</p><ul>${m.lessons.map(l=>`<li>${l.t}</li>`).join('')}</ul><div class="bar"><i style="width:${done/m.lessons.length*100}%"></i></div>`;
-  el.onclick=openApp;box.appendChild(el)});
+  el.onclick=()=>openModule(m.id);box.appendChild(el)});
  $('#stL').textContent=tot}
 /* --- приложение: круг прогресса + список тем + поиск --- */
 function firstOpen(){return FLAT.findIndex(l=>!S.done[l.id])}
+/* --- просмотр одного модуля --- */
+function openModule(modId){show('app');
+ const m=COURSE.find(x=>x.id===modId);if(!m)return;
+ const done=m.lessons.filter(l=>S.done[l.id]).length;
+ const pct=Math.round(done/m.lessons.length*100);
+ const fo=m.lessons.findIndex(l=>!S.done[l.id]);
+ let rows='';
+ m.lessons.forEach((l,idx)=>{
+  const st=S.done[l.id]?'done':idx===fo?'cur':idx>fo?'lock':'';
+  const ic=S.done[l.id]?'✓':st==='cur'?'▶':'🔒';
+  rows+=`<div class="topic ${st}" data-id="${l.id}"><span>${ic}</span><span style="flex:1">${l.t}</span><span class="chip" style="--mc:${m.c}">${done}/${m.lessons.length}</span></div>`;
+ });
+ $('#appInner').innerHTML=`<div style="max-width:760px;margin:0 auto;padding:16px 4vw 0">
+  <button class="btn sm" onclick="show('landing');renderMods()">◉ К МОДУЛЯМ</button>
+  <button class="btn sm mag" style="margin-left:8px" onclick="openApp()">ВСЕ ТЕМЫ →</button>
+ </div>
+ <div class="hubtop">${ringSVG(120,48,22)}</div>
+ <div style="text-align:center;margin:10px 0 20px">
+  <h2 style="font-family:var(--disp);color:${m.c};font-size:clamp(20px,3vw,30px)">${m.t}</h2>
+  <p style="color:var(--dim);margin-top:6px">${m.d} · ${done}/${m.lessons.length} пройдено · ${pct}%</p>
+  <div style="max-width:400px;margin:12px auto 0;height:6px;background:#151527;border-radius:4px;overflow:hidden">
+   <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${m.c},var(--mag));box-shadow:0 0 10px ${m.c}"></div>
+  </div>
+ </div>
+ <div class="topics" style="padding-top:0">${rows}</div>`;
+ $('#appInner').querySelectorAll('.topic').forEach(el=>el.onclick=()=>{
+  const id=el.dataset.id;
+  if(el.classList.contains('lock')){toast('Сначала пройди предыдущие темы',true);return}
+  openLesson(id);
+ });
+ window.scrollTo(0,0);
+}
 function openApp(){show('app');
  $('#appInner').innerHTML=`<div class="hubtop">${ringSVG(120,48,22)}
   <button class="magbtn" onclick="toggleSearch()" title="Поиск темы"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></button></div>
