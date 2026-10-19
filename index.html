@@ -699,8 +699,37 @@ function checkSecretWord(val){
  } else if(v==='--'){
   deactivateDevMode();
   return true;
+ } else if(vl==='сброс'||vl==='reset'){
+  resetProgress();
+  return true;
  }
  return false;
+}
+function resetProgress(){
+ if(!confirm('Вы уверены, что хотите сбросить ВЕСЬ прогресс? Это действие нельзя отменить.'))return;
+ S={done:{}};
+ save();
+ devMode=false;
+ prevProgress=null;
+ localStorage.removeItem('pygen_devMode');
+ localStorage.removeItem('pygen_prevProgress');
+ localStorage.removeItem('pygen_suggest');
+ taskOk={};
+ taskScore={};
+ Object.keys(quizDone).forEach(k=>delete quizDone[k]);
+ const gs=$('#globalSearch');if(gs)gs.style.display='none';
+ const gsi=$('#globalSearchInput');if(gsi)gsi.value='';
+ const si=$('#searchInput');if(si)si.value='';
+ const banner=document.createElement('div');
+ banner.className='dev-banner';
+ banner.style.background='linear-gradient(90deg,#ff5470,#ff2bd6)';
+ banner.innerHTML='🗑️ ПРОГРЕСС ПОЛНОСТЬЮ СБРОШЕН';
+ banner.onclick=()=>banner.remove();
+ document.body.appendChild(banner);
+ setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
+ toast('🗑️ Весь прогресс сброшен. Начинаем с нуля!');
+ renderMods();
+ const tl=$('#topicList');if(tl)renderTopics('');
 }
 function handleGlobalSearch(val){
  if(checkSecretWord(val)){$('#globalSearchInput').value=''}
