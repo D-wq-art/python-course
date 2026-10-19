@@ -41,11 +41,11 @@ h1.gl::after{color:var(--cyan);clip-path:inset(58% 0 0 0);animation:gl2 3.1s inf
 .stat b{font-family:var(--disp);font-size:26px;color:var(--cyan);display:block}
 .stat span{color:var(--dim);font-size:14px}
 .machine{position:relative}
-.term{background:#0a0a16;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 0 34px rgba(138,75,255,.28)}
+.term{background:#0a0a16;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 0 34px rgba(138,75,255,.28);max-width:100%}
 .light .term{background:#1a1a1a}
 .term header{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .term header i{width:10px;height:10px;border-radius:50%}
-.term pre{font:13px/1.7 var(--mono);padding:14px;min-height:180px;white-space:pre-wrap}
+.term pre{font:13px/1.7 var(--mono);padding:14px;min-height:180px;white-space:pre-wrap;word-wrap:break-word;overflow-x:auto}
 .eq{display:flex;gap:5px;align-items:flex-end;height:52px;margin:26px 4px 0}
 .eq i{width:8px;background:linear-gradient(to top,var(--mag),var(--cyan));box-shadow:0 0 8px rgba(255,43,214,.5);animation:eq 1s ease-in-out infinite alternate}
 .eq i:nth-child(2n){animation-delay:.2s}.eq i:nth-child(3n){animation-delay:.4s}.eq i:nth-child(5n){animation-delay:.6s}
@@ -186,7 +186,17 @@ nav.hidden{transform:translateY(-100%)}
 .info-table code{font:13px var(--mono);color:var(--amb);background:#12122a;padding:2px 6px;border-radius:4px}
 .light .info-table code{background:#f3f4f6;color:#d97706}
 .info-table .emoji{font-size:18px;margin-right:6px}
-@media(max-width:900px){.hero{grid-template-columns:1fr}}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;padding:30px 4vw 20px;min-height:auto;gap:20px}
+ .tag{font-size:16px;margin:12px 0 20px;max-width:100%}
+ .term pre{font-size:11px;line-height:1.5;padding:10px;min-height:120px}
+ .machine{margin-top:20px;overflow:hidden}
+ .torus,.cube{display:none}
+ .eq{height:40px;margin-top:15px}
+ .stats{gap:15px;margin-top:20px}
+ .stat b{font-size:20px}
+ .stat span{font-size:12px}
+}
 </style>
 </head>
 <body>
