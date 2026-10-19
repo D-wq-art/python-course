@@ -154,6 +154,17 @@ nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;pa
 @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .dev-banner{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--mag),var(--pur));color:#fff;padding:10px 24px;border-radius:10px;font:700 14px var(--mono);box-shadow:0 0 30px rgba(255,43,214,.5);z-index:100;animation:slideDown .3s ease;cursor:pointer}
 .dev-banner:hover{opacity:.85}
+/* --- таблицы в уроках --- */
+.info-table{width:100%;border-collapse:collapse;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(12,12,24,.5)}
+.light .info-table{background:#ffffff}
+.info-table caption{font:700 14px var(--mono);color:var(--cyan);padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);background:rgba(0,240,255,.05)}
+.info-table th{font:700 13px var(--mono);color:var(--cyan);padding:10px 14px;text-align:left;border-bottom:2px solid var(--line);background:rgba(0,240,255,.03)}
+.info-table td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--txt);font-size:15px;vertical-align:top}
+.info-table tr:last-child td{border-bottom:none}
+.info-table tr:hover td{background:rgba(0,240,255,.03)}
+.info-table code{font:13px var(--mono);color:var(--amb);background:#12122a;padding:2px 6px;border-radius:4px}
+.light .info-table code{background:#f3f4f6;color:#d97706}
+.info-table .emoji{font-size:18px;margin-right:6px}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}
 </style>
 </head>
@@ -221,7 +232,7 @@ const COURSE=[
   {g:'Создай переменные city (строка «Москва») и year (число 2026), выведи их через запятую.',s:'# твой код здесь\n',c:{has:['Москва','2026']}},
   {g:'Создай переменную temp со значением 25.5 и выведи её.',s:'# твой код здесь\n',c:{has:['25.5']}}
  ],qs:[{q:'Какое имя переменной допустимо?',o:['2player','my score','level_2'],c:2,w:'Имя не может начинаться с цифры и содержать пробелы.'}]},
- {id:'m1l3',t:'Типы и преобразования',th:'<p>Типы: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>. <code>input()</code> всегда возвращает строку; превратить её в число помогают <code>int()</code> и <code>float()</code>.</p>',ex:'a = "10"\nb = int(a) + 5\nprint(b, type(a))',tasks:[
+ {id:'m1l3',t:'Типы и преобразования',th:'<p>Типы: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>. <code>input()</code> всегда возвращает строку; превратить её в число помогают <code>int()</code> и <code>float()</code>.</p>',tables:[{title:'Основные типы данных',headers:['Тип','Описание','Примеры'],rows:[['int','Целые числа','<code>42</code>, <code>-7</code>, <code>0</code>'],['float','Дробные числа','<code>3.14</code>, <code>-0.5</code>'],['str','Строки (текст)','<code>"Привет"</code>, <code>\'Python\'</code>'],['bool','Логический','<code>True</code>, <code>False</code>']]},{title:'Преобразование типов',headers:['Функция','Что делает','Пример'],rows:[['<code>int(x)</code>','В целое число','<code>int("42")</code> → 42'],['<code>float(x)</code>','В дробное число','<code>float("3.14")</code> → 3.14'],['<code>str(x)</code>','В строку','<code>str(100)</code> → "100"'],['<code>bool(x)</code>','В логический','<code>bool(0)</code> → False']]}],ex:'a = "10"\nb = int(a) + 5\nprint(b, type(a))',tasks:[
   {g:'Считай число из ввода и выведи его, увеличенное на 5.',s:'# твой код здесь\n',i:'7\n',c:{has:['12']}},
   {g:'Считай два числа и выведи их сумму.',s:'# твой код здесь\n',i:'3\n4\n',c:{has:['7']}},
   {g:'Считай строку и выведи её длину с помощью len().',s:'# твой код здесь\n',i:'hello\n',c:{has:['5']}}
@@ -231,7 +242,7 @@ const COURSE=[
   {g:'Выведи типы значений 3.14 и "3.14" в одну строку.',s:'# твой код здесь\n',c:{has:["<class 'float'>","<class 'str'>"]}},
   {g:'Создай переменную x со значением None и выведи её тип.',s:'# твой код здесь\n',c:{has:["<class 'NoneType'>"]}}
  ],qs:[{q:'Что такое None?',o:['ноль','отсутствие значения','пустая строка'],c:1,w:'None — отдельное значение «ничего», не 0 и не "".'}]},
- {id:'m1l5',t:'Арифметика',th:'<p>Операторы: <code>+ - * /</code> (обычное деление), <code>//</code> (целая часть), <code>%</code> (остаток), <code>**</code> (степень). Скобки меняют приоритет.</p>',ex:'print(7 / 2, 7 // 2, 7 % 2)\nprint(2 ** 3, (1 + 2) * 4)',tasks:[
+ {id:'m1l5',t:'Арифметика',th:'<p>Операторы: <code>+ - * /</code> (обычное деление), <code>//</code> (целая часть), <code>%</code> (остаток), <code>**</code> (степень). Скобки меняют приоритет.</p>',tables:[{title:'Арифметические операторы',headers:['Оператор','Название','Пример','Результат'],rows:[['<code>+</code>','Сложение','<code>5 + 3</code>','8'],['<code>-</code>','Вычитание','<code>10 - 4</code>','6'],['<code>*</code>','Умножение','<code>3 * 4</code>','12'],['<code>/</code>','Деление (дробное)','<code>7 / 2</code>','3.5'],['<code>//</code>','Целочисленное деление','<code>7 // 2</code>','3'],['<code>%</code>','Остаток от деления','<code>7 % 2</code>','1'],['<code>**</code>','Возведение в степень','<code>2 ** 3</code>','8']]}],ex:'print(7 / 2, 7 // 2, 7 % 2)\nprint(2 ** 3, (1 + 2) * 4)',tasks:[
   {g:'Стороны прямоугольника 6 и 8. Выведи площадь.',s:'# твой код здесь\n',c:{has:['48']}},
   {g:'Стороны прямоугольника 6 и 8. Выведи периметр.',s:'# твой код здесь\n',c:{has:['28']}},
   {g:'Выведи остаток от деления 17 на 5.',s:'# твой код здесь\n',c:{has:['2']}}
@@ -243,7 +254,7 @@ const COURSE=[
   {g:'Считай слово и выведи первый символ.',s:'# твой код здесь\n',i:'неон\n',c:{has:['н']}},
   {g:'Считай слово и выведи первые три символа.',s:'# твой код здесь\n',i:'неон\n',c:{has:['нео']}}
  ],qs:[{q:'Что выведет print("Python"[1:4])?',o:['yth','Pyt','ytho'],c:0,w:'Срез берёт символы с 1 по 3, конец не включается.'}]},
- {id:'m2l2',t:'Методы и f-строки',th:'<p>У строк есть методы: <code>upper()</code>, <code>lower()</code>, <code>strip()</code>, <code>replace()</code>, <code>title()</code>. f-строка <code>f"...{имя}..."</code> подставляет значения в фигурные скобки.</p>',ex:'name = "neo"\nprint(f"Агент {name.upper()}")\nprint("  pad  ".strip().replace("pad", "core"))',tasks:[
+ {id:'m2l2',t:'Методы и f-строки',th:'<p>У строк есть методы: <code>upper()</code>, <code>lower()</code>, <code>strip()</code>, <code>replace()</code>, <code>title()</code>. f-строка <code>f"...{имя}..."</code> подставляет значения в фигурные скобки.</p>',tables:[{title:'Методы строк',headers:['Метод','Что делает','Пример','Результат'],rows:[['<code>upper()</code>','Все буквы заглавные','<code>"hello".upper()</code>','"HELLO"'],['<code>lower()</code>','Все буквы строчные','<code>"HELLO".lower()</code>','"hello"'],['<code>strip()</code>','Убрать пробелы по краям','<code>"  hi  ".strip()</code>','"hi"'],['<code>replace(a, b)</code>','Заменить a на b','<code>"hi".replace("h","H")</code>','"Hi"'],['<code>title()</code>','Каждое слово с заглавной','<code>"hello world".title()</code>','"Hello World"'],['<code>capitalize()</code>','Первая буква заглавная','<code>"hello".capitalize()</code>','"Hello"']]},{title:'f-строки',headers:['Синтаксис','Описание','Пример'],rows:[['<code>f"текст {переменная}"</code>','Подставляет значение переменной','<code>f"Привет, {name}!"</code>'],['<code>f"текст {выражение}"</code>','Вычисляет выражение','<code>f"2+2={2+2}"</code>'],['<code>f"текст {x:.2f}"</code>','Форматирует число','<code>f"{3.14159:.2f}"</code> → "3.14"']]}],ex:'name = "neo"\nprint(f"Агент {name.upper()}")\nprint("  pad  ".strip().replace("pad", "core"))',tasks:[
   {g:'Считай имя и выведи его в верхнем регистре.',s:'# твой код здесь\n',i:'neo\n',c:{has:['NEO']}},
   {g:'Считай имя и выведи «Привет, ИМЯ!» используя f-строку.',s:'# твой код здесь\n',i:'neo\n',c:{has:['Привет, neo!']}},
   {g:'Считай фразу и выведи её с заглавной буквы (capitalize).',s:'# твой код здесь\n',i:'привет мир\n',c:{has:['Привет мир']}}
@@ -255,12 +266,12 @@ const COURSE=[
  ],qs:[{q:'С чем обычно используют is?',o:['со сравнением чисел','с None','со строками'],c:1,w:'is None — стандартная проверка «пусто ли».'}]}
 ]},
 {id:'m3',t:'Модуль 3 · Условия',c:'#ffb347',d:'if / elif / else, логика, цепочки сравнений',lessons:[
- {id:'m3l1',t:'if / elif / else',th:'<p>Условие даёт развилку: <code>if</code> — «если», <code>elif</code> — «иначе если», <code>else</code> — «во всех прочих случаях». Блок выделяется отступом в 4 пробела.</p>',ex:'mark = 4\nif mark == 5:\n    print("отлично")\nelif mark >= 3:\n    print("зачёт")\nelse:\n    print("провал")',tasks:[
+ {id:'m3l1',t:'if / elif / else',th:'<p>Условие даёт развилку: <code>if</code> — «если», <code>elif</code> — «иначе если», <code>else</code> — «во всех прочих случаях». Блок выделяется отступом в 4 пробела.</p>',tables:[{title:'Ключевые слова условий',headers:['Ключевое слово','Назначение','Пример'],rows:[['<code>if</code>','Если условие истинно','<code>if x > 0:</code>'],['<code>elif</code>','Иначе если предыдущее ложно','<code>elif x == 0:</code>'],['<code>else</code>','Во всех прочих случаях','<code>else:</code>']]}],ex:'mark = 4\nif mark == 5:\n    print("отлично")\nelif mark >= 3:\n    print("зачёт")\nelse:\n    print("провал")',tasks:[
   {g:'Считай число: если оно > 0, выведи «положительное», иначе «отрицательное или ноль».',s:'# твой код здесь\n',i:'5\n',c:{has:['положительное']}},
   {g:'Считай оценку: 5 → «отлично», 4 → «хорошо», 3 → «удовлетворительно», иначе → «повтори».',s:'# твой код здесь\n',i:'4\n',c:{has:['хорошо']}},
   {g:'Считай число: если чётное (делится на 2), выведи «чётное», иначе «нечётное».',s:'# твой код здесь\n',i:'7\n',c:{has:['нечётное']}}
  ],qs:[{q:'Чем в Python выделяется блок кода?',o:['фигурными скобками','отступами','точкой с запятой'],c:1,w:'Отступы — часть синтаксиса Python.'}]},
- {id:'m3l2',t:'and / or / not и цепочки',th:'<p>Логические операторы комбинируют условия: <code>and</code>, <code>or</code>, <code>not</code>. Сравнения можно цеплять: <code>18 <= t <= 25</code>.</p>',ex:'t = 22\nif 18 <= t <= 25 and not False:\n    print("комфорт")',tasks:[
+ {id:'m3l2',t:'and / or / not и цепочки',th:'<p>Логические операторы комбинируют условия: <code>and</code>, <code>or</code>, <code>not</code>. Сравнения можно цеплять: <code>18 <= t <= 25</code>.</p>',tables:[{title:'Логические операторы',headers:['Оператор','Назначение','Пример','Результат'],rows:[['<code>and</code>','И (оба истинны)','<code>True and True</code>','True'],['<code>or</code>','ИЛИ (хотя бы одно истинно)','<code>True or False</code>','True'],['<code>not</code>','НЕ (инверсия)','<code>not True</code>','False']]},{title:'Операторы сравнения',headers:['Оператор','Значение','Пример','Результат'],rows:[['<code>==</code>','Равно','<code>5 == 5</code>','True'],['<code>!=</code>','Не равно','<code>5 != 3</code>','True'],['<code>></code>','Больше','<code>5 > 3</code>','True'],['<code><</code>','Меньше','<code>3 < 5</code>','True'],['<code>>=</code>','Больше или равно','<code>5 >= 5</code>','True'],['<code><=</code>','Меньше или равно','<code>3 <= 5</code>','True']]}],ex:'t = 22\nif 18 <= t <= 25 and not False:\n    print("комфорт")',tasks:[
   {g:'Считай число: если оно от 1 до 10 включительно, выведи «в диапазоне», иначе «вне диапазона».',s:'# твой код здесь\n',i:'5\n',c:{has:['в диапазоне']}},
   {g:'Считай возраст и билет («да»/«нет»). Вход разрешён, если возраст >= 12 и билет «да»: выведи «доступ открыт», иначе «отказ».',s:'# твой код здесь\n',i:'14\nда\n',c:{has:['доступ открыт']}},
   {g:'Считай число: если оно делится и на 2, и на 3, выведи «делится на 6», иначе «нет».',s:'# твой код здесь\n',i:'12\n',c:{has:['делится на 6']}}
@@ -272,7 +283,7 @@ const COURSE=[
   {g:'Считай n и выведи числа от 1 до n.',s:'# твой код здесь\n',i:'3\n',c:{has:['1','3']}},
   {g:'Считай n и отсчитай от n до 1 (каждое число с новой строки), затем выведи «Старт!».',s:'# твой код здесь\n',i:'3\n',c:{has:['3','1','Старт!']}}
  ],qs:[{q:'Что будет, если условие while никогда не станет ложным?',o:['цикл выполнится один раз','бесконечный цикл','ошибка синтаксиса'],c:1,w:'Пока условие истинно, цикл не останавливается.'}]},
- {id:'m4l2',t:'for и range',th:'<p><code>for i in range(a, b, step)</code> перебирает числа от a до b-1. Перебирать можно и строку: <code>for ch in "PY"</code>.</p>',ex:'for i in range(1, 4):\n    print(i, "виток")',tasks:[
+ {id:'m4l2',t:'for и range',th:'<p><code>for i in range(a, b, step)</code> перебирает числа от a до b-1. Перебирать можно и строку: <code>for ch in "PY"</code>.</p>',tables:[{title:'Функция range()',headers:['Вызов','Что генерирует','Пример'],rows:[['<code>range(5)</code>','Числа от 0 до 4','<code>0, 1, 2, 3, 4</code>'],['<code>range(2, 6)</code>','Числа от 2 до 5','<code>2, 3, 4, 5</code>'],['<code>range(0, 10, 2)</code>','Чётные от 0 до 8','<code>0, 2, 4, 6, 8</code>'],['<code>range(5, 0, -1)</code>','Обратный счёт','<code>5, 4, 3, 2, 1</code>']]}],ex:'for i in range(1, 4):\n    print(i, "виток")',tasks:[
   {g:'Выведи числа от 1 до 10 включительно, каждое с новой строки.',s:'# твой код здесь\n',c:{has:['1','10']}},
   {g:'Выведи все чётные числа от 2 до 10 включительно, каждое с новой строки.',s:'# твой код здесь\n',c:{has:['2','10'],no:['11','12']}},
   {g:'Выведи квадраты чисел от 1 до 5 (1, 4, 9, 16, 25).',s:'# твой код здесь\n',c:{has:['1','25']}}
@@ -315,7 +326,7 @@ const COURSE=[
   {g:'Создай список [1, 2, 3, 2, 1] и выведи, сколько раз в нём встречается 2.',s:'# твой код здесь\n',c:{has:['2']}},
   {g:'Создай кортеж (10, 20, 30) и выведи второй элемент.',s:'# твой код здесь\n',c:{has:['20']}}
  ],qs:[{q:'Чем кортеж отличается от списка?',o:['разным синтаксисом, но одинаковым поведением','кортеж нельзя изменять','ничем'],c:1,w:'Кортеж неизменяемый: нельзя append, sort, изменять элементы.'}]},
- {id:'m6l3',t:'Словари',th:'<p>Словарь хранит пары «ключ: значение»: <code>d = {"имя": "Нео", "возраст": 16}</code>. Обращение: <code>d["имя"]</code>. Добавить/изменить: <code>d["ключ"] = значение</code>. Получить значение безопасно: <code>d.get("ключ", "по умолчанию")</code>.</p>',ex:'agent = {"name": "Нео", "rank": "operator"}\nprint(agent["name"])\nagent["rank"] = "chosen"\nprint(agent.get("city", "неизвестно"))',tasks:[
+ {id:'m6l3',t:'Словари',th:'<p>Словарь хранит пары «ключ: значение»: <code>d = {"имя": "Нео", "возраст": 16}</code>. Обращение: <code>d["имя"]</code>. Добавить/изменить: <code>d["ключ"] = значение</code>. Получить значение безопасно: <code>d.get("ключ", "по умолчанию")</code>.</p>',tables:[{title:'Операции со словарями',headers:['Операция','Синтаксис','Описание'],rows:[['Создание','<code>d = {"a": 1}</code>','Создать словарь'],['Получение','<code>d["ключ"]</code>','Вернёт значение или KeyError'],['Безопасное получение','<code>d.get("ключ", default)</code>','Вернёт default, если ключа нет'],['Добавление/изменение','<code>d["ключ"] = значение</code>','Добавить или обновить'],['Удаление','<code>del d["ключ"]</code>','Удалить пару по ключу'],['Проверка наличия','<code>"ключ" in d</code>','True если ключ есть']]},{title:'Методы словарей',headers:['Метод','Что возвращает','Описание'],rows:[['<code>d.keys()</code>','Все ключи','Коллекция ключей'],['<code>d.values()</code>','Все значения','Коллекция значений'],['<code>d.items()</code>','Все пары','Коллекция (ключ, значение)'],['<code>d.pop("ключ")</code>','Значение','Удаляет и возвращает'],['<code>d.update(d2)</code>','None','Обновляет из другого словаря']]}],ex:'agent = {"name": "Нео", "rank": "operator"}\nprint(agent["name"])\nagent["rank"] = "chosen"\nprint(agent.get("city", "неизвестно"))',tasks:[
   {g:'Создай словарь person с ключами "name" (значение "Аня") и "age" (значение 15). Выведи age.',s:'# твой код здесь\n',c:{has:['15']}},
   {g:'Создай пустой словарь d, добавь в него ключ "score" со значением 100, выведи словарь.',s:'# твой код здесь\n',c:{has:['score','100']}},
   {g:'Считай слово; посчитай, сколько раз встречается каждая буква, используя словарь. Выведи количество букв «а».',s:'# твой код здесь\n',i:'абракадабра\n',c:{has:['5']}}
@@ -327,7 +338,7 @@ const COURSE=[
  ],qs:[{q:'Что вернёт len(set("aabbc"))?',o:['3','5','1'],c:0,w:'set оставляет только уникальные символы: a, b, c.'}]}
 ]},
 {id:'m7',t:'Модуль 7 · Файлы и исключения',c:'#ffb347',d:'Чтение, запись, with, try/except',lessons:[
- {id:'m7l1',t:'Чтение и запись файлов',th:'<p>Открыть файл: <code>f = open("имя.txt", "w")</code> («w» — запись, «r» — чтение, «a» — добавление). Закрыть: <code>f.close()</code>. Лучший способ — <code>with open(...) as f:</code>, файл закроется сам.</p>',ex:'# записываем\nwith open("hello.txt", "w") as f:\n    f.write("Привет, мир!")\n# читаем\nwith open("hello.txt", "r") as f:\n    print(f.read())',tasks:[
+ {id:'m7l1',t:'Чтение и запись файлов',th:'<p>Открыть файл: <code>f = open("имя.txt", "w")</code> («w» — запись, «r» — чтение, «a» — добавление). Закрыть: <code>f.close()</code>. Лучший способ — <code>with open(...) as f:</code>, файл закроется сам.</p>',tables:[{title:'Режимы открытия файлов',headers:['Режим','Назначение','Описание'],rows:[['<code>"r"</code>','Чтение','Открывает для чтения (по умолчанию)'],['<code>"w"</code>','Запись','Перезаписывает файл целиком'],['<code>"a"</code>','Добавление','Дописывает в конец файла'],['<code>"r+"</code>','Чтение и запись','И то, и другое'],['<code>"b"</code>','Бинарный','Для изображений, аудио и т.д.']]}],ex:'# записываем\nwith open("hello.txt", "w") as f:\n    f.write("Привет, мир!")\n# читаем\nwith open("hello.txt", "r") as f:\n    print(f.read())',tasks:[
   {g:'Запиши в файл "test.txt" строку "python", затем прочитай его и выведи содержимое.',s:'# твой код здесь\n',c:{has:['python']}},
   {g:'Запиши в файл "nums.txt" числа от 1 до 5, каждое на новой строке. Затем прочитай файл и выведи первую строку (strip() чтобы убрать перенос).',s:'# твой код здесь\n',c:{has:['1']}},
   {g:'Запиши в файл "log.txt" строку "start". Добавь в тот же файл (режим "a") строку " end". Прочитай и выведи всё содержимое.',s:'# твой код здесь\n',c:{has:['start end']}}
@@ -519,9 +530,17 @@ function suggest(q){const arr=JSON.parse(localStorage.getItem('pygen_suggest')||
  arr.push({q,date:new Date().toLocaleDateString('ru-RU')});
  localStorage.setItem('pygen_suggest',JSON.stringify(arr));
  toast('Предложение сохранено: «'+q+'»')}
+function renderTables(tables){
+ if(!tables||tables.length===0)return '';
+ return tables.map(t=>{
+  const headerRow=t.headers.map(h=>`<th>${h}</th>`).join('');
+  const bodyRows=t.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+  return `<table class="info-table"><caption>${t.title}</caption><thead><tr>${headerRow}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+ }).join('');
+}
 function openLesson(id){const l=FLAT.find(x=>x.id===id);const p=pctAll();const isQ=id==='m9q';
  $('#appInner').innerHTML=`<div style="max-width:920px;margin:0 auto;padding:16px 4vw 0"><button class="btn sm" onclick="openApp()">◉ ${p.pct}% · К СПИСКУ ТЕМ</button></div>
- <div class="lesson"><h2>${isQ?'◆ ВЫПУСКНОЙ КВЕСТ':'▸ '}${l.t}</h2><div class="theory">${l.th}</div>
+ <div class="lesson"><h2>${isQ?'◆ ВЫПУСКНОЙ КВЕСТ':'▸ '}${l.t}</h2><div class="theory">${l.th}</div>${renderTables(l.tables)}
  ${l.ex?`<div class="block"><header>ПРИМЕР · ЗАПУСТИ И ЧИТАЙ ВЫВОД</header><pre class="code">${hl(l.ex)}</pre><div class="btns"><button class="btn sm" onclick="runEx('${l.id}')">▶ ЗАПУСТИТЬ</button></div><pre class="out" id="exOut"></pre></div>`:''}
  ${l.tasks.map((t,i)=>`<div class="block"><header>${isQ?'ФИНАЛ':('ЗАДАЧА '+(i+1)+'/'+l.tasks.length)} · АВТОПРОВЕРКА <span id="taskScore${i}" style="margin-left:auto;font-size:11px;color:var(--dim)">— баллов</span></header>
   <div class="goal" style="padding:12px 14px 0">${t.g}</div>
