@@ -176,7 +176,7 @@ nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;pa
   <a href="#how" onclick="show('landing')">Как учим</a>
   <a href="#" onclick="openStats();return false">Статистика</a>
   <a href="#" onclick="openGame();return false">Аркада</a>
-  <button class="theme-btn" onclick="toggleSearchGlobal()" title="Поиск" id="searchGlobalBtn">🔍</button>
+  <button class="theme-btn" onclick="toggleSearchGlobal()" title="Поиск (введите 'сброс' для очистки прогресса)" id="searchGlobalBtn">🔍</button>
   <button class="theme-btn" onclick="toggleTheme()" title="Переключить тему" id="themeBtn">🌙</button>
   <button class="btn sm" onclick="openApp()">Продолжить</button>
   <div class="global-search" id="globalSearch" style="display:none;position:absolute;top:100%;left:5vw;right:5vw;padding:10px 0;z-index:30">
@@ -213,6 +213,10 @@ nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;pa
     </div>
   </section>
 </section>
+<footer style="padding:40px 6vw;text-align:center;border-top:1px solid var(--line);margin-top:40px">
+  <p style="color:var(--dim);font-size:14px;margin-bottom:12px">💡 <b style="color:var(--cyan)">Совет:</b> Нажмите <kbd style="background:var(--line);padding:2px 8px;border-radius:4px;font-family:var(--mono)">/</kbd> для быстрого поиска или 🔍 в навигации</p>
+  <p style="color:var(--dim);font-size:13px">Секретные команды в поиске: <code style="color:var(--mag)">сброс</code> · <code style="color:var(--grn)">++</code> · <code style="color:var(--amb)">--</code></p>
+</footer>
 <section id="view-app" hidden><div id="appInner"></div></section>
 <section id="view-game" hidden><div class="arcade" id="arcade"></div></section>
 <section id="view-stats" hidden><div class="stats-view" id="statsInner"></div></section>
@@ -782,6 +786,19 @@ function deactivateDevMode(){
  renderMods();
  const tl=$('#topicList');if(tl)renderTopics('');
 }
+/* --- горячие клавиши --- */
+document.addEventListener('keydown',(e)=>{
+ if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  const active=document.activeElement;
+  if(active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'))return;
+  e.preventDefault();
+  toggleSearchGlobal();
+ }
+ if(e.key==='Escape'){
+  const gs=$('#globalSearch');
+  if(gs&&gs.style.display!=='none')toggleSearchGlobal();
+ }
+});
 initTheme();renderMods();
 </script>
 </body>
