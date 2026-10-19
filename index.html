@@ -595,14 +595,19 @@ function toggleSearchGlobal(){
  }
 }
 function handleGlobalSearch(val){
- const v=val.trim().toLowerCase();
- if(v==='сосиска'||v==='hotdog'||v==='sausage'){
+ const v=val.trim();
+ const vl=v.toLowerCase();
+ if(vl==='сосиска'||vl==='hotdog'||vl==='sausage'||v==='++'){
   activateDevMode();
+ } else if(v==='--'){
+  deactivateDevMode();
  }
 }
 let devMode=false;
+let prevProgress=null;
 function activateDevMode(){
  if(devMode)return;
+ prevProgress=JSON.parse(JSON.stringify(S.done));
  devMode=true;
  FLAT.forEach(l=>{S.done[l.id]=1});
  save();
@@ -615,6 +620,24 @@ function activateDevMode(){
  document.body.appendChild(banner);
  setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
  toast('🌭 Режим разработчика: все темы разблокированы!');
+ renderMods();
+}
+function deactivateDevMode(){
+ if(!devMode)return;
+ devMode=false;
+ S.done=prevProgress?JSON.parse(JSON.stringify(prevProgress)):{};
+ prevProgress=null;
+ save();
+ $('#globalSearch').style.display='none';
+ $('#globalSearchInput').value='';
+ const banner=document.createElement('div');
+ banner.className='dev-banner';
+ banner.style.background='linear-gradient(90deg,#3dff8f,#00f0ff)';
+ banner.innerHTML='🔒 РЕЖИМ РАЗРАБОТЧИКА ОТКЛЮЧЁН · ПРОГРЕСС ВОССТАНОВЛЕН';
+ banner.onclick=()=>banner.remove();
+ document.body.appendChild(banner);
+ setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
+ toast('🔒 Прогресс восстановлен до исходного состояния');
  renderMods();
 }
 initTheme();renderMods();
