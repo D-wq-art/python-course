@@ -175,6 +175,12 @@ nav.hidden{transform:translateY(-100%)}
 .hint-text{font-size:15px;color:var(--txt);line-height:1.5}
 .completion-buttons{display:flex;gap:15px;justify-content:center;margin-top:30px;flex-wrap:wrap}
 @media(max-width:600px){.completion-screen{padding:25px}.completion-stats{gap:15px}.stat-number{font-size:28px}.completion-hint{flex-direction:column;text-align:center}}
+/* --- режим редактирования --- */
+.edit-mode .editable{outline:2px dashed var(--pur);outline-offset:4px;background:rgba(138,75,255,.05);cursor:text;transition:all .2s}
+.edit-mode .editable:hover{outline-color:var(--cyan);background:rgba(0,240,255,.08)}
+.edit-mode .editable:focus{outline:2px solid var(--cyan);background:rgba(0,240,255,.1)}
+.edit-mode .editable::after{content:' ✏️';font-size:12px;opacity:.5}
+.edit-mode .editable:focus::after{content:''}
 /* --- таблицы в уроках --- */
 .info-table{width:100%;border-collapse:collapse;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(12,12,24,.5)}
 .light .info-table{background:#ffffff}
@@ -733,8 +739,17 @@ function checkSecretWord(val){
  } else if(vl==='сброс'||vl==='reset'){
   resetProgress();
   return true;
+ } else if(vl==='очистить'||vl==='clear'){
+  clearEdits();
+  return true;
  }
  return false;
+}
+function clearEdits(){
+ if(!confirm('Вы уверены, что хотите удалить все сохранённые изменения?'))return;
+ localStorage.removeItem('pygen_edits');
+ toast('🗑️ Все изменения удалены');
+ location.reload();
 }
 function resetProgress(){
  if(!confirm('Сбросить ВЕСЬ прогресс?\n\nЭто действие нельзя отменить.'))return;
@@ -770,6 +785,7 @@ function handleAppSearch(val){
 }
 let devMode=localStorage.getItem('pygen_devMode')==='true';
 let prevProgress=JSON.parse(localStorage.getItem('pygen_prevProgress')||'null');
+let editMode=false;
 function activateDevMode(){
  if(devMode)return;
  prevProgress=JSON.parse(JSON.stringify(S.done));
@@ -783,16 +799,20 @@ function activateDevMode(){
  const si=$('#searchInput');if(si)si.value='';
  const banner=document.createElement('div');
  banner.className='dev-banner';
- banner.innerHTML='🌭 РЕЖИМ РАЗРАБОТЧИКА АКТИВИРОВАН · ВСЕ ТЕМЫ ОТКРЫТЫ';
- banner.onclick=()=>banner.remove();
+ banner.innerHTML='🌭 РЕЖИМ РАЗРАБОТЧИКА АКТИВИРОВАН · ВСЕ ТЕМЫ ОТКРЫТЫ <button onclick="toggleEditMode()" style="margin-left:10px;padding:4px 12px;background:var(--pur);border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:var(--mono);font-size:12px">✏️ РЕДАКТИРОВАТЬ</button>';
+ banner.onclick=(e)=>{if(e.target.tagName!=='BUTTON')banner.remove()};
  document.body.appendChild(banner);
- setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
+ setTimeout(()=>{if(banner.parentNode&&banner.dataset.sticky!=='true')banner.remove()},5000);
  toast('🌭 Режим разработчика: все темы разблокированы!');
  renderMods();
  const tl=$('#topicList');if(tl)renderTopics('');
 }
 function deactivateDevMode(){
  if(!devMode)return;
+ if(editMode){
+  if(!confirm('Вы уверены? Несохранённые изменения будут потеряны.'))return;
+  toggleEditMode();
+ }
  devMode=false;
  localStorage.setItem('pygen_devMode','false');
  S.done=prevProgress?JSON.parse(JSON.stringify(prevProgress)):{};
@@ -812,6 +832,75 @@ function deactivateDevMode(){
  toast('🔒 Прогресс восстановлен до исходного состояния');
  renderMods();
  const tl=$('#topicList');if(tl)renderTopics('');
+}
+function toggleEditMode(){
+ if(!devMode){
+  toast('Сначала активируйте режим разработчика',true);
+  return;
+ }
+ editMode=!editMode;
+ if(editMode){
+  enableEditMode();
+  toast('✏️ Режим редактирования включён');
+ } else {
+  disableEditMode();
+  toast('Режим редактирования выключен');
+ }
+}
+function enableEditMode(){
+ document.body.classList.add('edit-mode');
+ const banner=document.querySelector('.dev-banner');
+ if(banner){
+  banner.dataset.sticky='true';
+  banner.innerHTML='✏️ РЕЖИМ РЕДАКТИРОВАНИЯ <button onclick="saveEdits()" style="margin-left:10px;padding:4px 12px;background:var(--grn);border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:var(--mono);font-size:12px">💾 СОХРАНИТЬ</button><button onclick="toggleEditMode()" style="margin-left:5px;padding:4px 12px;background:var(--mag);border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:var(--mono);font-size:12px">✕ ОТМЕНА</button>';
+  banner.onclick=(e)=>{if(e.target.tagName!=='BUTTON')return};
+ }
+ makeEditable();
+}
+function disableEditMode(){
+ document.body.classList.remove('edit-mode');
+ const banner=document.querySelector('.dev-banner');
+ if(banner){
+  banner.dataset.sticky='';
+  banner.innerHTML='🌭 РЕЖИМ РАЗРАБОТЧИКА АКТИВИРОВАН · ВСЕ ТЕМЫ ОТКРЫТЫ <button onclick="toggleEditMode()" style="margin-left:10px;padding:4px 12px;background:var(--pur);border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:var(--mono);font-size:12px">✏️ РЕДАКТИРОВАТЬ</button>';
+ }
+ removeEditable();
+}
+function makeEditable(){
+ document.querySelectorAll('.theory,.goal,.mod h3,.mod p,.lesson h2').forEach(el=>{
+  el.contentEditable='true';
+  el.classList.add('editable');
+  el.dataset.originalContent=el.innerHTML;
+ });
+}
+function removeEditable(){
+ document.querySelectorAll('.editable').forEach(el=>{
+  el.contentEditable='false';
+  el.classList.remove('editable');
+  delete el.dataset.originalContent;
+ });
+}
+function saveEdits(){
+ const editedContent={};
+ document.querySelectorAll('.editable').forEach((el,index)=>{
+  editedContent[`editable_${index}`]=el.innerHTML;
+ });
+ localStorage.setItem('pygen_edits',JSON.stringify(editedContent));
+ toast('💾 Изменения сохранены');
+ disableEditMode();
+}
+function loadEdits(){
+ const saved=localStorage.getItem('pygen_edits');
+ if(!saved)return;
+ const editedContent=JSON.parse(saved);
+ setTimeout(()=>{
+  document.querySelectorAll('.editable').forEach((el,index)=>{
+   const key=`editable_${index}`;
+   if(editedContent[key]){
+    el.innerHTML=editedContent[key];
+   }
+  });
+ },100);
 }
 /* --- экран завершения курса --- */
 function showCompletionScreen(){
@@ -888,7 +977,7 @@ document.addEventListener('keydown',(e)=>{
   if(gs&&gs.style.display!=='none')toggleSearchGlobal();
  }
 });
-initTheme();renderMods();
+initTheme();renderMods();loadEdits();
 </script>
 </body>
 </html>
