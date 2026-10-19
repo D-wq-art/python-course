@@ -693,24 +693,20 @@ function toggleSearchGlobal(){
 function checkSecretWord(val){
  const v=val.trim();
  const vl=v.toLowerCase();
- console.log('Проверка секретного слова:', v);
  if(vl==='сосиска'||vl==='hotdog'||vl==='sausage'||v==='++'){
-  console.log('Активация режима разработчика');
   activateDevMode();
   return true;
  } else if(v==='--'){
-  console.log('Деактивация режима разработчика');
   deactivateDevMode();
   return true;
  } else if(vl==='сброс'||vl==='reset'){
-  console.log('Сброс прогресса');
   resetProgress();
   return true;
  }
  return false;
 }
 function resetProgress(){
- if(!confirm('Вы уверены, что хотите сбросить ВЕСЬ прогресс?\n\nЭто действие нельзя отменить.\nВсе темы будут заблокированы, кроме первой.'))return;
+ if(!confirm('Сбросить ВЕСЬ прогресс?\n\nЭто действие нельзя отменить.'))return;
  S={done:{}};
  save();
  devMode=false;
@@ -720,21 +716,19 @@ function resetProgress(){
  localStorage.removeItem('pygen_suggest');
  taskOk={};
  taskScore={};
- Object.keys(quizDone).forEach(k=>delete quizDone[k]);
+ for(let k in quizDone)delete quizDone[k];
  const gs=$('#globalSearch');if(gs)gs.style.display='none';
  const gsi=$('#globalSearchInput');if(gsi)gsi.value='';
  const si=$('#searchInput');if(si)si.value='';
  const banner=document.createElement('div');
  banner.className='dev-banner';
  banner.style.background='linear-gradient(90deg,#ff5470,#ff2bd6)';
- banner.innerHTML='🗑️ ПРОГРЕСС ПОЛНОСТЬЮ СБРОШЕН';
+ banner.innerHTML='🗑️ ПРОГРЕСС СБРОШЕН';
  banner.onclick=()=>banner.remove();
  document.body.appendChild(banner);
- setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
- toast('🗑️ Весь прогресс сброшен. Начинаем с нуля!');
+ setTimeout(()=>{if(banner.parentNode)banner.remove()},4000);
+ toast('🗑️ Прогресс сброшен!');
  show('landing');
- renderMods();
- const tl=$('#topicList');if(tl)renderTopics('');
 }
 function handleGlobalSearch(val){
  if(checkSecretWord(val)){$('#globalSearchInput').value=''}
