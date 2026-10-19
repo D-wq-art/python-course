@@ -169,7 +169,7 @@ nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;pa
   <button class="theme-btn" onclick="toggleTheme()" title="Переключить тему" id="themeBtn">🌙</button>
   <button class="btn sm" onclick="openApp()">Продолжить</button>
   <div class="global-search" id="globalSearch" style="display:none;position:absolute;top:100%;left:5vw;right:5vw;padding:10px 0;z-index:30">
-    <input class="search" id="globalSearchInput" placeholder="Введите запрос… (подсказка: 🌭)" oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key==='Escape')toggleSearchGlobal()">
+    <input class="search" id="globalSearchInput" placeholder="Введите запрос…" oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key==='Escape')toggleSearchGlobal()">
   </div>
 </nav>
 <main>
