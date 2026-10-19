@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PY//GENESIS - 32 темы курса</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #00d9ff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .module {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .module h2 {
+            color: #00d9ff;
+            margin-top: 0;
+            border-bottom: 2px solid #00d9ff;
+            padding-bottom: 10px;
+        }
+        .lesson {
+            background: #252525;
+            border-left: 3px solid #00d9ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .lesson h3 {
+            color: #00ff9d;
+            margin-top: 0;
+        }
+        .theory {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .task {
+            background: #2a2a2a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+        .task-title {
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .quiz {
+            background: #2d1f3d;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #6b4d8a;
+        }
+        .quiz-question {
+            color: #d4a8ff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .quiz-option {
+            background: #3a2a4a;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .quiz-option:hover {
+            background: #4a3a5a;
+        }
+        .quiz-correct {
+            color: #00ff9d;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        code {
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #ff9d00;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid #333;
+        }
+        .example {
+            background: #1e2a1e;
+            border-left: 3px solid #00ff9d;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .example-title {
+            color: #00ff9d;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .stats {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .stats-number {
+            font-size: 48px;
+            color: #00d9ff;
+            font-weight: bold;
+        }
+        .stats-label {
+            color: #888;
+            margin-top: 10px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+        button {
+            background: #00d9ff;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #00b8d9;
+        }
+        button.run {
+            background: #00ff9d;
+        }
+        button.run:hover {
+            background: #00d97d;
+        }
+        button.check {
+            background: #ffcc00;
+        }
+        button.check:hover {
+            background: #d9a800;
+        }
+        .output {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            min-height: 50px;
+        }
+        .output.error {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+        .output.success {
+            border-color: #00ff9d;
+            color: #00ff9d;
+        }
+        .score {
+            display: inline-block;
+            background: #2a2a2a;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        .score-100 {
+            background: #00ff9d;
+            color: #000;
+        }
+        .score-50 {
+            background: #ffcc00;
+            color: #000;
+        }
+        .score-0 {
+            background: #ff4444;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 PY//GENESIS - Полный курс Python (32 темы)</h1>
+        
+        <div class="stats">
+            <div class="stats-number" id="totalLessons">32</div>
+            <div class="stats-label">тем в курсе</div>
+        </div>
+
+        <div id="courseContent"></div>
+    </div>
+
+    <script>
+        // Данные курса - все 32 темы
+        const COURSE = [
+            {
+                id: 'm1',
+                title: 'Модуль 1: Основы Python',
+                color: '#00d9ff',
+                lessons: [
+                    {
+                        id: 'm1l1',
+                        title: '1.1 Привет, Python!',
+                        theory: '<p>Python — это высокоуровневый язык программирования. Начнём с самой простой программы — вывода текста на экран.</p><p>Функция <code>print()</code> выводит текст в консоль. Текст нужно писать в кавычках (одинарных или двойных).</p>',
+                        example: '# Первая программа\nprint("Привет, мир!")\nprint("Я учу Python")',
+                        tasks: [
+                            { id: 'm1l1t1', title: 'Задача 1', description: 'Выведи на экран текст: "Привет, Python!"', starter: '# Напиши код здесь\n', check: { has: ['Привет, Python!'] } },
+                            { id: 'm1l1t2', title: 'Задача 2', description: 'Выведи две строки: "Строка 1" и "Строка 2"', starter: '# Напиши код здесь\n', check: { has: ['Строка 1', 'Строка 2'] } },
+                            { id: 'm1l1t3', title: 'Задача 3', description: 'Выведи результат: "3 * 4 = 12"', starter: '# Напиши код здесь\n', check: { has: ['3 * 4 = 12'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что выведет print("2+2=", 2+2)?', options: ['2+2= 4', '2+2= 2+2', 'ошибку'], correct: 0, explanation: 'Python вычисляет выражения вне кавычек.' },
+                            { question: 'Как написать комментарий в Python?', options: ['// комментарий', '# комментарий', '/* комментарий */'], correct: 1, explanation: 'В Python комментарии начинаются с символа #.' },
+                            { question: 'Что делает функция print()?', options: ['считывает ввод', 'выводит текст на экран', 'создаёт переменную'], correct: 1, explanation: 'print() выводит значение на экран.' }
+                        ]
+                    },
+                    {
+                        id: 'm1l2',
+                        title: '1.2 Переменные',
+                        theory: '<p>Переменная — это именованная область памяти для хранения данных. В Python не нужно объявлять тип переменной — он определяется автоматически.</p><p>Имя переменной может содержать буквы, цифры и символ подчёркивания, но не может начинаться с цифры.</p>',
+                        example: 'name = "Нео"\nage = 16\nprint(name, age)',
+                        tasks: [
+                            { id: 'm1l2t1', title: 'Задача 1', description: 'Создай переменную x со значением 10 и выведи её', starter: '# Напиши код здесь\n', check: { has: ['10'] } },
+                            { id: 'm1l2t2', title: 'Задача 2', description: 'Создай переменные city (строка "Москва") и year (число 2026), выведи их', starter: '# Напиши код здесь\n', check: { has: ['Москва', '2026'] } },
+                            { id: 'm1l2t3', title: 'Задача 3', description: 'Создай переменную temp со значением 25.5 и выведи её', starter: '# Напиши код здесь\n', check: { has: ['25.5'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какое имя переменной допустимо?', options: ['2player', 'my score', 'level_2'], correct: 2, explanation: 'Имя не может начинаться с цифры и содержать пробелы.' },
+                            { question: 'Как создать переменную со значением 10?', options: ['var x = 10', 'x := 10', 'x = 10'], correct: 2, explanation: 'В Python переменные создаются простым присваиванием: x = 10.' },
+                            { question: 'Что произойдёт при выполнении: x = 5; x = 10?', options: ['ошибка', 'x будет равен 5', 'x будет равен 10'], correct: 2, explanation: 'Переменная x перезапишется новым значением 10.' }
+                        ]
+                    },
+                    {
+                        id: 'm1l3',
+                        title: '1.3 Типы данных',
+                        theory: '<p>В Python есть несколько основных типов данных:</p><ul><li><code>int</code> — целые числа (42, -7, 0)</li><li><code>float</code> — дробные числа (3.14, -0.5)</li><li><code>str</code> — строки ("Привет", \'Python\')</li><li><code>bool</code> — логический тип (True, False)</li></ul><p>Функция <code>input()</code> всегда возвращает строку. Для преобразования типов используются функции <code>int()</code>, <code>float()</code>, <code>str()</code>.</p>',
+                        example: 'a = "10"\nb = int(a) + 5\nprint(b, type(a))',
+                        tasks: [
+                            { id: 'm1l3t1', title: 'Задача 1', description: 'Считай число из ввода и выведи его, увеличенное на 5', starter: '# Напиши код здесь\n', input: '7\n', check: { has: ['12'] } },
+                            { id: 'm1l3t2', title: 'Задача 2', description: 'Считай два числа и выведи их сумму', starter: '# Напиши код здесь\n', input: '3\n4\n', check: { has: ['7'] } },
+                            { id: 'm1l3t3', title: 'Задача 3', description: 'Считай строку и выведи её длину с помощью len()', starter: '# Напиши код здесь\n', input: 'hello\n', check: { has: ['5'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какой тип у значения "16"?', options: ['int', 'str', 'float'], correct: 1, explanation: 'Кавычки делают значение строкой.' },
+                            { question: 'Что вернёт int("42")?', options: ['"42"', '42', 'ошибку'], correct: 1, explanation: 'int() преобразует строку в целое число.' },
+                            { question: 'Что возвращает функция input()?', options: ['число', 'строку', 'список'], correct: 1, explanation: 'input() всегда возвращает строку, даже если введено число.' }
+                        ]
+                    },
+                    {
+                        id: 'm1l4',
+                        title: '1.4 Функция type() и None',
+                        theory: '<p>Функция <code>type()</code> показывает тип значения.</p><p><code>None</code> — это специальное значение, означающее "ничего". Оно используется как заглушка для переменной, в которой пока нет данных.</p>',
+                        example: 'x = None\nprint(type(x), type(3.14), type(True))',
+                        tasks: [
+                            { id: 'm1l4t1', title: 'Задача 1', description: 'Выведи тип значения 42', starter: '# Напиши код здесь\n', check: { has: ["<class 'int'>"] } },
+                            { id: 'm1l4t2', title: 'Задача 2', description: 'Выведи типы значений 3.14 и "3.14" в одну строку', starter: '# Напиши код здесь\n', check: { has: ["<class 'float'>", "<class 'str'>"] } },
+                            { id: 'm1l4t3', title: 'Задача 3', description: 'Создай переменную x со значением None и выведи её тип', starter: '# Напиши код здесь\n', check: { has: ["<class 'NoneType'>"] } }
+                        ],
+                        quiz: [
+                            { question: 'Что такое None?', options: ['ноль', 'отсутствие значения', 'пустая строка'], correct: 1, explanation: 'None — отдельное значение «ничего», не 0 и не "".' },
+                            { question: 'Что выведет type(3.14)?', options: ["<class 'int'>", "<class 'float'>", "<class 'str'>"], correct: 1, explanation: '3.14 — дробное число, тип float.' },
+                            { question: 'Что выведет type(True)?', options: ["<class 'int'>", "<class 'bool'>", "<class 'str'>"], correct: 1, explanation: 'True — логическое значение, тип bool.' }
+                        ]
+                    },
+                    {
+                        id: 'm1l5',
+                        title: '1.5 Арифметические операции',
+                        theory: '<p>В Python есть следующие арифметические операторы:</p><ul><li><code>+</code> — сложение</li><li><code>-</code> — вычитание</li><li><code>*</code> — умножение</li><li><code>/</code> — деление (всегда возвращает float)</li><li><code>//</code> — целочисленное деление</li><li><code>%</code> — остаток от деления</li><li><code>**</code> — возведение в степень</li></ul>',
+                        example: 'print(7 / 2, 7 // 2, 7 % 2)\nprint(2 ** 3, (1 + 2) * 4)',
+                        tasks: [
+                            { id: 'm1l5t1', title: 'Задача 1', description: 'Стороны прямоугольника 6 и 8. Выведи площадь', starter: '# Напиши код здесь\n', check: { has: ['48'] } },
+                            { id: 'm1l5t2', title: 'Задача 2', description: 'Стороны прямоугольника 6 и 8. Выведи периметр', starter: '# Напиши код здесь\n', check: { has: ['28'] } },
+                            { id: 'm1l5t3', title: 'Задача 3', description: 'Выведи остаток от деления 17 на 5', starter: '# Напиши код здесь\n', check: { has: ['2'] } }
+                        ],
+                        quiz: [
+                            { question: 'Сколько будет 7 // 2?', options: ['3', '3.5', '1'], correct: 0, explanation: '// отбрасывает дробную часть.' },
+                            { question: 'Сколько будет 7 % 2?', options: ['3', '3.5', '1'], correct: 2, explanation: '% возвращает остаток от деления: 7 = 2*3 + 1.' },
+                            { question: 'Что выведет print(2 ** 3)?', options: ['6', '8', '5'], correct: 1, explanation: '** — возведение в степень: 2 в степени 3 = 8.' },
+                            { question: 'Что выведет print(10 / 3)?', options: ['3', '3.3333333333333335', '3.0'], correct: 1, explanation: '/ — обычное деление, всегда возвращает float.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm2',
+                title: 'Модуль 2: Строки',
+                color: '#00ff9d',
+                lessons: [
+                    {
+                        id: 'm2l1',
+                        title: '2.1 Индексы и срезы строк',
+                        theory: '<p>Строка — это последовательность символов. К каждому символу можно обратиться по индексу:</p><ul><li><code>s[0]</code> — первый символ</li><li><code>s[-1]</code> — последний символ</li><li><code>s[1:4]</code> — срез с 1 по 3 (конец не включается)</li></ul><p>Функция <code>len(s)</code> возвращает длину строки.</p>',
+                        example: 's = "Python"\nprint(s[0], s[-1], len(s))\nprint(s[1:4])',
+                        tasks: [
+                            { id: 'm2l1t1', title: 'Задача 1', description: 'Считай слово и выведи его длину', starter: '# Напиши код здесь\n', input: 'неон\n', check: { has: ['4'] } },
+                            { id: 'm2l1t2', title: 'Задача 2', description: 'Считай слово и выведи первый символ', starter: '# Напиши код здесь\n', input: 'неон\n', check: { has: ['н'] } },
+                            { id: 'm2l1t3', title: 'Задача 3', description: 'Считай слово и выведи первые три символа', starter: '# Напиши код здесь\n', input: 'неон\n', check: { has: ['нео'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что выведет print("Python"[1:4])?', options: ['yth', 'Pyt', 'ytho'], correct: 0, explanation: 'Срез берёт символы с 1 по 3, конец не включается.' },
+                            { question: 'Что выведет print("Hello"[-1])?', options: ['H', 'o', 'Hello'], correct: 1, explanation: 'Отрицательный индекс считает с конца: -1 это последний символ.' },
+                            { question: 'Что выведет print(len("Python"))?', options: ['5', '6', '7'], correct: 1, explanation: 'len() возвращает длину строки: P-y-t-h-o-n = 6 символов.' }
+                        ]
+                    },
+                    {
+                        id: 'm2l2',
+                        title: '2.2 Методы строк и f-строки',
+                        theory: '<p>У строк есть много полезных методов:</p><ul><li><code>upper()</code> — все буквы заглавные</li><li><code>lower()</code> — все буквы строчные</li><li><code>strip()</code> — убрать пробелы по краям</li><li><code>replace(a, b)</code> — заменить a на b</li><li><code>title()</code> — каждое слово с заглавной</li><li><code>capitalize()</code> — первая буква заглавная</li></ul><p>f-строка <code>f"...{имя}..."</code> подставляет значения переменных в фигурные скобки.</p>',
+                        example: 'name = "neo"\nprint(f"Агент {name.upper()}")\nprint("  pad  ".strip().replace("pad", "core"))',
+                        tasks: [
+                            { id: 'm2l2t1', title: 'Задача 1', description: 'Считай имя и выведи его в верхнем регистре', starter: '# Напиши код здесь\n', input: 'neo\n', check: { has: ['NEO'] } },
+                            { id: 'm2l2t2', title: 'Задача 2', description: 'Считай имя и выведи «Привет, ИМЯ!» используя f-строку', starter: '# Напиши код здесь\n', input: 'neo\n', check: { has: ['Привет, neo!'] } },
+                            { id: 'm2l2t3', title: 'Задача 3', description: 'Считай фразу и выведи её с заглавной буквы (capitalize)', starter: '# Напиши код здесь\n', input: 'привет мир\n', check: { has: ['Привет мир'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какой метод делает строку полностью заглавной?', options: ['capitalize()', 'upper()', 'title()'], correct: 1, explanation: 'upper() — все символы заглавные; title() — каждое слово.' },
+                            { question: 'Что делает метод strip()?', options: ['разбивает строку на слова', 'удаляет пробелы по краям', 'заменяет символы'], correct: 1, explanation: 'strip() удаляет пробелы и переносы строк в начале и конце.' },
+                            { question: 'Как подставить переменную name в строку?', options: ['"Привет, name"', '"Привет, {name}"', 'f"Привет, {name}"'], correct: 2, explanation: 'f-строка f"...{name}..." подставляет значение переменной.' }
+                        ]
+                    },
+                    {
+                        id: 'm2l3',
+                        title: '2.3 Операторы in, not in, is',
+                        theory: '<p><code>in</code> проверяет вхождение подстроки или элемента.</p><p><code>==</code> сравнивает значения, а <code>is</code> — тождественность (один ли это объект в памяти).</p><p>С <code>None</code> всегда пишем <code>is None</code>.</p>',
+                        example: 'print("py" in "python")\nx = None\nprint(x is None)',
+                        tasks: [
+                            { id: 'm2l3t1', title: 'Задача 1', description: 'Считай слово; если в нём есть буква «а» — выведи «есть», иначе «нет»', starter: '# Напиши код здесь\n', input: 'казак\n', check: { has: ['есть'] } },
+                            { id: 'm2l3t2', title: 'Задача 2', description: 'Считай слово; если в нём есть подстрока «neo» — выведи «найдено», иначе «не найдено»', starter: '# Напиши код здесь\n', input: 'neonline\n', check: { has: ['найдено'] } },
+                            { id: 'm2l3t3', title: 'Задача 3', description: 'Создай переменную x = None и выведи результат проверки x is None', starter: '# Напиши код здесь\n', check: { has: ['True'] } }
+                        ],
+                        quiz: [
+                            { question: 'С чем обычно используют is?', options: ['со сравнением чисел', 'с None', 'со строками'], correct: 1, explanation: 'is None — стандартная проверка «пусто ли».' },
+                            { question: 'Что выведет print("py" in "python")?', options: ['True', 'False', 'ошибку'], correct: 0, explanation: 'Оператор in проверяет вхождение подстроки.' },
+                            { question: 'Чем отличается == от is?', options: ['ничем', '== сравнивает значения, is — объекты', '== для чисел, is для строк'], correct: 1, explanation: '== сравнивает значения, is проверяет, один ли это объект в памяти.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm3',
+                title: 'Модуль 3: Условия',
+                color: '#ffcc00',
+                lessons: [
+                    {
+                        id: 'm3l1',
+                        title: '3.1 if / elif / else',
+                        theory: '<p>Условные конструкции позволяют выполнять разный код в зависимости от условий:</p><ul><li><code>if</code> — если условие истинно</li><li><code>elif</code> — иначе если предыдущее ложно</li><li><code>else</code> — во всех прочих случаях</li></ul><p>Блок кода выделяется отступом в 4 пробела.</p>',
+                        example: 'mark = 4\nif mark == 5:\n    print("отлично")\nelif mark >= 3:\n    print("зачёт")\nelse:\n    print("провал")',
+                        tasks: [
+                            { id: 'm3l1t1', title: 'Задача 1', description: 'Считай число: если оно > 0, выведи «положительное», иначе «отрицательное или ноль»', starter: '# Напиши код здесь\n', input: '5\n', check: { has: ['положительное'] } },
+                            { id: 'm3l1t2', title: 'Задача 2', description: 'Считай оценку: 5 → «отлично», 4 → «хорошо», 3 → «удовлетворительно», иначе → «повтори»', starter: '# Напиши код здесь\n', input: '4\n', check: { has: ['хорошо'] } },
+                            { id: 'm3l1t3', title: 'Задача 3', description: 'Считай число: если чётное (делится на 2), выведи «чётное», иначе «нечётное»', starter: '# Напиши код здесь\n', input: '7\n', check: { has: ['нечётное'] } }
+                        ],
+                        quiz: [
+                            { question: 'Чем в Python выделяется блок кода?', options: ['фигурными скобками', 'отступами', 'точкой с запятой'], correct: 1, explanation: 'Отступы — часть синтаксиса Python.' },
+                            { question: 'Что делает elif?', options: ['завершает условие', 'проверяет альтернативное условие', 'повторяет условие'], correct: 1, explanation: 'elif — «иначе если», проверяется если предыдущее условие ложно.' },
+                            { question: 'Когда выполнится блок else?', options: ['всегда', 'если все if/elif ложны', 'никогда'], correct: 1, explanation: 'else выполняется, если ни одно условие выше не оказалось истинным.' }
+                        ]
+                    },
+                    {
+                        id: 'm3l2',
+                        title: '3.2 Логические операторы and / or / not',
+                        theory: '<p>Логические операторы комбинируют условия:</p><ul><li><code>and</code> — И (оба истинны)</li><li><code>or</code> — ИЛИ (хотя бы одно истинно)</li><li><code>not</code> — НЕ (инверсия)</li></ul><p>Сравнения можно цеплять: <code>18 <= t <= 25</code>.</p>',
+                        example: 't = 22\nif 18 <= t <= 25 and not False:\n    print("комфорт")',
+                        tasks: [
+                            { id: 'm3l2t1', title: 'Задача 1', description: 'Считай число: если оно от 1 до 10 включительно, выведи «в диапазоне», иначе «вне диапазона»', starter: '# Напиши код здесь\n', input: '5\n', check: { has: ['в диапазоне'] } },
+                            { id: 'm3l2t2', title: 'Задача 2', description: 'Считай возраст и билет («да»/«нет»). Вход разрешён, если возраст >= 12 и билет «да»: выведи «доступ открыт», иначе «отказ»', starter: '# Напиши код здесь\n', input: '14\nда\n', check: { has: ['доступ открыт'] } },
+                            { id: 'm3l2t3', title: 'Задача 3', description: 'Считай число: если оно делится и на 2, и на 3, выведи «делится на 6», иначе «нет»', starter: '# Напиши код здесь\n', input: '12\n', check: { has: ['делится на 6'] } }
+                        ],
+                        quiz: [
+                            { question: 'Чему равно True and False?', options: ['True', 'False', 'ошибка'], correct: 1, explanation: 'and требует истинности обеих частей.' },
+                            { question: 'Чему равно True or False?', options: ['True', 'False', 'ошибка'], correct: 0, explanation: 'or возвращает True, если хотя бы одна часть истинна.' },
+                            { question: 'Чему равно not True?', options: ['True', 'False', 'None'], correct: 1, explanation: 'not инвертирует значение: not True = False.' },
+                            { question: 'Что выведет print(5 > 3 and 2 < 4)?', options: ['True', 'False', 'ошибку'], correct: 0, explanation: 'Оба условия истинны: 5>3 и 2<4, значит and даёт True.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm4',
+                title: 'Модуль 4: Циклы',
+                color: '#ff00ff',
+                lessons: [
+                    {
+                        id: 'm4l1',
+                        title: '4.1 Цикл while',
+                        theory: '<p>Цикл <code>while</code> повторяет блок кода, пока условие истинно.</p><p>Важно: обязательно меняй переменную внутри цикла, иначе он будет вечным!</p>',
+                        example: 'fuel = 3\nwhile fuel > 0:\n    print("топливо:", fuel)\n    fuel -= 1',
+                        tasks: [
+                            { id: 'm4l1t1', title: 'Задача 1', description: 'Выведи числа от 1 до 5 включительно, каждое с новой строки', starter: '# Напиши код здесь\n', check: { has: ['1', '5'] } },
+                            { id: 'm4l1t2', title: 'Задача 2', description: 'Считай n и выведи числа от 1 до n', starter: '# Напиши код здесь\n', input: '3\n', check: { has: ['1', '3'] } },
+                            { id: 'm4l1t3', title: 'Задача 3', description: 'Считай n и отсчитай от n до 1 (каждое число с новой строки), затем выведи «Старт!»', starter: '# Напиши код здесь\n', input: '3\n', check: { has: ['3', '1', 'Старт!'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что будет, если условие while никогда не станет ложным?', options: ['цикл выполнится один раз', 'бесконечный цикл', 'ошибка синтаксиса'], correct: 1, explanation: 'Пока условие истинно, цикл не останавливается.' },
+                            { question: 'Сколько раз выполнится цикл: i=0; while i<3: print(i); i+=1?', options: ['2 раза', '3 раза', 'бесконечно'], correct: 1, explanation: 'i принимает значения 0, 1, 2 — три итерации.' },
+                            { question: 'Что делает оператор -= в цикле?', options: ['прибавляет 1', 'вычитает 1', 'умножает на -1'], correct: 1, explanation: 'i -= 1 эквивалентно i = i - 1.' }
+                        ]
+                    },
+                    {
+                        id: 'm4l2',
+                        title: '4.2 Цикл for и функция range',
+                        theory: '<p>Цикл <code>for</code> перебирает элементы последовательности.</p><p>Функция <code>range(a, b, step)</code> генерирует числа от a до b-1 с шагом step.</p>',
+                        example: 'for i in range(1, 4):\n    print(i, "виток")',
+                        tasks: [
+                            { id: 'm4l2t1', title: 'Задача 1', description: 'Выведи числа от 1 до 10 включительно, каждое с новой строки', starter: '# Напиши код здесь\n', check: { has: ['1', '10'] } },
+                            { id: 'm4l2t2', title: 'Задача 2', description: 'Выведи все чётные числа от 2 до 10 включительно, каждое с новой строки', starter: '# Напиши код здесь\n', check: { has: ['2', '10'], no: ['11', '12'] } },
+                            { id: 'm4l2t3', title: 'Задача 3', description: 'Выведи квадраты чисел от 1 до 5 (1, 4, 9, 16, 25)', starter: '# Напиши код здесь\n', check: { has: ['1', '25'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какие числа даст range(1, 5)?', options: ['1..5', '1..4', '0..5'], correct: 1, explanation: 'Конец диапазона не включается.' },
+                            { question: 'Что выведет for i in range(3): print(i)?', options: ['1 2 3', '0 1 2', '0 1 2 3'], correct: 1, explanation: 'range(3) даёт 0, 1, 2 — три числа начиная с нуля.' },
+                            { question: 'Как перебрать строку "Python" посимвольно?', options: ['for i in "Python"', 'for i in range("Python")', 'for i in len("Python")'], correct: 0, explanation: 'Строка — итерируемый объект, for перебирает её символы.' }
+                        ]
+                    },
+                    {
+                        id: 'm4l3',
+                        title: '4.3 break, continue и else в циклах',
+                        theory: '<p><code>break</code> — мгновенно выходит из цикла.</p><p><code>continue</code> — переходит к следующей итерации.</p><p>Блок <code>else</code> у цикла выполнится, только если цикл не прервали break-ом.</p>',
+                        example: 'for i in range(5):\n    if i == 2: continue\n    if i == 4: break\n    print(i)',
+                        tasks: [
+                            { id: 'm4l3t1', title: 'Задача 1', description: 'Выведи числа от 1 до 10, но пропусти 5 (continue)', starter: '# Напиши код здесь\n', check: { has: ['1', '10'], no: ['\n5\n'] } },
+                            { id: 'm4l3t2', title: 'Задача 2', description: 'Считывай числа по одному до нуля (break). Печатай только положительные (отрицательные пропускай через continue)', starter: '# Напиши код здесь\n', input: '5\n-3\n2\n0\n', check: { has: ['5', '2'], no: ['-3'] } },
+                            { id: 'm4l3t3', title: 'Задача 3', description: 'Выведи числа от 1 до 10, но остановись на 7 (break)', starter: '# Напиши код здесь\n', check: { has: ['1', '7'], no: ['8\n'] } }
+                        ],
+                        quiz: [
+                            { question: 'Когда else у цикла НЕ выполнится?', options: ['если сработал break', 'если цикл пустой', 'никогда'], correct: 0, explanation: 'else у цикла пропускается при выходе через break.' },
+                            { question: 'Что делает continue в цикле?', options: ['завершает цикл', 'переходит к следующей итерации', 'пауза в цикле'], correct: 1, explanation: 'continue пропускает оставшийся код и переходит к следующей итерации.' },
+                            { question: 'Что делает break?', options: ['пауза', 'выход из цикла', 'пропуск итерации'], correct: 1, explanation: 'break немедленно завершает цикл.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm5',
+                title: 'Модуль 5: Функции',
+                color: '#9d00ff',
+                lessons: [
+                    {
+                        id: 'm5l1',
+                        title: '5.1 Определение функций: def и return',
+                        theory: '<p>Функция — это именованный блок кода, который можно вызывать многократно.</p><p><code>def имя(параметры):</code> — определение функции.</p><p><code>return</code> — возвращает результат из функции.</p>',
+                        example: 'def greet(name):\n    return f"Привет, {name}!"\n\nprint(greet("Нео"))\nprint(greet("Тринити"))',
+                        tasks: [
+                            { id: 'm5l1t1', title: 'Задача 1', description: 'Опиши функцию square(x), возвращающую квадрат числа. Выведи square(6)', starter: '# Напиши код здесь\n', check: { has: ['36'] } },
+                            { id: 'm5l1t2', title: 'Задача 2', description: 'Опиши функцию add(a, b), возвращающую сумму. Выведи add(3, 7)', starter: '# Напиши код здесь\n', check: { has: ['10'] } },
+                            { id: 'm5l1t3', title: 'Задача 3', description: 'Опиши функцию is_even(n), возвращающую True если чётное. Выведи для 4 и 7', starter: '# Напиши код здесь\n', check: { has: ['True', 'False'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что делает return?', options: ['печатает значение', 'возвращает значение из функции', 'повторяет функцию'], correct: 1, explanation: 'return отдаёт результат туда, где функция вызвана.' },
+                            { question: 'Что вернёт функция без return?', options: ['0', 'None', 'ошибку'], correct: 1, explanation: 'Функция без return возвращает None.' },
+                            { question: 'Как определить функцию в Python?', options: ['function name():', 'def name():', 'func name():'], correct: 1, explanation: 'Функции определяются ключевым словом def.' }
+                        ]
+                    },
+                    {
+                        id: 'm5l2',
+                        title: '5.2 Аргументы по умолчанию',
+                        theory: '<p>Параметру можно задать значение по умолчанию: <code>def power(x, n=2)</code>.</p><p>Тогда вызывать можно и коротко: <code>power(3)</code>.</p>',
+                        example: 'def power(x, n=2):\n    return x ** n\nprint(power(3), power(3, 3))',
+                        tasks: [
+                            { id: 'm5l2t1', title: 'Задача 1', description: 'Опиши greet(name, punct="!"), возвращающую f"Привет, {name}{punct}". Выведи greet("Морфеус")', starter: '# Напиши код здесь\n', check: { has: ['Привет, Морфеус!'] } },
+                            { id: 'm5l2t2', title: 'Задача 2', description: 'Опиши multiply(x, y=2), возвращающую x * y. Выведи multiply(5) и multiply(5, 3)', starter: '# Напиши код здесь\n', check: { has: ['10', '15'] } },
+                            { id: 'm5l2t3', title: 'Задача 3', description: 'Опиши repeat(s, n=3), возвращающую s * n. Выведи repeat("ha") и repeat("hi", 4)', starter: '# Напиши код здесь\n', check: { has: ['hahaha', 'hihihihi'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что выведет print(power(5)) при def power(x, n=2)?', options: ['25', '10', '5'], correct: 0, explanation: 'n по умолчанию равен 2, значит 5 ** 2.' },
+                            { question: 'Можно ли вызвать функцию greet(name, punct="!") как greet("Аня")?', options: ['да, punct будет "!"', 'нет, ошибка', 'да, punct будет None'], correct: 0, explanation: 'Параметры по умолчанию используются, если аргумент не передан.' },
+                            { question: 'Что такое параметры функции?', options: ['значения при вызове', 'переменные в определении', 'глобальные переменные'], correct: 1, explanation: 'Параметры — переменные в определении функции, аргументы — значения при вызове.' }
+                        ]
+                    },
+                    {
+                        id: 'm5l3',
+                        title: '5.3 Функции + циклы и строки',
+                        theory: '<p>Внутри функции можно использовать любые конструкции: условия, циклы, другие функции.</p><p>Срез <code>s[::-1]</code> переворачивает строку.</p>',
+                        example: 'def rev(s):\n    return s[::-1]\nprint(rev("python"))',
+                        tasks: [
+                            { id: 'm5l3t1', title: 'Задача 1', description: 'Опиши is_palindrome(s), возвращающую True/False. Выведи результат для «казак» и «неон»', starter: '# Напиши код здесь\n', check: { has: ['True', 'False'] } },
+                            { id: 'm5l3t2', title: 'Задача 2', description: 'Опиши count_vowels(s), возвращающую количество букв «а», «е», «о» (только строчных). Выведи для «мама»', starter: '# Напиши код здесь\n', check: { has: ['2'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что делает срез s[::-1]?', options: ['копирует строку', 'переворачивает строку', 'удаляет первый символ'], correct: 1, explanation: 'Шаг -1 идёт по строке в обратном порядке.' },
+                            { question: 'Можно ли использовать цикл внутри функции?', options: ['да', 'нет', 'только while'], correct: 0, explanation: 'Внутри функции можно использовать любые конструкции: циклы, условия и т.д.' },
+                            { question: 'Что вернёт "hello"[1:3]?', options: ['"hel"', '"el"', '"ell"'], correct: 1, explanation: 'Срез с 1 по 3 (не включая): символы на позициях 1 и 2 — "el".' }
+                        ]
+                    },
+                    {
+                        id: 'm5l4',
+                        title: '5.4 Рекурсия',
+                        theory: '<p>Рекурсия — это когда функция вызывает сама себя.</p><p>Нужны две части:</p><ul><li><b>базовый случай</b> — когда функция возвращает значение без рекурсивного вызова</li><li><b>рекурсивный шаг</b> — вызов функции с изменённым аргументом</li></ul>',
+                        example: 'def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))',
+                        tasks: [
+                            { id: 'm5l4t1', title: 'Задача 1', description: 'Опиши рекурсивную функцию sum_to(n): если n == 0 — вернуть 0, иначе n + sum_to(n - 1). Выведи sum_to(5)', starter: '# Напиши код здесь\n', check: { has: ['15'] } },
+                            { id: 'm5l4t2', title: 'Задача 2', description: 'Опиши рекурсивную функцию countdown(n): печатает n и вызывает себя с n - 1; базовый случай n == 0 печатает «Старт!». Вызови countdown(3)', starter: '# Напиши код здесь\n', check: { has: ['3', '2', '1', 'Старт!'] } },
+                            { id: 'm5l4t3', title: 'Задача 3', description: 'Опиши рекурсивную функцию digits(n) — количество цифр числа: если n < 10 — вернуть 1, иначе 1 + digits(n // 10). Выведи digits(2026)', starter: '# Напиши код здесь\n', check: { has: ['4'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что обязательно нужно для завершения рекурсии?', options: ['базовый случай с готовым ответом', 'ключевое слово global', 'цикл внутри функции'], correct: 0, explanation: 'Без базового случая функция вызывает себя бесконечно.' },
+                            { question: 'Что произойдёт без базового случая?', options: ['функция вернёт 0', 'бесконечная рекурсия и RecursionError', 'ничего страшного'], correct: 1, explanation: 'Вызовы копятся, пока не упрутся в лимит глубины Python.' },
+                            { question: 'Что такое рекурсивный шаг?', options: ['возврат значения', 'вызов той же функции с меньшим аргументом', 'выход из функции'], correct: 1, explanation: 'Рекурсивный шаг — вызов функции с изменённым аргументом, приближающим к базовому случаю.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm6',
+                title: 'Модуль 6: Коллекции',
+                color: '#ff00ff',
+                lessons: [
+                    {
+                        id: 'm6l1',
+                        title: '6.1 Списки и срезы',
+                        theory: '<p>Список — это упорядоченная изменяемая коллекция элементов.</p><p><code>lst = [1, 2, 3]</code> — создание списка.</p><p><code>lst[0]</code> — обращение по индексу, <code>lst[1:3]</code> — срез, <code>len(lst)</code> — длина.</p><p><code>lst.append(x)</code> — добавление, <code>lst.pop()</code> — удаление последнего элемента.</p>',
+                        example: 'nums = [10, 20, 30, 40]\nprint(nums[0], nums[-1], len(nums))\nnums.append(50)\nprint(nums)',
+                        tasks: [
+                            { id: 'm6l1t1', title: 'Задача 1', description: 'Создай список чисел [3, 1, 4, 1, 5] и выведи его длину', starter: '# Напиши код здесь\n', check: { has: ['5'] } },
+                            { id: 'm6l1t2', title: 'Задача 2', description: 'Создай список [10, 20, 30], добавь 40 методом append() и выведи список', starter: '# Напиши код здесь\n', check: { has: ['[10, 20, 30, 40]'] } },
+                            { id: 'm6l1t3', title: 'Задача 3', description: 'Создай список [5, 10, 15, 20, 25] и выведи срез от второго до четвёртого элемента', starter: '# Напиши код здесь\n', check: { has: ['[10, 15, 20]'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что вернёт nums.pop() на списке [1, 2, 3]?', options: ['3', '1', 'None'], correct: 0, explanation: 'pop() без индекса убирает и возвращает последний элемент.' },
+                            { question: 'Как добавить элемент в конец списка?', options: ['list.add(x)', 'list.append(x)', 'list.push(x)'], correct: 1, explanation: 'append() добавляет элемент в конец списка.' },
+                            { question: 'Что выведет print([1,2,3][1])?', options: ['1', '2', '3'], correct: 1, explanation: 'Индексация с нуля: [0]=1, [1]=2, [2]=3.' }
+                        ]
+                    },
+                    {
+                        id: 'm6l2',
+                        title: '6.2 Методы списков и кортежи',
+                        theory: '<p>У списков есть методы:</p><ul><li><code>sort()</code> — сортирует на месте</li><li><code>reverse()</code> — переворачивает</li><li><code>count(x)</code> — считает вхождения</li><li><code>index(x)</code> — ищет позицию</li></ul><p>Кортеж <code>(1, 2, 3)</code> — как список, но неизменяемый.</p>',
+                        example: 'nums = [3, 1, 4, 1, 5]\nnums.sort()\nprint(nums)\nprint(nums.count(1))',
+                        tasks: [
+                            { id: 'm6l2t1', title: 'Задача 1', description: 'Создай список [5, 2, 8, 1, 9], отсортируй и выведи', starter: '# Напиши код здесь\n', check: { has: ['[1, 2, 5, 8, 9]'] } },
+                            { id: 'm6l2t2', title: 'Задача 2', description: 'Создай список [1, 2, 3, 2, 1] и выведи, сколько раз в нём встречается 2', starter: '# Напиши код здесь\n', check: { has: ['2'] } },
+                            { id: 'm6l2t3', title: 'Задача 3', description: 'Создай кортеж (10, 20, 30) и выведи второй элемент', starter: '# Напиши код здесь\n', check: { has: ['20'] } }
+                        ],
+                        quiz: [
+                            { question: 'Чем кортеж отличается от списка?', options: ['разным синтаксисом, но одинаковым поведением', 'кортеж нельзя изменять', 'ничем'], correct: 1, explanation: 'Кортеж неизменяемый: нельзя append, sort, изменять элементы.' },
+                            { question: 'Что делает метод sort()?', options: ['переворачивает список', 'сортирует на месте', 'создаёт новый список'], correct: 1, explanation: 'sort() сортирует список на месте, изменяя исходный.' },
+                            { question: 'Как создать кортеж?', options: ['[1, 2, 3]', '(1, 2, 3)', '{1, 2, 3}'], correct: 1, explanation: 'Кортеж создаётся круглыми скобками: (1, 2, 3).' },
+                            { question: 'Что вернёт [3,1,2].count(1)?', options: ['0', '1', '2'], correct: 1, explanation: 'count() считает количество вхождений элемента: 1 встречается один раз.' }
+                        ]
+                    },
+                    {
+                        id: 'm6l3',
+                        title: '6.3 Словари',
+                        theory: '<p>Словарь хранит пары «ключ: значение»:</p><p><code>d = {"имя": "Нео", "возраст": 16}</code></p><p>Обращение: <code>d["имя"]</code>. Добавить/изменить: <code>d["ключ"] = значение</code>.</p><p>Получить значение безопасно: <code>d.get("ключ", "по умолчанию")</code>.</p>',
+                        example: 'agent = {"name": "Нео", "rank": "operator"}\nprint(agent["name"])\nagent["rank"] = "chosen"\nprint(agent.get("city", "неизвестно"))',
+                        tasks: [
+                            { id: 'm6l3t1', title: 'Задача 1', description: 'Создай словарь person с ключами "name" (значение "Аня") и "age" (значение 15). Выведи age', starter: '# Напиши код здесь\n', check: { has: ['15'] } },
+                            { id: 'm6l3t2', title: 'Задача 2', description: 'Создай пустой словарь d, добавь в него ключ "score" со значением 100, выведи словарь', starter: '# Напиши код здесь\n', check: { has: ['score', '100'] } },
+                            { id: 'm6l3t3', title: 'Задача 3', description: 'Считай слово; посчитай, сколько раз встречается каждая буква, используя словарь. Выведи количество букв «а»', starter: '# Напиши код здесь\n', input: 'абракадабра\n', check: { has: ['5'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что вернёт d.get("x", 0), если ключа "x" нет в словаре?', options: ['0', 'None', 'ошибку'], correct: 0, explanation: 'get() возвращает значение по умолчанию, если ключа нет.' },
+                            { question: 'Что произойдёт при d["x"], если ключа "x" нет?', options: ['вернёт None', 'KeyError', 'вернёт 0'], correct: 1, explanation: 'Обращение к несуществующему ключу вызывает KeyError.' },
+                            { question: 'Как проверить наличие ключа в словаре?', options: ['key in dict', 'dict.has(key)', 'dict.contains(key)'], correct: 0, explanation: 'Оператор in проверяет наличие ключа в словаре.' }
+                        ]
+                    },
+                    {
+                        id: 'm6l4',
+                        title: '6.4 Множества (set)',
+                        theory: '<p>Множество — неупорядоченная коллекция уникальных элементов:</p><p><code>s = {1, 2, 3}</code></p><p>Операции:</p><ul><li><code>add(x)</code> — добавить элемент</li><li><code>s1 | s2</code> — объединение</li><li><code>s1 & s2</code> — пересечение</li><li><code>s1 - s2</code> — разность</li></ul>',
+                        example: 'a = {1, 2, 3, 4}\nb = {3, 4, 5, 6}\nprint(a & b, a | b, a - b)',
+                        tasks: [
+                            { id: 'm6l4t1', title: 'Задача 1', description: 'Создай список [1, 2, 2, 3, 3, 3] и выведи количество уникальных элементов (через set)', starter: '# Напиши код здесь\n', check: { has: ['3'] } },
+                            { id: 'm6l4t2', title: 'Задача 2', description: 'Создай два множества {1,2,3,4} и {3,4,5,6}, выведи их пересечение', starter: '# Напиши код здесь\n', check: { has: ['{3, 4}'] } },
+                            { id: 'm6l4t3', title: 'Задача 3', description: 'Создай множество, добавь в него элементы 5, 5, 5 (три раза), выведи его длину', starter: '# Напиши код здесь\n', check: { has: ['1'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что вернёт len(set("aabbc"))?', options: ['3', '5', '1'], correct: 0, explanation: 'set оставляет только уникальные символы: a, b, c.' },
+                            { question: 'Что вернёт {1,2,3} & {2,3,4}?', options: ['{1,2,3,4}', '{2,3}', '{1,4}'], correct: 1, explanation: '& — пересечение множеств: общие элементы 2 и 3.' },
+                            { question: 'Что вернёт {1,2,3} | {2,3,4}?', options: ['{1,2,3,4}', '{2,3}', '{1,4}'], correct: 0, explanation: '| — объединение множеств: все уникальные элементы.' },
+                            { question: 'Как убрать дубликаты из списка?', options: ['list.unique()', 'list(set(list))', 'list.distinct()'], correct: 1, explanation: 'set() создаёт множество уникальных элементов, list() возвращает в список.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm7',
+                title: 'Модуль 7: Файлы и исключения',
+                color: '#ffcc00',
+                lessons: [
+                    {
+                        id: 'm7l1',
+                        title: '7.1 Чтение и запись файлов',
+                        theory: '<p>Открыть файл: <code>f = open("имя.txt", "w")</code></p><p>Режимы:</p><ul><li><code>"r"</code> — чтение (по умолчанию)</li><li><code>"w"</code> — запись (перезаписывает файл)</li><li><code>"a"</code> — добавление в конец</li></ul><p>Лучший способ — <code>with open(...) as f:</code>, файл закроется сам.</p>',
+                        example: '# записываем\nwith open("hello.txt", "w") as f:\n    f.write("Привет, мир!")\n# читаем\nwith open("hello.txt", "r") as f:\n    print(f.read())',
+                        tasks: [
+                            { id: 'm7l1t1', title: 'Задача 1', description: 'Запиши в файл "test.txt" строку "python", затем прочитай его и выведи содержимое', starter: '# Напиши код здесь\n', check: { has: ['python'] } },
+                            { id: 'm7l1t2', title: 'Задача 2', description: 'Запиши в файл "nums.txt" числа от 1 до 5, каждое на новой строке. Затем прочитай файл и выведи первую строку (strip() чтобы убрать перенос)', starter: '# Напиши код здесь\n', check: { has: ['1'] } },
+                            { id: 'm7l1t3', title: 'Задача 3', description: 'Запиши в файл "log.txt" строку "start". Добавь в тот же файл (режим "a") строку " end". Прочитай и выведи всё содержимое', starter: '# Напиши код здесь\n', check: { has: ['start end'] } }
+                        ],
+                        quiz: [
+                            { question: 'В чём преимущество with open(...) as f:', options: ['файл работает быстрее', 'файл закрывается автоматически', 'нельзя писать в файл'], correct: 1, explanation: 'with гарантирует, что файл закроется, даже если в блоке будет ошибка.' },
+                            { question: 'Что делает режим "a" при открытии файла?', options: ['читает файл', 'перезаписывает файл', 'дописывает в конец'], correct: 2, explanation: '"a" (append) дописывает данные в конец файла.' },
+                            { question: 'Что вернёт f.read()?', options: ['одну строку', 'всё содержимое файла', 'список строк'], correct: 1, explanation: 'read() читает всё содержимое файла как одну строку.' }
+                        ]
+                    },
+                    {
+                        id: 'm7l2',
+                        title: '7.2 Обработка исключений: try / except',
+                        theory: '<p>Если код может упасть (деление на ноль, неверный ввод), оборачиваем в <code>try:</code>, а «запасной план» — в <code>except ИмяОшибки:</code>.</p><p>Код в <code>finally:</code> выполнится всегда.</p>',
+                        example: 'try:\n    x = int("abc")\nexcept ValueError:\n    print("это не число")\nfinally:\n    print("готово")',
+                        tasks: [
+                            { id: 'm7l2t1', title: 'Задача 1', description: 'Считай ввод. Попробуй превратить в число. Если получится — выведи число + 10, иначе «ошибка ввода»', starter: '# Напиши код здесь\n', input: 'abc\n', check: { has: ['ошибка ввода'] } },
+                            { id: 'm7l2t2', title: 'Задача 2', description: 'Считай два числа. Выведи результат деления первого на второе. Если второе равно 0 — выведи «делить на 0 нельзя»', starter: '# Напиши код здесь\n', input: '10\n0\n', check: { has: ['делить на 0 нельзя'] } },
+                            { id: 'm7l2t3', title: 'Задача 3', description: 'Считай ввод. В try преврати в int и выведи. В except выведи «не число». В finally выведи «— конец»', starter: '# Напиши код здесь\n', input: 'hello\n', check: { has: ['не число', '— конец'] } }
+                        ],
+                        quiz: [
+                            { question: 'Когда выполняется блок finally?', options: ['только если try прошёл без ошибок', 'только если была ошибка', 'всегда'], correct: 2, explanation: 'finally выполняется независимо от того, было исключение или нет.' },
+                            { question: 'Что делает except?', options: ['вызывает ошибку', 'ловит и обрабатывает ошибку', 'игнорирует ошибку'], correct: 1, explanation: 'except перехватывает исключение и выполняет код обработки.' },
+                            { question: 'Какая ошибка возникнет при int("abc")?', options: ['TypeError', 'ValueError', 'SyntaxError'], correct: 1, explanation: 'ValueError — невозможно преобразовать строку "abc" в число.' }
+                        ]
+                    },
+                    {
+                        id: 'm7l3',
+                        title: '7.3 Собственные исключения: raise',
+                        theory: '<p>Можно бросать свои ошибки: <code>raise ValueError("плохое значение")</code>.</p><p>Можно определить свой класс ошибки: <code>class MyErr(Exception): pass</code>.</p>',
+                        example: 'def check_age(age):\n    if age < 0:\n        raise ValueError("возраст не может быть отрицательным")\n    return age\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print("ошибка:", e)',
+                        tasks: [
+                            { id: 'm7l3t1', title: 'Задача 1', description: 'Опиши функцию check_pos(n): если n < 0, бросает ValueError с сообщением «отрицательное». В try вызови check_pos(-3) и поймай ошибку, выведи сообщение', starter: '# Напиши код здесь\n', check: { has: ['отрицательное'] } },
+                            { id: 'm7l3t2', title: 'Задача 2', description: 'Определи класс NotPositiveError (наследник Exception). В функции проверь число: если <= 0, брось NotPositiveError. В try вызови с -1 и выведи «поймано»', starter: '# Напиши код здесь\n', check: { has: ['поймано'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что делает raise ValueError("ошибка")?', options: ['печатает ошибку', 'бросает исключение, которое нужно ловить', 'возвращает None'], correct: 1, explanation: 'raise прерывает выполнение и бросает исключение в стек вызовов.' },
+                            { question: 'Как создать свой класс исключения?', options: ['class MyErr(Exception): pass', 'def MyErr(): pass', 'error MyErr'], correct: 0, explanation: 'Свой класс исключения наследуется от Exception.' },
+                            { question: 'Что делает except ValueError as e?', options: ['игнорирует ошибку', 'сохраняет объект ошибки в переменную e', 'печать ошибки'], correct: 1, explanation: 'as e сохраняет объект исключения для доступа к сообщению.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm8',
+                title: 'Модуль 8: Объектно-ориентированное программирование',
+                color: '#00d9ff',
+                lessons: [
+                    {
+                        id: 'm8l1',
+                        title: '8.1 Классы и объекты',
+                        theory: '<p>Класс — это чертёж объекта. Объект — это экземпляр класса.</p><p><code>class Agent:</code> — определение класса.</p><p>В методе <code>__init__(self, имя):</code> задаём атрибуты.</p><p>Создаём объект: <code>a = Agent("Нео")</code>.</p><p><code>self</code> — ссылка на сам объект.</p>',
+                        example: 'class Agent:\n    def __init__(self, name):\n        self.name = name\n    def greet(self):\n        return f"Привет, я {self.name}"\n\na = Agent("Нео")\nprint(a.greet())',
+                        tasks: [
+                            { id: 'm8l1t1', title: 'Задача 1', description: 'Создай класс Dog с __init__(self, name) и методом bark(self), возвращающим f"{name} говорит гав!". Создай собаку Рекс и выведи результат bark()', starter: '# Напиши код здесь\n', check: { has: ['Рекс говорит гав!'] } },
+                            { id: 'm8l1t2', title: 'Задача 2', description: 'Создай класс Point с атрибутами x и y (оба int). Создай точку (3, 4) и выведи сумму координат через метод sum()', starter: '# Напиши код здесь\n', check: { has: ['7'] } },
+                            { id: 'm8l1t3', title: 'Задача 3', description: 'Создай класс Counter с атрибутом count=0 и методами inc() (увеличивает на 1) и value() (возвращает count). Создай, вызови inc() 3 раза, выведи value()', starter: '# Напиши код здесь\n', check: { has: ['3'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что такое self в методе класса?', options: ['ссылка на класс', 'ссылка на конкретный объект', 'глобальная переменная'], correct: 1, explanation: 'self указывает на тот объект, для которого метод вызван.' },
+                            { question: 'Что делает метод __init__?', options: ['удаляет объект', 'инициализирует атрибуты при создании', 'печатает объект'], correct: 1, explanation: '__init__ вызывается при создании объекта и задаёт его атрибуты.' },
+                            { question: 'Как создать объект класса Agent?', options: ['Agent()', 'new Agent()', 'create Agent()'], correct: 0, explanation: 'Объект создаётся вызовом класса как функции: Agent().' }
+                        ]
+                    },
+                    {
+                        id: 'm8l2',
+                        title: '8.2 Наследование',
+                        theory: '<p>Дочерний класс получает атрибуты и методы родителя:</p><p><code>class Warrior(Agent):</code></p><p>Можно переопределять методы или расширять через <code>super().__init__(...)</code>.</p>',
+                        example: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return "..."\n\nclass Dog(Animal):\n    def speak(self):\n        return f"{self.name}: гав!"\n\nprint(Dog("Рекс").speak())',
+                        tasks: [
+                            { id: 'm8l2t1', title: 'Задача 1', description: 'Создай класс Shape с методом area(), возвращающим 0. Создай дочерний Circle с __init__(r) и методом area(), возвращающим 3 * r * r (округлённое π). Создай Circle(2) и выведи area()', starter: '# Напиши код здесь\n', check: { has: ['12'] } },
+                            { id: 'm8l2t2', title: 'Задача 2', description: 'Создай класс Person с __init__(self, name) и методом info() → "имя: X". Создай дочерний Student(name, grade) с переопределённым info() → "имя: X, класс: Y". Выведи Student("Аня", 9).info()', starter: '# Напиши код здесь\n', check: { has: ['имя: Аня, класс: 9'] } },
+                            { id: 'm8l2t3', title: 'Задача 3', description: 'Создай родитель Vehicle(name), дочерний Car(name, doors) вызывающий super().__init__(name). Добавь метод info() у Car. Создай Car("tesla", 4) и выведи info()', starter: '# Напиши код здесь\n', check: { has: ['tesla'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что делает super().__init__(...)?', options: ['создаёт новый класс', 'вызывает __init__ родителя', 'возвращает родителя'], correct: 1, explanation: 'super() позволяет дочернему классу использовать логику инициализации родителя.' },
+                            { question: 'Как объявить дочерний класс?', options: ['class Child(Parent):', 'class Child extends Parent', 'class Child <- Parent'], correct: 0, explanation: 'Дочерний класс наследуется от родителя в круглых скобках.' },
+                            { question: 'Можно ли переопределить метод родителя в дочернем классе?', options: ['да', 'нет', 'только __init__'], correct: 0, explanation: 'Дочерний класс может переопределять любые методы родителя.' }
+                        ]
+                    },
+                    {
+                        id: 'm8l3',
+                        title: '8.3 Магические методы',
+                        theory: '<p>Магические методы обёрнуты в двойные подчёркивания:</p><ul><li><code>__str__</code> — как объект превращать в строку для print</li><li><code>__len__</code> — для len()</li><li><code>__add__</code> — для +</li></ul><p>Они делают объекты «нативными».</p>',
+                        example: 'class Vec:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __str__(self):\n        return f"({self.x}, {self.y})"\n    def __add__(self, other):\n        return Vec(self.x + other.x, self.y + other.y)\n\nprint(Vec(1, 2) + Vec(3, 4))',
+                        tasks: [
+                            { id: 'm8l3t1', title: 'Задача 1', description: 'Создай класс Box с __init__(self, name, size). Определи __str__, чтобы print(Box("A", 5)) вывел "Box A: 5"', starter: '# Напиши код здесь\n', check: { has: ['Box A: 5'] } },
+                            { id: 'm8l3t2', title: 'Задача 2', description: 'Создай класс Team со списком members в __init__. Определи __len__, чтобы len(team) возвращало количество участников. Создай команду из 3 человек и выведи len()', starter: '# Напиши код здесь\n', check: { has: ['3'] } },
+                            { id: 'm8l3t3', title: 'Задача 3', description: 'Создай класс Money(amount). Определи __add__, чтобы Money(100) + Money(200) возвращало Money(300). Выведи сумму через print (через __str__)', starter: '# Напиши код здесь\n', check: { has: ['300'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какой магический метод вызывается при print(объект)?', options: ['__repr__', '__str__', '__print__'], correct: 1, explanation: 'print() использует __str__ для превращения объекта в строку.' },
+                            { question: 'Какой метод вызывается при len(объект)?', options: ['__size__', '__len__', '__count__'], correct: 1, explanation: '__len__ определяет поведение функции len() для объекта.' },
+                            { question: 'Какой метод позволяет использовать оператор + для объектов?', options: ['__add__', '__plus__', '__sum__'], correct: 0, explanation: '__add__ определяет поведение оператора + для объектов класса.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'm9',
+                title: 'Модуль 9: Библиотеки и выпускной квест',
+                color: '#00ff9d',
+                lessons: [
+                    {
+                        id: 'm9l1',
+                        title: '9.1 Библиотеки math и random',
+                        theory: '<p>Библиотеки подключаем через <code>import</code>.</p><p><code>math</code> даёт <code>sqrt</code>, <code>pi</code>, <code>ceil</code>, <code>floor</code>.</p><p><code>random</code> — <code>randint(a, b)</code>, <code>choice(lst)</code>, <code>random()</code>.</p>',
+                        example: 'import math, random\nprint(math.sqrt(16), math.pi)\nprint(random.randint(1, 6))',
+                        tasks: [
+                            { id: 'm9l1t1', title: 'Задача 1', description: 'Выведи квадратный корень из 81 с помощью math.sqrt', starter: '# Напиши код здесь\n', check: { has: ['9'] } },
+                            { id: 'm9l1t2', title: 'Задача 2', description: 'Выведи случайное целое число от 1 до 10 (random.randint). Тест пройдёт при любом результате', starter: '# Напиши код здесь\n', check: { has: [] } },
+                            { id: 'm9l1t3', title: 'Задача 3', description: 'Создай список ["a","b","c","d"]. С помощью random.choice() выбери случайный элемент и выведи его', starter: '# Напиши код здесь\n', check: { has: [] } }
+                        ],
+                        quiz: [
+                            { question: 'Что вернёт random.randint(1, 1)?', options: ['всегда 1', 'ошибку', 'случайное число'], correct: 0, explanation: 'Если диапазон 1..1, выбор единственный — 1.' },
+                            { question: 'Что делает math.sqrt(16)?', options: ['4', '8', '256'], correct: 0, explanation: 'sqrt() вычисляет квадратный корень: √16 = 4.' },
+                            { question: 'Как выбрать случайный элемент из списка?', options: ['random.get(list)', 'random.choice(list)', 'random.pick(list)'], correct: 1, explanation: 'random.choice() возвращает случайный элемент последовательности.' }
+                        ]
+                    },
+                    {
+                        id: 'm9l2',
+                        title: '9.2 Библиотека datetime',
+                        theory: '<p><code>datetime</code> работает с датами и временем.</p><p><code>datetime.now()</code> — текущий момент.</p><p><code>timedelta(days=7)</code> — промежуток.</p><p>Арифметика с датами работает «из коробки».</p>',
+                        example: 'from datetime import datetime, timedelta\nnow = datetime.now()\nprint(now.year, now.month, now.day)\nprint((now + timedelta(days=7)).strftime("%Y-%m-%d"))',
+                        tasks: [
+                            { id: 'm9l2t1', title: 'Задача 1', description: 'Импортируй datetime. Выведи текущий год (now.year)', starter: '# Напиши код здесь\n', check: { has: ['20'] } },
+                            { id: 'm9l2t2', title: 'Задача 2', description: 'Импортируй datetime и timedelta. Создай дату «через 10 дней от сегодня» и выведи её день (.day)', starter: '# Напиши код здесь\n', check: { has: [] } },
+                            { id: 'm9l2t3', title: 'Задача 3', description: 'Импортируй datetime. Создай объект datetime.now() и выведи строку вида «год-месяц» (через strftime("%Y-%m"))', starter: '# Напиши код здесь\n', check: { has: [] } }
+                        ],
+                        quiz: [
+                            { question: 'Что возвращает timedelta(days=5)?', options: ['объект «5 дней», который можно прибавлять к дате', 'число 5', 'текущую дату + 5'], correct: 0, explanation: 'timedelta — это промежуток времени, не конкретная дата.' },
+                            { question: 'Что возвращает datetime.now()?', options: ['строку с датой', 'объект текущей даты и времени', 'число секунд'], correct: 1, explanation: 'datetime.now() возвращает объект datetime с текущим моментом.' },
+                            { question: 'Что делает strftime("%Y-%m-%d")?', options: ['парсит строку в дату', 'форматирует дату в строку', 'добавляет дни'], correct: 1, explanation: 'strftime() форматирует объект datetime в строку по шаблону.' }
+                        ]
+                    },
+                    {
+                        id: 'm9l3',
+                        title: '9.3 Библиотека functools',
+                        theory: '<p><code>functools</code> — ящик инструментов для функций.</p><p><code>partial(f, x)</code> «замораживает» часть аргументов и возвращает новую функцию.</p><p><code>reduce(f, список)</code> сворачивает список в одно значение.</p><p>Декоратор <code>@cache</code> запоминает результаты вызовов — медленная рекурсия становится мгновенной.</p>',
+                        example: 'from functools import partial, reduce\nadd = lambda a, b: a + b\nadd10 = partial(add, 10)\nprint(add10(5), reduce(add, [1, 2, 3, 4]))',
+                        tasks: [
+                            { id: 'm9l3t1', title: 'Задача 1', description: 'С помощью functools.reduce и lambda вычисли произведение чисел списка [1, 2, 3, 4, 5] и выведи его', starter: '# Напиши код здесь\n', check: { has: ['120'] } },
+                            { id: 'm9l3t2', title: 'Задача 2', description: 'Опиши mul(a, b). Сделай double = functools.partial(mul, 2) и выведи double(21)', starter: '# Напиши код здесь\n', check: { has: ['42'] } },
+                            { id: 'm9l3t3', title: 'Задача 3', description: 'Примени @functools.cache к функции fib(n) (fib(0)=0, fib(1)=1, иначе fib(n-1)+fib(n-2)). Выведи fib(50) — без кэша это считалось бы вечность', starter: '# Напиши код здесь\n', check: { has: ['12586269025'] } }
+                        ],
+                        quiz: [
+                            { question: 'Что делает декоратор @cache?', options: ['запрещает вызывать функцию дважды', 'запоминает результаты вызовов с теми же аргументами', 'ускоряет интернет'], correct: 1, explanation: 'Кэш хранит пары «аргументы → результат» и при повторе отдаёт готовый ответ.' },
+                            { question: 'Что делает functools.reduce?', options: ['удаляет элементы', 'сворачивает список в одно значение', 'фильтрует элементы'], correct: 1, explanation: 'reduce() применяет функцию к парам элементов, сворачивая список.' },
+                            { question: 'Что делает functools.partial?', options: ['удаляет часть аргументов', 'замораживает часть аргументов', 'делает функцию частичной'], correct: 1, explanation: 'partial() создаёт новую функцию с зафиксированными аргументами.' }
+                        ]
+                    },
+                    {
+                        id: 'm9l4',
+                        title: '9.4 Пробиваем лимиты Python',
+                        theory: '<p>У Python есть встроенные пределы — и их можно сдвинуть библиотеками:</p><ul><li><b>точность float:</b> 0.1 + 0.2 != 0.3 → модуль <code>decimal</code> даёт точную арифметику</li><li><b>глубина рекурсии ~1000:</b> <code>sys.setrecursionlimit(n)</code> поднимает потолок</li><li><b>печать огромных int ограничена 4300 цифрами:</b> <code>sys.set_int_max_str_digits(n)</code> снимает замок</li><li><b>скорость наивной рекурсии:</b> <code>@cache</code> из functools убирает экспоненциальный взрыв</li></ul>',
+                        example: 'from decimal import Decimal\nprint(0.1 + 0.2 == 0.3)\nprint(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))',
+                        tasks: [
+                            { id: 'm9l4t1', title: 'Задача 1', description: 'Выведи сумму Decimal("0.1") и Decimal("0.2") — ровно, без хвоста float', starter: '# Напиши код здесь\n', check: { has: ['0.3'], no: ['0.30000000000000004'] } },
+                            { id: 'm9l4t2', title: 'Задача 2', description: 'Опиши depth(n): если n == 0 вернуть 1, иначе 1 + depth(n - 1). В try вызови depth(2000), при RecursionError выведи «лимит». Затем sys.setrecursionlimit(10000) и выведи depth(2000)', starter: '# Напиши код здесь\n', check: { has: ['лимит', '2001'] } },
+                            { id: 'm9l4t3', title: 'Задача 3', description: 'Число 2**20000 имеет больше цифр, чем Python разрешает печатать. Примени sys.set_int_max_str_digits(100000) и выведи, сколько цифр у 2**20000 (len(str(...)))', starter: '# Напиши код здесь\n', check: { has: ['6021'] } }
+                        ],
+                        quiz: [
+                            { question: 'Какой модуль даёт точную десятичную арифметику без ошибок float?', options: ['math', 'decimal', 'random'], correct: 1, explanation: 'Decimal хранит числа точно, в отличие от двоичного float.' },
+                            { question: 'Какую ошибку вызывает слишком глубокая рекурсия?', options: ['RecursionError', 'MemoryError', 'SyntaxError'], correct: 0, explanation: 'При превышении лимита глубины Python бросает RecursionError.' },
+                            { question: 'Что делает sys.setrecursionlimit(n)?', options: ['устанавливает лимит глубины рекурсии', 'запрещает рекурсию', 'ускоряет рекурсию'], correct: 0, explanation: 'setrecursionlimit() изменяет максимальную глубину рекурсии.' }
+                        ]
+                    },
+                    {
+                        id: 'm9q',
+                        title: '◆ ВЫПУСКНОЙ КВЕСТ',
+                        theory: '<p>Финальная задача, объединяющая всё: классы, файлы, списки, библиотеки. Решив её, ты завершаешь курс.</p>',
+                        example: '',
+                        tasks: [
+                            { id: 'm9qt1', title: 'ФИНАЛЬНАЯ ЗАДАЧА', description: '<b>Задача:</b> «Журнал оценок». Напиши класс Student(name) с методом add_mark(n) (добавляет оценку в список marks) и методом avg() (возвращает среднее как float).<br><br>Создай трёх студентов: Аня (оценки 5,5,4,4), Борис (3,4,5) и Вика (5,5,5,5,5). Для каждого выведи строку вида «Имя: X.XX» (среднее с двумя знаками после точки).<br><br>Затем запиши в файл "report.txt" ту же информацию в три строки и выведи «записано»', starter: '# Напиши код здесь\n', check: { has: ['Аня: 4.50', 'Борис: 4.00', 'Вика: 5.00', 'записано'] } }
+                        ],
+                        quiz: [
+                            { question: 'Как отформатировать число 4.5 с двумя знаками после точки в f-строке?', options: ['f"{4.5:.2f}"', 'f"{4.5:2}"', 'round(4.5, 2)'], correct: 0, explanation: 'В f-строке :.2f даёт формат float с двумя знаками после точки.' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Pyodide runner
+        let PY = null;
+        async function ensurePy() {
+            if (PY) return PY;
+            if (!window.loadPyodide) {
+                await new Promise((res, rej) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+                    s.onload = res;
+                    s.onerror = rej;
+                    document.head.appendChild(s);
+                });
+            }
+            PY = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+            PY.runPython(`import builtins
+def _input(prompt=""):
+    lines = globals().get("INPUT_LINES", [])
+    i = globals().get("INPUT_IDX", 0)
+    if i >= len(lines):
+        raise EOFError("input(): не хватило строк во вкладке «Ввод»")
+    globals()["INPUT_IDX"] = i + 1
+    return lines[i]
+builtins.input = _input`);
+            return PY;
+        }
+
+        async function runUser(code, stdin, outEl) {
+            outEl.textContent = 'загрузка Python-ядра (Pyodide)…';
+            try {
+                const py = await ensurePy();
+                const lines = stdin.split('\n');
+                while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+                py.globals.set('USER_CODE', code);
+                py.globals.set('INPUT_LINES', lines);
+                py.globals.set('INPUT_IDX', 0);
+                const wrap = `import io as _io, sys as _sys, traceback as _tb, json as _json
+_c = _io.StringIO()
+_old = _sys.stdout
+_sys.stdout = _c
+_err = ""
+try:
+    exec(compile(USER_CODE, "user", "exec"), {"__name__": "__main__"})
+except BaseException:
+    _err = _tb.format_exc().strip().splitlines()[-1]
+finally:
+    _sys.stdout = _old
+_json.dumps([_c.getvalue(), _err])`;
+                const r = JSON.parse(await py.runPythonAsync(wrap));
+                outEl.innerHTML = r[0] + (r[1] ? `\n<span style="color:#ff4444">${r[1]}</span>` : '');
+                return r;
+            } catch (e) {
+                outEl.innerHTML = '<span style="color:#ff4444">раннер недоступен: нужен интернет для Pyodide CDN</span>';
+                return null;
+            }
+        }
+
+        // Render course
+        function renderCourse() {
+            const container = document.getElementById('courseContent');
+            let html = '';
+            
+            COURSE.forEach(module => {
+                html += `<div class="module" style="border-color: ${module.color}">`;
+                html += `<h2 style="color: ${module.color}">${module.title}</h2>`;
+                
+                module.lessons.forEach(lesson => {
+                    html += `<div class="lesson">`;
+                    html += `<h3>${lesson.title}</h3>`;
+                    
+                    // Theory
+                    html += `<div class="theory">${lesson.theory}</div>`;
+                    
+                    // Example
+                    if (lesson.example) {
+                        html += `<div class="example">`;
+                        html += `<div class="example-title">Пример кода:</div>`;
+                        html += `<pre>${lesson.example}</pre>`;
+                        html += `<button class="run" onclick="runExample('${lesson.id}')">▶ Запустить пример</button>`;
+                        html += `<div class="output" id="ex-${lesson.id}"></div>`;
+                        html += `</div>`;
+                    }
+                    
+                    // Tasks
+                    lesson.tasks.forEach((task, idx) => {
+                        html += `<div class="task">`;
+                        html += `<div class="task-title">${task.title} <span class="score" id="score-${task.id}">—</span></div>`;
+                        html += `<p>${task.description}</p>`;
+                        html += `<textarea id="code-${task.id}">${task.starter}</textarea>`;
+                        if (task.input) {
+                            html += `<p style="margin-top:10px;color:#888">Ввод (stdin):</p>`;
+                            html += `<textarea id="input-${task.id}" style="min-height:50px">${task.input}</textarea>`;
+                        }
+                        html += `<button class="run" onclick="runTask('${task.id}', '${lesson.id}', ${idx})">▶ Запустить</button>`;
+                        html += `<button class="check" onclick="checkTask('${task.id}', '${lesson.id}', ${idx})">✓ Проверить</button>`;
+                        html += `<div class="output" id="out-${task.id}"></div>`;
+                        html += `</div>`;
+                    });
+                    
+                    // Quiz
+                    if (lesson.quiz && lesson.quiz.length > 0) {
+                        html += `<div class="quiz">`;
+                        html += `<h4 style="color:#d4a8ff;margin-top:0">Квиз</h4>`;
+                        lesson.quiz.forEach((q, qidx) => {
+                            html += `<div class="quiz-question">${qidx + 1}. ${q.question}</div>`;
+                            q.options.forEach((opt, oidx) => {
+                                html += `<div class="quiz-option" onclick="checkQuiz('${lesson.id}', ${qidx}, ${oid})">${opt}</div>`;
+                            });
+                            html += `<div id="quiz-explain-${lesson.id}-${qidx}" style="margin-top:10px"></div>`;
+                        });
+                        html += `</div>`;
+                    }
+                    
+                    html += `</div>`;
+                });
+                
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Task execution
+        const taskResults = {};
+        
+        async function runTask(taskId, lessonId, taskIdx) {
+            const codeEl = document.getElementById(`code-${taskId}`);
+            const inputEl = document.getElementById(`input-${taskId}`);
+            const outEl = document.getElementById(`out-${taskId}`);
+            
+            const code = codeEl.value;
+            const input = inputEl ? inputEl.value : '';
+            
+            await runUser(code, input, outEl);
+        }
+
+        async function checkTask(taskId, lessonId, taskIdx) {
+            const codeEl = document.getElementById(`code-${taskId}`);
+            const inputEl = document.getElementById(`input-${taskId}`);
+            const outEl = document.getElementById(`out-${taskId}`);
+            const scoreEl = document.getElementById(`score-${taskId}`);
+            
+            const code = codeEl.value;
+            const input = inputEl ? inputEl.value : '';
+            
+            const result = await runUser(code, input, outEl);
+            if (!result) return;
+            
+            const output = result[0];
+            const error = result[1];
+            
+            if (error) {
+                scoreEl.textContent = '0%';
+                scoreEl.className = 'score score-0';
+                return;
+            }
+            
+            // Find task
+            let task = null;
+            for (const module of COURSE) {
+                for (const lesson of module.lessons) {
+                    for (const t of lesson.tasks) {
+                        if (t.id === taskId) {
+                            task = t;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (!task) return;
+            
+            const hasChecks = task.check.has || [];
+            const noChecks = task.check.no || [];
+            
+            const passedHas = hasChecks.filter(h => output.includes(h));
+            const failedHas = hasChecks.filter(h => !output.includes(h));
+            const passedNo = noChecks.filter(n => !output.includes(n));
+            const failedNo = noChecks.filter(n => output.includes(n));
+            
+            const totalChecks = hasChecks.length + noChecks.length;
+            const passedChecks = passedHas.length + passedNo.length;
+            const score = totalChecks > 0 ? passedChecks / totalChecks : 1;
+            
+            taskResults[taskId] = score;
+            
+            if (score === 1) {
+                scoreEl.textContent = '100%';
+                scoreEl.className = 'score score-100';
+                outEl.className = 'output success';
+            } else if (score > 0) {
+                scoreEl.textContent = `${Math.round(score * 100)}%`;
+                scoreEl.className = 'score score-50';
+            } else {
+                scoreEl.textContent = '0%';
+                scoreEl.className = 'score score-0';
+            }
+        }
+
+        async function runExample(lessonId) {
+            let lesson = null;
+            for (const module of COURSE) {
+                for (const l of module.lessons) {
+                    if (l.id === lessonId) {
+                        lesson = l;
+                        break;
+                    }
+                }
+            }
+            
+            if (!lesson || !lesson.example) return;
+            
+            const outEl = document.getElementById(`ex-${lessonId}`);
+            await runUser(lesson.example, '', outEl);
+        }
+
+        function checkQuiz(lessonId, qIdx, optIdx) {
+            let lesson = null;
+            for (const module of COURSE) {
+                for (const l of module.lessons) {
+                    if (l.id === lessonId) {
+                        lesson = l;
+                        break;
+                    }
+                }
+            }
+            
+            if (!lesson || !lesson.quiz[qIdx]) return;
+            
+            const q = lesson.quiz[qIdx];
+            const explainEl = document.getElementById(`quiz-explain-${lessonId}-${qIdx}`);
+            
+            if (optIdx === q.correct) {
+                explainEl.innerHTML = `<span class="quiz-correct">✓ Правильно! ${q.explanation}</span>`;
+            } else {
+                explainEl.innerHTML = `<span style="color:#ff4444">✗ Неправильно. ${q.explanation}</span>`;
+            }
+        }
+
+        // Initialize
+        renderCourse();
+    </script>
+</body>
+</html>
