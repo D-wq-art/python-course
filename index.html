@@ -491,7 +491,7 @@ function openModule(modId){show('app');
 function openApp(){show('app');
  $('#appInner').innerHTML=`<div class="hubtop">${ringSVG(120,48,22)}
   <button class="magbtn" onclick="toggleSearch()" title="Поиск темы"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></button></div>
- <div class="searchbar" id="searchbar"><input class="search" id="searchInput" placeholder="Введите запрос" oninput="renderTopics(this.value.trim().toLowerCase())"><button class="btn sm" onclick="closeSearch()">✕</button></div>
+ <div class="searchbar" id="searchbar"><input class="search" id="searchInput" placeholder="Введите запрос" oninput="handleAppSearch(this.value)"><button class="btn sm" onclick="closeSearch()">✕</button></div>
  <div class="topics" id="topicList"></div>`;
  renderTopics('');window.scrollTo(0,0)}
 function toggleSearch(){const b=$('#searchbar');
@@ -671,25 +671,38 @@ function toggleSearchGlobal(){
   $('#globalSearchInput').value='';
  }
 }
-function handleGlobalSearch(val){
+function checkSecretWord(val){
  const v=val.trim();
  const vl=v.toLowerCase();
  if(vl==='сосиска'||vl==='hotdog'||vl==='sausage'||v==='++'){
   activateDevMode();
+  return true;
  } else if(v==='--'){
   deactivateDevMode();
+  return true;
  }
+ return false;
 }
-let devMode=false;
-let prevProgress=null;
+function handleGlobalSearch(val){
+ if(checkSecretWord(val)){$('#globalSearchInput').value=''}
+}
+function handleAppSearch(val){
+ if(checkSecretWord(val)){$('#searchInput').value='';renderTopics('')}
+ else{renderTopics(val.trim().toLowerCase())}
+}
+let devMode=localStorage.getItem('pygen_devMode')==='true';
+let prevProgress=JSON.parse(localStorage.getItem('pygen_prevProgress')||'null');
 function activateDevMode(){
  if(devMode)return;
  prevProgress=JSON.parse(JSON.stringify(S.done));
+ localStorage.setItem('pygen_prevProgress',JSON.stringify(prevProgress));
  devMode=true;
+ localStorage.setItem('pygen_devMode','true');
  FLAT.forEach(l=>{S.done[l.id]=1});
  save();
- $('#globalSearch').style.display='none';
- $('#globalSearchInput').value='';
+ const gs=$('#globalSearch');if(gs)gs.style.display='none';
+ const gsi=$('#globalSearchInput');if(gsi)gsi.value='';
+ const si=$('#searchInput');if(si)si.value='';
  const banner=document.createElement('div');
  banner.className='dev-banner';
  banner.innerHTML='🌭 РЕЖИМ РАЗРАБОТЧИКА АКТИВИРОВАН · ВСЕ ТЕМЫ ОТКРЫТЫ';
@@ -698,15 +711,19 @@ function activateDevMode(){
  setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
  toast('🌭 Режим разработчика: все темы разблокированы!');
  renderMods();
+ const tl=$('#topicList');if(tl)renderTopics('');
 }
 function deactivateDevMode(){
  if(!devMode)return;
  devMode=false;
+ localStorage.setItem('pygen_devMode','false');
  S.done=prevProgress?JSON.parse(JSON.stringify(prevProgress)):{};
  prevProgress=null;
+ localStorage.setItem('pygen_prevProgress','null');
  save();
- $('#globalSearch').style.display='none';
- $('#globalSearchInput').value='';
+ const gs=$('#globalSearch');if(gs)gs.style.display='none';
+ const gsi=$('#globalSearchInput');if(gsi)gsi.value='';
+ const si=$('#searchInput');if(si)si.value='';
  const banner=document.createElement('div');
  banner.className='dev-banner';
  banner.style.background='linear-gradient(90deg,#3dff8f,#00f0ff)';
@@ -716,6 +733,7 @@ function deactivateDevMode(){
  setTimeout(()=>{if(banner.parentNode)banner.remove()},5000);
  toast('🔒 Прогресс восстановлен до исходного состояния');
  renderMods();
+ const tl=$('#topicList');if(tl)renderTopics('');
 }
 initTheme();renderMods();
 </script>
