@@ -147,7 +147,8 @@ pre.out{min-height:40px;color:var(--grn);white-space:pre-wrap;border-top:1px sol
 .light #toast{background:#ffffff;border-color:var(--grn)}
 #toast.show{transform:translateX(-50%);opacity:1}
 #toast.bad{border-color:#ff5470;color:#ff5470;box-shadow:0 0 20px rgba(255,84,112,.4)}
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px 5vw;background:rgba(6,6,14,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px 5vw;background:rgba(6,6,14,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap;transition:transform .3s ease}
+nav.hidden{transform:translateY(-100%)}
 .global-search{position:absolute;top:100%;left:0;right:0;padding:12px 5vw;background:rgba(6,6,14,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);animation:slideDown .25s ease}
 .light .global-search{background:rgba(255,255,255,.95)}
 .global-search input.search{width:100%;font-size:17px;padding:12px 16px}
@@ -855,6 +856,19 @@ function closeCompletion(){
   setTimeout(()=>overlay.remove(),400);
  }
 }
+/* --- автоскрытие навбара при прокрутке --- */
+let lastScrollTop=0;
+let scrollThreshold=50;
+window.addEventListener('scroll',()=>{
+ const nav=document.querySelector('nav');
+ const scrollTop=window.pageYOffset||document.documentElement.scrollTop;
+ if(scrollTop>lastScrollTop&&scrollTop>scrollThreshold){
+  nav.classList.add('hidden');
+ } else {
+  nav.classList.remove('hidden');
+ }
+ lastScrollTop=scrollTop<=0?0:scrollTop;
+},{passive:true});
 /* --- горячие клавиши --- */
 document.addEventListener('keydown',(e)=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
