@@ -459,7 +459,7 @@ function firstOpen(){return FLAT.findIndex(l=>!S.done[l.id])}
 function openApp(){show('app');
  $('#appInner').innerHTML=`<div class="hubtop">${ringSVG(120,48,22)}
   <button class="magbtn" onclick="toggleSearch()" title="Поиск темы"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></button></div>
- <div class="searchbar" id="searchbar"><input class="search" id="searchInput" placeholder="Найти тему… например: словари, рекурсия, файлы" oninput="renderTopics(this.value.trim().toLowerCase())"><button class="btn sm" onclick="closeSearch()">✕</button></div>
+ <div class="searchbar" id="searchbar"><input class="search" id="searchInput" placeholder="Введите запрос" oninput="renderTopics(this.value.trim().toLowerCase())"><button class="btn sm" onclick="closeSearch()">✕</button></div>
  <div class="topics" id="topicList"></div>`;
  renderTopics('');window.scrollTo(0,0)}
 function toggleSearch(){const b=$('#searchbar');
