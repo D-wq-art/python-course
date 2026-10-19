@@ -523,7 +523,7 @@ function openLesson(id){const l=FLAT.find(x=>x.id===id);const p=pctAll();const i
  $('#appInner').innerHTML=`<div style="max-width:920px;margin:0 auto;padding:16px 4vw 0"><button class="btn sm" onclick="openApp()">◉ ${p.pct}% · К СПИСКУ ТЕМ</button></div>
  <div class="lesson"><h2>${isQ?'◆ ВЫПУСКНОЙ КВЕСТ':'▸ '}${l.t}</h2><div class="theory">${l.th}</div>
  ${l.ex?`<div class="block"><header>ПРИМЕР · ЗАПУСТИ И ЧИТАЙ ВЫВОД</header><pre class="code">${hl(l.ex)}</pre><div class="btns"><button class="btn sm" onclick="runEx('${l.id}')">▶ ЗАПУСТИТЬ</button></div><pre class="out" id="exOut"></pre></div>`:''}
- ${l.tasks.map((t,i)=>`<div class="block"><header>${isQ?'ФИНАЛ':('ЗАДАЧА '+(i+1)+'/'+l.tasks.length)} · АВТОПРОВЕРКА</header>
+ ${l.tasks.map((t,i)=>`<div class="block"><header>${isQ?'ФИНАЛ':('ЗАДАЧА '+(i+1)+'/'+l.tasks.length)} · АВТОПРОВЕРКА <span id="taskScore${i}" style="margin-left:auto;font-size:11px;color:var(--dim)">— баллов</span></header>
   <div class="goal" style="padding:12px 14px 0">${t.g}</div>
   <textarea class="ed" id="ed${i}" spellcheck="false">${esc(t.s)}</textarea>
   <textarea class="stdin" id="stdin${i}" title="ввод для input(), по строке на вызов">${esc(t.i||'')}</textarea>
@@ -538,23 +538,68 @@ function openLesson(id){const l=FLAT.find(x=>x.id===id);const p=pctAll();const i
 const quizDone={};function quizState(id,qi,ok){(quizDone[id]=quizDone[id]||[])[qi]=ok}
 function runEx(id){const l=FLAT.find(x=>x.id===id);runUser(l.ex,'',$('#exOut'))}
 let taskOk={};
+let taskScore={};
+function updateTaskScore(id,ti){
+ const key=id+'_'+ti;
+ const score=taskScore[key]||0;
+ const scoreEl=document.getElementById(`taskScore${ti}`);
+ if(scoreEl){
+  const pct=Math.round(score*100);
+  const color=score===1?'var(--grn)':score>0?'var(--amb)':'#ff5470';
+  scoreEl.innerHTML=`<span style="color:${color};font-weight:700">${pct}%</span> · ${score===1?'1':score>0?score.toFixed(1):'0'} балл${score!==1?'а':''}`;
+ }
+}
 function runTask(id,ti,check){const l=FLAT.find(x=>x.id===id);const t=l.tasks[ti];
  runUser($(`#ed${ti}`).value,$(`#stdin${ti}`).value,$(`#taskOut${ti}`)).then(r=>{if(!r)return;
   if(!check)return;
   const out=r[0];
-  if(r[1]){toast('Ошибка в коде — читай красную строку',true);return}
-  const c=t.c;
-  const hasOk=!(c.has)||c.has.length===0||c.has.every(h=>out.includes(h));
-  const noOk=!(c.no)||c.no.every(n=>!out.includes(n));
-  const ok=hasOk&&noOk;
   const key=id+'_'+ti;
-  if(ok){taskOk[key]=true;toast('Тест пройден!');tryComplete(l)}
-  else{taskOk[key]=false;toast('Пока не то: сверь вывод с условием',true)}})}
+  if(r[1]){
+   taskScore[key]=0;
+   toast('❌ Ошибка в коде — 0 баллов. Читай красную строку',true);
+   updateTaskScore(id,ti);
+   return;
+  }
+  const c=t.c;
+  const hasChecks=c.has||[];
+  const noChecks=c.no||[];
+  const passedHas=hasChecks.filter(h=>out.includes(h));
+  const failedHas=hasChecks.filter(h=>!out.includes(h));
+  const passedNo=noChecks.filter(n=>!out.includes(n));
+  const failedNo=noChecks.filter(n=>out.includes(n));
+  const totalChecks=hasChecks.length+noChecks.length;
+  const passedChecks=passedHas.length+passedNo.length;
+  const score=totalChecks>0?passedChecks/totalChecks:1;
+  taskScore[key]=score;
+  if(score===1){
+   taskOk[key]=true;
+   toast('✅ Тест пройден! 1 балл');
+   updateTaskScore(id,ti);
+   tryComplete(l);
+  } else if(score>0){
+   taskOk[key]=false;
+   let msg=`⚠️ Частично: ${passedChecks}/${totalChecks} проверок (${Math.round(score*100)}%)`;
+   if(failedHas.length>0)msg+=`\nНе хватает: ${failedHas.slice(0,2).join(', ')}`;
+   if(failedNo.length>0)msg+=`\nЛишнее: ${failedNo.slice(0,2).join(', ')}`;
+   toast(msg,true);
+   updateTaskScore(id,ti);
+  } else {
+   taskOk[key]=false;
+   toast('❌ 0 баллов — вывод не соответствует условию',true);
+   updateTaskScore(id,ti);
+  }
+ })}
 function tryComplete(l){if(S.done[l.id])return;
- if(l.tasks.some((t,i)=>!taskOk[l.id+'_'+i]))return;
+ const totalTasks=l.tasks.length;
+ let totalScore=0;
+ l.tasks.forEach((t,i)=>{totalScore+=taskScore[l.id+'_'+i]||0});
+ const avgScore=totalScore/totalTasks;
+ if(avgScore<0.5)return;
  if(l.qs&&l.qs.some((q,i)=>!(quizDone[l.id]||[])[i]))return;
  S.done[l.id]=1;save();
- toast(l.id==='m9q'?'КВЕСТ ПРОЙДЕН!':'тема пройдена');
+ const pct=Math.round(avgScore*100);
+ const msg=avgScore===1?'🎉 Идеально! 100%':avgScore>=0.7?`✅ Тема пройдена (${pct}%)`:`⚠️ Тема пройдена частично (${pct}%)`;
+ toast(l.id==='m9q'?'КВЕСТ ПРОЙДЕН!':msg);
  const i=FLAT.indexOf(l);const nx=FLAT[i+1];
  if(l.id==='m9q'){
   $('#nextBox').innerHTML=`<p style="color:var(--grn);margin:10px 0">Курс завершён! Все темы пройдены. Закрепи навык видеть ошибки в аркаде.</p><button class="btn grn" onclick="openGame()">ЗАКРЕПИТЬ В АРКАДЕ →</button>`;
