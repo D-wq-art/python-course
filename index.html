@@ -154,6 +154,26 @@ nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;pa
 @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .dev-banner{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--mag),var(--pur));color:#fff;padding:10px 24px;border-radius:10px;font:700 14px var(--mono);box-shadow:0 0 30px rgba(255,43,214,.5);z-index:100;animation:slideDown .3s ease;cursor:pointer}
 .dev-banner:hover{opacity:.85}
+/* --- экран завершения курса --- */
+#completionOverlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#completionOverlay.show{opacity:1;pointer-events:all}
+.completion-screen{max-width:600px;width:90%;background:linear-gradient(135deg,rgba(12,12,24,.95),rgba(20,20,40,.95));border:2px solid var(--cyan);border-radius:20px;padding:40px;text-align:center;box-shadow:0 0 60px rgba(0,240,255,.3);transform:scale(.9);transition:transform .4s}
+#completionOverlay.show .completion-screen{transform:scale(1)}
+.completion-confetti{font-size:60px;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.completion-title{font-family:var(--disp);font-size:clamp(32px,6vw,48px);background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:10px 0;text-shadow:0 0 30px rgba(0,240,255,.5)}
+.completion-emoji{font-size:80px;margin:20px 0}
+.completion-text{font-size:20px;color:var(--txt);margin:20px 0}
+.completion-stats{display:flex;justify-content:center;gap:30px;margin:30px 0;flex-wrap:wrap}
+.completion-stat{text-align:center}
+.stat-number{font-family:var(--disp);font-size:36px;color:var(--cyan);text-shadow:0 0 20px rgba(0,240,255,.5)}
+.stat-label{font-size:14px;color:var(--dim);margin-top:5px}
+.completion-thanks{font-size:16px;color:var(--dim);margin:30px 0;line-height:1.6}
+.completion-hint{background:rgba(255,179,71,.1);border:1px solid var(--amb);border-radius:12px;padding:20px;margin:30px 0;display:flex;align-items:center;gap:15px;text-align:left}
+.hint-icon{font-size:40px;flex-shrink:0}
+.hint-text{font-size:15px;color:var(--txt);line-height:1.5}
+.completion-buttons{display:flex;gap:15px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+@media(max-width:600px){.completion-screen{padding:25px}.completion-stats{gap:15px}.stat-number{font-size:28px}.completion-hint{flex-direction:column;text-align:center}}
 /* --- таблицы в уроках --- */
 .info-table{width:100%;border-collapse:collapse;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(12,12,24,.5)}
 .light .info-table{background:#ffffff}
@@ -625,7 +645,7 @@ function tryComplete(l){if(S.done[l.id])return;
  toast(l.id==='m9q'?'КВЕСТ ПРОЙДЕН!':msg);
  const i=FLAT.indexOf(l);const nx=FLAT[i+1];
  if(l.id==='m9q'){
-  $('#nextBox').innerHTML=`<p style="color:var(--grn);margin:10px 0">Курс завершён! Все темы пройдены. Закрепи навык видеть ошибки в аркаде.</p><button class="btn grn" onclick="openGame()">ЗАКРЕПИТЬ В АРКАДЕ →</button>`;
+  setTimeout(()=>showCompletionScreen(),1500);
  } else {
   $('#nextBox').innerHTML=nx?`<button class="btn" onclick="openLesson('${nx.id}')">СЛЕДУЮЩАЯ ТЕМА →</button>`:`<button class="btn" onclick="openApp()">К СПИСКУ ТЕМ →</button>`
  }}
@@ -785,6 +805,55 @@ function deactivateDevMode(){
  toast('🔒 Прогресс восстановлен до исходного состояния');
  renderMods();
  const tl=$('#topicList');if(tl)renderTopics('');
+}
+/* --- экран завершения курса --- */
+function showCompletionScreen(){
+ const overlay=document.createElement('div');
+ overlay.id='completionOverlay';
+ overlay.innerHTML=`
+  <div class="completion-screen">
+   <div class="completion-confetti">🎉</div>
+   <h1 class="completion-title">ПОЗДРАВЛЯЕМ!</h1>
+   <div class="completion-emoji">🏆</div>
+   <p class="completion-text">Вы успешно завершили курс <b style="color:var(--cyan)">PY//GENESIS</b></p>
+   <div class="completion-stats">
+    <div class="completion-stat">
+     <div class="stat-number">${FLAT.length}</div>
+     <div class="stat-label">тем пройдено</div>
+    </div>
+    <div class="completion-stat">
+     <div class="stat-number">9</div>
+     <div class="stat-label">модулей</div>
+    </div>
+    <div class="completion-stat">
+     <div class="stat-number">100%</div>
+     <div class="stat-label">прогресс</div>
+    </div>
+   </div>
+   <p class="completion-thanks">Спасибо, что использовали наш тренажёр!<br>Теперь вы знаете основы Python и готовы к реальным проектам.</p>
+   <div class="completion-hint">
+    <div class="hint-icon">💡</div>
+    <div class="hint-text">
+     <b>Хотите пройти курс ещё раз?</b><br>
+     Введите <code style="color:var(--mag);background:rgba(255,43,214,.1);padding:2px 8px;border-radius:4px">сброс</code> в поисковую строку,<br>
+     чтобы начать с нуля
+    </div>
+   </div>
+   <div class="completion-buttons">
+    <button class="btn grn" onclick="closeCompletion();openGame()">🎮 ЗАКРЕПИТЬ В АРКАДЕ</button>
+    <button class="btn" onclick="closeCompletion();show('landing');renderMods()">🏠 НА ГЛАВНУЮ</button>
+   </div>
+  </div>
+ `;
+ document.body.appendChild(overlay);
+ setTimeout(()=>overlay.classList.add('show'),100);
+}
+function closeCompletion(){
+ const overlay=$('#completionOverlay');
+ if(overlay){
+  overlay.classList.remove('show');
+  setTimeout(()=>overlay.remove(),400);
+ }
 }
 /* --- горячие клавиши --- */
 document.addEventListener('keydown',(e)=>{
