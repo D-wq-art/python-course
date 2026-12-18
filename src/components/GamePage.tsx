@@ -1,0 +1,233 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Bug, CheckCircle2, Gamepad2, RotateCcw, XCircle } from 'lucide-react';
+import { gameQuestions } from '../data/lessons';
+import { ProgressRing, WindowDots } from './ui';
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const random = Math.floor(Math.random() * (index + 1));
+    [result[index], result[random]] = [result[random], result[index]];
+  }
+  return result;
+}
+
+export default function GamePage() {
+  const [round, setRound] = useState(0);
+  const questions = useMemo(() => shuffle(gameQuestions), [round]);
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const question = questions[index];
+
+  const check = () => {
+    if (answer === null || checked) return;
+    setChecked(true);
+    if (answer === question.correctAnswer) setScore((value) => value + 1);
+  };
+
+  const next = () => {
+    if (index + 1 >= questions.length) {
+      setFinished(true);
+      return;
+    }
+    setIndex(index + 1);
+    setAnswer(null);
+    setChecked(false);
+  };
+
+  const restart = () => {
+    setRound((value) => value + 1);
+    setIndex(0);
+    setAnswer(null);
+    setChecked(false);
+    setScore(0);
+    setFinished(false);
+  };
+
+  if (finished) {
+    const percent = Math.round((score / questions.length) * 100);
+    const message =
+      percent === 100
+        ? 'Идеальный раунд — ни один баг не ускользнул'
+        : percent >= 70
+          ? 'Отличный результат — вы уверенно читаете код'
+          : 'Хорошая тренировка. Повторите раунд — и станет проще';
+
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+          <div className="flex flex-col items-center gap-7 p-6 text-center sm:p-10">
+            <ProgressRing percent={percent} size={168} strokeWidth={8} ariaLabel={`Результат игры: ${percent}%`}>
+              <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink sm:text-5xl">
+                {percent}%
+              </span>
+              <span className="mt-1 font-mono text-[11px] text-faint">точность</span>
+            </ProgressRing>
+            <div>
+              <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink sm:text-4xl">
+                Игра завершена
+              </h1>
+              <p className="mt-2 text-sm text-muted sm:text-[15px]">
+                Правильных ответов:{' '}
+                <span className="font-medium tabular-nums text-ink">{score}</span> из {questions.length}
+              </p>
+              <p className="mt-1 text-sm text-muted">{message}</p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={restart} className="btn btn-primary">
+                <RotateCcw className="h-4 w-4" />
+                Играть снова
+              </button>
+              <Link to="/" className="btn btn-secondary">
+                <ArrowLeft className="h-4 w-4" />
+                К урокам
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink sm:text-4xl">
+            Найди ошибку в коде
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
+            Небольшие баги — обычное дело. Ваша задача — заметить их первым.
+          </p>
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-line bg-panel px-4 py-3 text-sm sm:self-auto">
+          <Bug className="h-4 w-4 text-muted" />
+          <span className="text-muted">Счёт</span>
+          <span className="font-mono font-medium tabular-nums text-ink">{score}</span>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-panel-2/60 px-5 py-3">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] tabular-nums text-muted">
+            <Gamepad2 className="h-4 w-4 text-faint" />
+            Вопрос {index + 1} <span className="text-faint">/ {questions.length}</span>
+          </span>
+          <span className="hidden font-mono text-[11px] text-faint md:inline">
+            ошибки в коде — обычное дело
+          </span>
+        </div>
+        <div className="h-1 bg-panel-3">
+          <div
+            className="h-full rounded-r-full bg-accent-fill"
+            style={{ width: `${((index + (checked ? 1 : 0)) / questions.length) * 100}%` }}
+          />
+        </div>
+
+        <div className="p-5 sm:p-7">
+          <div className="mb-5 overflow-hidden rounded-2xl border border-code-line bg-code">
+            <div className="flex items-center justify-between gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <WindowDots />
+                <span className="truncate font-mono text-xs text-[#b8cabf]">
+                  bug_hunt_{index + 1}.py
+                </span>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#f08a8a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                найти баг
+              </span>
+            </div>
+            <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-[#e7f0ea] sm:p-5">
+              <code>{question.code}</code>
+            </pre>
+          </div>
+
+          <p className="mb-4 font-display text-lg font-medium leading-snug text-ink sm:text-xl">
+            {question.question}
+          </p>
+
+          <div className="space-y-2.5">
+            {question.options.map((option, optionIndex) => {
+              let optionStyle = 'border-line bg-panel-2/40 text-ink hover:border-line-strong hover:bg-panel-2';
+              let badgeStyle = 'border-line-strong bg-panel text-faint group-hover:text-muted';
+              if (checked) {
+                if (optionIndex === question.correctAnswer) {
+                  optionStyle = 'border-success/60 text-ink';
+                  badgeStyle = 'border-success text-success';
+                } else if (optionIndex === answer) {
+                  optionStyle = 'border-danger/60 text-ink';
+                  badgeStyle = 'border-danger text-danger';
+                } else {
+                  optionStyle = 'border-line bg-panel-2/20 text-faint opacity-60';
+                  badgeStyle = 'border-line bg-panel text-faint';
+                }
+              } else if (answer === optionIndex) {
+                optionStyle = 'border-accent/60 bg-panel-2 text-ink';
+                badgeStyle = 'border-accent-fill bg-accent-fill text-accent-ink';
+              }
+
+              return (
+                <button
+                  key={optionIndex}
+                  type="button"
+                  disabled={checked}
+                  onClick={() => setAnswer(optionIndex)}
+                  className={`group flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left text-sm transition-colors disabled:cursor-default sm:p-4 ${optionStyle}`}
+                >
+                  <span
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium transition-colors ${badgeStyle}`}
+                  >
+                    {String.fromCharCode(65 + optionIndex)}
+                  </span>
+                  <span className="leading-relaxed">{option}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {!checked ? (
+            <button type="button" onClick={check} disabled={answer === null} className="btn btn-primary mt-5">
+              Ответить
+            </button>
+          ) : (
+            <div className="mt-5 space-y-3" aria-live="polite">
+              <div
+                className={`rounded-xl border p-4 text-sm ${
+                  answer === question.correctAnswer ? 'border-success/40' : 'border-danger/40'
+                }`}
+              >
+                <p
+                  className={`flex items-start gap-2 font-medium ${
+                    answer === question.correctAnswer ? 'text-success' : 'text-danger'
+                  }`}
+                >
+                  {answer === question.correctAnswer ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  )}
+                  <span>
+                    {answer === question.correctAnswer
+                      ? 'Верно'
+                      : `Правильный ответ: ${question.options[question.correctAnswer]}`}
+                  </span>
+                </p>
+                <p className="mt-2 leading-relaxed text-muted">{question.explanation}</p>
+              </div>
+              <button type="button" onClick={next} className="btn btn-secondary">
+                {index + 1 >= questions.length ? 'Показать результат' : 'Следующий вопрос'}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

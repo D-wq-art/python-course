@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python с нуля — интерактивный курс с практикой в браузере</title>
+<script>
+/* баннер фатальных ошибок + ранняя светлая тема (как в оригинале) */
+window.addEventListener('error',function(e){var b=document.getElementById('errbanner');if(b){b.style.display='block';b.innerHTML='<b>Ошибка скрипта:</b> ';b.appendChild(document.createTextNode(String(e.message||'неизвестно')));}});
+try{if(localStorage.getItem('pyc-theme')==='light')document.documentElement.classList.add('light');}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<!-- П.18: CodeMirror 6 с jsdelivr (версии запинены); при недоступности CDN — откат на textarea -->
+<script type="importmap">
+{"imports":{
+"codemirror":"https://cdn.jsdelivr.net/npm/codemirror@6.0.1/dist/index.js",
+"@codemirror/state":"https://cdn.jsdelivr.net/npm/@codemirror/state@6.4.1/dist/index.js",
+"@codemirror/view":"https://cdn.jsdelivr.net/npm/@codemirror/view@6.32.0/dist/index.js",
+"@codemirror/language":"https://cdn.jsdelivr.net/npm/@codemirror/language@6.10.1/dist/index.js",
+"@codemirror/commands":"https://cdn.jsdelivr.net/npm/@codemirror/commands@6.5.0/dist/index.js",
+"@codemirror/search":"https://cdn.jsdelivr.net/npm/@codemirror/search@6.5.6/dist/index.js",
+"@codemirror/autocomplete":"https://cdn.jsdelivr.net/npm/@codemirror/autocomplete@6.16.2/dist/index.js",
+"@codemirror/lint":"https://cdn.jsdelivr.net/npm/@codemirror/lint@6.8.1/dist/index.js",
+"@codemirror/lang-python":"https://cdn.jsdelivr.net/npm/@codemirror/lang-python@6.1.6/dist/index.js",
+"@lezer/common":"https://cdn.jsdelivr.net/npm/@lezer/common@1.2.1/dist/index.js",
+"@lezer/highlight":"https://cdn.jsdelivr.net/npm/@lezer/highlight@1.2.0/dist/index.js",
+"@lezer/lr":"https://cdn.jsdelivr.net/npm/@lezer/lr@1.4.0/dist/index.js",
+"@lezer/python":"https://cdn.jsdelivr.net/npm/@lezer/python@1.4.0/dist/index.js",
+"style-mod":"https://cdn.jsdelivr.net/npm/style-mod@4.1.2/dist/style-mod.js",
+"w3c-keyname":"https://cdn.jsdelivr.net/npm/w3c-keyname@2.2.8/dist/index.js",
+"crelt":"https://cdn.jsdelivr.net/npm/crelt@1.0.6/dist/crelt.js"
+}}
+</script>
+<style>
+  :root{
+    color-scheme:dark;
+    --paper:#06091E; --paper-2:#0F1533; --panel:#0D1230; --card:#131A42;
+    --head-bg:rgba(6,9,30,.82);
+    --ink:#EDEFFB; --ink-soft:#98A1CC;
+    --line:#1B2354; --line-dark:#38427e;
+    --accent:#4FC3F7; --accent-deep:#8FE0FF; --accent2:#8F7BFF;
+    --py:#FFD343; --btn-ink:#081031;
+    --code-bg:#141A3B; --code-bg2:#0F1430; --code-fg:#D9E1FF;
+    --err:#F2688F; --ok:#3DDC84;
+    --soft:var(--paper-2);
+    --shadow-sm:0 6px 16px -8px rgba(2,4,16,.55);
+    --shadow-md:0 20px 44px -18px rgba(2,4,16,.65);
+    --shadow-lg:0 32px 70px -22px rgba(2,4,16,.72);
+    --r-sm:8px; --r-md:12px; --r-lg:18px;
+    --ease:cubic-bezier(.4,0,.2,1); --ease-out:cubic-bezier(.16,1,.3,1);
+    --mono:'JetBrains Mono',monospace; --sans:'IBM Plex Sans',sans-serif; --disp:'Unbounded',sans-serif;
+  }
+  html.light{
+    --paper:#EEF1FC; --paper-2:#E1E7FA; --panel:#F4F6FF; --card:#FFFFFF;
+    --head-bg:rgba(238,241,252,.88);
+    --ink:#141A3D; --ink-soft:#5A6390;
+    --line:#CBD3F2; --line-dark:#A9B4E6;
+    --accent:#1B76E8; --accent-deep:#0A5CAD; --accent2:#7A5AF0;
+    --py:#B37E00; --btn-ink:#F7F9FF;
+    --code-bg:#1B2250; --code-bg2:#151B42; --code-fg:#D9E1FF;
+    --err:#D6335F; --ok:#1C8C55;
+    --soft:#E4E9FB;
+    --shadow-sm:0 6px 16px -8px rgba(20,26,61,.12);
+    --shadow-md:0 20px 44px -18px rgba(20,26,61,.18);
+    --shadow-lg:0 32px 70px -22px rgba(20,26,61,.22);
+    color-scheme:light;
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  }
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.7;
+    background-image:radial-gradient(1000px 500px at 88% -6%,rgba(124,92,255,.18),transparent 60%);
+    background-attachment:fixed;padding-bottom:env(safe-area-inset-bottom,0px)}
+  html.light body{background-image:none}
+  ::selection{background:var(--accent);color:var(--btn-ink)}
+  .mono{font-family:var(--mono)}
+  .ovl{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+  #errbanner{display:none;position:fixed;top:0;left:0;right:0;z-index:2000;background:#5a0f22;color:#ffd7de;padding:10px 16px;font-family:var(--mono);font-size:.76rem;border-bottom:2px solid var(--err)}
+  body.landing-mode header,body.landing-mode .progress,body.landing-mode .nav-arrow{display:none !important}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--head-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+  .head-in{display:flex;align-items:center;gap:14px;height:58px;padding:0 60px}
+  .logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:.86rem;white-space:nowrap;color:var(--ink);cursor:pointer;transition:opacity .15s var(--ease)}
+  .logo:hover{opacity:.75}
+  .logo b{color:var(--accent)}
+  .now{flex:1;text-align:center;font-family:var(--mono);font-size:.74rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now b{color:var(--ink)}
+  .head-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .icon-btn{position:relative;z-index:121;display:inline-flex;align-items:center;justify-content:center;height:36px;border-radius:var(--r-sm);border:1px solid var(--line-dark);background:transparent;color:var(--ink);cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease),color .18s var(--ease);font-family:var(--mono);font-size:.72rem;padding:0 12px;gap:7px}
+  .icon-btn:hover{background:var(--soft);border-color:var(--accent);color:var(--ink)}
+  .prog-badge{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:var(--r-sm);border:1px solid var(--line-dark);background:transparent;font-family:var(--mono);font-size:.74rem;color:var(--ink-soft);white-space:nowrap;transition:border-color .18s var(--ease)}
+  .prog-badge:hover{border-color:var(--accent)}
+  .prog-badge .pb-num{color:var(--ink);font-weight:700}
+  .prog-badge .pb-ring{
+    --p:0;flex:none;width:18px;height:18px;border-radius:50%;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line-dark) 0);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));
+    mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));
+    transition:background .4s var(--ease-out);
+  }
+  @media (max-width:620px){.prog-badge{padding:0 10px;gap:6px}.prog-badge .pb-label{display:none}}
+  .progress{position:fixed;top:calc(57px + env(safe-area-inset-top,0px));left:0;height:2.5px;background:linear-gradient(90deg,var(--accent),var(--accent2) 55%,var(--py));z-index:99;transition:width .4s var(--ease-out);border-radius:0 3px 3px 0}
+  .cat-wrap{position:relative;z-index:120}
+  .cat-panel{
+    position:absolute;right:0;top:calc(100% + 10px);z-index:1000;
+    width:430px;max-width:calc(100vw - 24px);
+    background:var(--panel);color:var(--ink);
+    border:1px solid var(--line-dark);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-lg);
+    max-height:min(76vh,680px);overflow-y:auto;overflow-x:hidden;
+    padding:10px;display:none;
+  }
+  .cat-panel.open{display:block;animation:panelIn .18s var(--ease-out)}
+  @keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .cat-group{
+    font-family:var(--mono);font-size:.62rem;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--py);
+    padding:13px 12px 7px;border-bottom:1px solid var(--line);
+    margin:2px 0 5px;
+  }
+  html.light .cat-group{color:var(--accent)}
+  .cat-link{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 12px;margin:2px 0;border:1px solid transparent;
+    border-radius:9px;background:transparent;color:var(--ink);
+    transition:background .14s var(--ease),border-color .14s var(--ease),transform .14s var(--ease);
+    cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none;
+    line-height:1.35;
+  }
+  .cat-link:hover{background:var(--paper-2);border-color:var(--line-dark);transform:translateX(1px)}
+  .cat-link .cn{font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--py);width:28px;flex:none}
+  html.light .cat-link .cn{color:var(--accent)}
+  .cat-link .ct{display:block;min-width:0;font-family:var(--mono);font-size:.76rem;font-weight:500;color:var(--ink);white-space:normal}
+  .cat-panel::-webkit-scrollbar{width:8px}
+  .cat-panel::-webkit-scrollbar-thumb{background:var(--line-dark);border-radius:999px}
+  .cat-panel::-webkit-scrollbar-track{background:transparent}
+  @media(max-width:700px){.cat-panel{position:fixed;right:12px;top:66px;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 82px)}}
+
+  .landing{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center}
+  .landing.on{display:flex}
+  .landing:not(.on){display:none}
+  .land-bg{position:absolute;inset:0}
+  .land-bg svg{position:absolute;inset:0;width:100%;height:100%}
+  html.has-photo .landing{background:#0B0F33 url('hero-python.jpg') center/cover no-repeat}
+  html.has-photo .land-bg{display:none}
+  .land-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,9,30,.94) 0%,rgba(6,9,30,.72) 32%,rgba(6,9,30,.15) 60%,rgba(6,9,30,0) 100%)}
+  html.has-photo .landing::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(6,9,30,.9) 0%,rgba(6,9,30,.6) 32%,rgba(6,9,30,.08) 60%,rgba(6,9,30,0) 100%)}
+  .land-in{position:relative;z-index:2;width:100%;display:flex;align-items:center;padding:90px 6vw 60px}
+  .land-text{max-width:640px;color:#E9ECFA}
+  .land-text .ovl{display:inline-flex;align-items:center;gap:8px;color:#9AA4D6;margin-bottom:24px;padding:5px 12px 5px 5px;border:1px solid #2A3268;border-radius:99px;background:rgba(255,255,255,.03)}
+  .land-text .ovl .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(79,195,247,.18)}
+  .land-title{font-family:var(--disp);font-weight:700;font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.22;letter-spacing:-.01em;margin:0 0 18px}
+  .land-title .hl{background:linear-gradient(92deg,#4FC3F7 0%,#8F7BFF 55%,#FFD343 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .land-sub{font-size:1rem;color:#C6CDEF;max-width:46ch;margin:0 0 30px}
+  .land-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.8rem;font-weight:600;padding:13px 22px;border-radius:var(--r-sm);cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--btn-ink);transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),box-shadow .2s var(--ease)}
+  .btn:hover{background:var(--accent-deep);border-color:var(--accent-deep);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-dark)}
+  .btn.ghost:hover{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--ink-soft);box-shadow:none}
+  .btn svg{width:14px;height:14px;transition:transform .2s var(--ease)}
+  .btn:hover svg{transform:translateX(3px)}
+  .land-stats{display:flex;gap:28px;flex-wrap:wrap}
+  .land-stats .st{display:flex;flex-direction:column;gap:2px}
+  .land-stats .st b{font-family:var(--disp);font-size:1.3rem;font-weight:700;color:var(--ink)}
+  .land-stats .st span{font-family:var(--mono);font-size:.68rem;color:#8B93C4}
+  @media (max-width:860px){
+    .landing{min-height:100vh;padding-top:70px}
+    html.has-photo .landing::before{background:linear-gradient(180deg,rgba(6,9,30,.5) 0%,rgba(6,9,30,.92) 62%)}
+    html:not(.has-photo) .land-bg::after{background:radial-gradient(120% 90% at 50% 38%,rgba(6,9,30,.88) 0%,rgba(6,9,30,.94) 55%,rgba(6,9,30,.98) 100%)}
+    html:not(.has-photo) .land-bg svg{opacity:.4}
+    .land-in{padding:0 22px 60px;justify-content:center;text-align:center}
+    .land-sub{margin-left:auto;margin-right:auto}
+    .land-btns{justify-content:center}
+    .land-stats{justify-content:center}
+    .land-text .ovl{white-space:normal;text-align:left}
+    .head-in{padding:0 14px}
+    .now{display:none}
+  }
+
+  .page{display:none;padding:86px 84px 60px;max-width:1240px;margin:0 auto}
+  .page.on{display:block;animation:fadein .3s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .nav-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:90;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-dark);background:var(--panel);color:var(--ink);cursor:pointer;display:none;align-items:center;justify-content:center;transition:.2s;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+  .nav-arrow.vis{display:flex}
+  .nav-arrow svg{width:20px;height:20px}
+  .nav-arrow:hover{background:var(--accent);border-color:var(--accent);color:var(--btn-ink)}
+  .nav-arrow.left{left:14px}
+  .nav-arrow.right{right:14px}
+  @media (max-width:860px){
+    .page{padding:80px 20px 120px}
+    .nav-arrow{top:auto;bottom:16px;transform:none;width:44px;height:44px}
+  }
+
+  .toc h2{font-family:var(--disp);font-weight:700;font-size:1.3rem;margin:10px 0 6px;letter-spacing:-.01em}
+  .toc>.ovl{color:var(--ink-soft)}
+  .toc-group{font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--py);margin:30px 0 4px;padding:9px 0 3px;border-top:1px solid var(--line)}
+  html.light .toc-group{color:var(--accent)}
+  .toc-row{position:relative;display:flex;align-items:baseline;gap:16px;padding:11px 6px 11px 14px;color:var(--ink);background:transparent;border:none;border-bottom:1px solid var(--line);transition:background .15s var(--ease),padding .15s var(--ease);cursor:pointer;border-radius:6px;-webkit-appearance:none;appearance:none}
+  .toc-row::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent);transform:scaleY(0);transition:transform .15s var(--ease)}
+  .toc-row:hover{background:var(--paper-2);padding-left:18px}
+  .toc-row:hover::before{transform:scaleY(1)}
+  .toc-num{font-family:var(--mono);color:var(--py);font-weight:700;font-size:.78rem;width:26px;flex:none}
+  html.light .toc-num{color:var(--accent)}
+  .toc-name{font-family:var(--disp);font-weight:700;font-size:.9rem}
+  .toc-dots{flex:1;border-bottom:1px dotted var(--line-dark);transform:translateY(-4px)}
+  .toc-note{font-family:var(--mono);font-size:.64rem;color:var(--ink-soft)}
+  @media (max-width:620px){.toc-note{display:none}}
+
+  .lvl{display:inline-block;font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--btn-ink);background:var(--py);border-radius:99px;padding:3px 11px;margin-bottom:14px}
+  html.light .lvl{color:#fff;background:var(--accent)}
+  .ch-grid{display:grid;grid-template-columns:270px 1fr;gap:52px;align-items:start}
+  @media (max-width:960px){.ch-grid{grid-template-columns:1fr;gap:24px}}
+  @media (min-width:961px){.ch-side{position:sticky;top:92px}}
+  .ch-num{font-family:var(--disp);font-weight:800;font-size:3.8rem;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--accent);letter-spacing:-.02em;opacity:.85}
+  .ch-side h2{font-family:var(--disp);font-weight:700;font-size:1.5rem;margin:12px 0 4px}
+  .ch-sig{font-family:var(--mono);font-size:.73rem;color:var(--py);margin-bottom:16px}
+  html.light .ch-sig{color:var(--accent)}
+  .ch-note{font-size:.88rem;color:var(--ink-soft);border-top:1px solid var(--line-dark);padding-top:12px}
+  .ch-note b{color:var(--ink)}
+  .margin-note{margin-top:20px;padding:11px 13px;background:var(--paper-2);border-left:3px solid var(--accent);font-size:.8rem;color:var(--ink-soft);border-radius:0 8px 8px 0}
+  .margin-note .mono{color:var(--accent-deep);font-size:.76rem}
+
+  .prose p{margin-bottom:14px;max-width:68ch}
+  .prose p b{color:var(--ink)}
+  .prose code{font-family:var(--mono);font-size:.82em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent-deep);white-space:nowrap}
+  h3.block-t{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:14px;margin:36px 0 16px}
+  h3.block-t::after{content:"";flex:1;height:1px;background:var(--line-dark)}
+
+  .codecard{border-radius:var(--r-md);overflow:hidden;background:var(--code-bg);margin:18px 0;box-shadow:var(--shadow-sm);border:1px solid rgba(255,255,255,.05)}
+  .cc-head,.sol-head{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 14px;background:#1a2050;border-bottom:1px solid var(--line-dark)}
+  .cc-file{font-family:var(--mono);font-size:.7rem;color:#A9B7E6;flex:1}
+  .cc-copy{flex:none;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.64rem;color:var(--ink-soft);background:transparent;border:1px solid var(--line-dark);border-radius:6px;padding:4px 10px;cursor:pointer;transition:color .15s var(--ease),border-color .15s var(--ease)}
+  .cc-copy:hover{color:var(--ink);border-color:var(--accent)}
+  .cc-copy.copied{color:var(--ok);border-color:var(--ok)}
+  .codecard pre,.sol pre{padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:.88rem;line-height:1.75;color:var(--code-fg);white-space:pre}
+  .cc-out{border-top:1px solid rgba(255,255,255,.07)}
+  .cc-out-label{font-family:var(--mono);font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);padding:9px 18px 0}
+  .cc-out pre{margin:0;padding:6px 18px 14px;font-family:var(--mono);font-size:.85rem;line-height:1.75;color:var(--ok);white-space:pre-wrap;word-break:break-word;overflow-x:auto}
+  .tk-kw{color:#FFC66D}.tk-str{color:#93C483}.tk-num{color:#93BEE6}
+  .tk-cmt{color:#8B93C4;font-style:italic}.tk-bi{color:#FFD98F}.tk-cls{color:#E8ECF1}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line-dark);border-radius:10px;background:var(--card);margin:6px 0 12px}
+  table{border-collapse:collapse;width:100%;font-size:.84rem;min-width:540px}
+  th{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line-dark);background:var(--paper-2)}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--paper-2)}
+  td:first-child{font-family:var(--mono);font-size:.78rem;color:var(--py);white-space:nowrap;font-weight:500}
+  html.light td:first-child{color:var(--accent)}
+
+  .fn-list{border:1px solid var(--line-dark);border-radius:10px;overflow:hidden;background:var(--card)}
+  .fn-row{border-bottom:1px solid var(--line)}
+  .fn-row:last-child{border-bottom:none}
+  .fn-head{width:100%;display:grid;grid-template-columns:170px 1fr auto;gap:16px;align-items:center;padding:12px 34px 12px 16px;background:transparent;border:none;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+  .fn-head:hover{background:var(--paper-2)}
+  .fn-name{font-family:var(--mono);font-size:.84rem;font-weight:700;color:var(--py)}
+  html.light .fn-name{color:var(--accent)}
+  .fn-desc{font-size:.84rem;color:var(--ink)}
+  .fn-sign{font-family:var(--mono);font-size:.6rem;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .fn-head{position:relative}
+  .fn-head::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:translateY(-65%) rotate(45deg);transition:transform .25s var(--ease)}
+  .fn-row.open .fn-head::after{transform:translateY(-35%) rotate(225deg)}
+  .fn-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease)}
+  .fn-body-in{overflow:hidden;min-height:0}
+  .fn-row.open .fn-body{grid-template-rows:1fr}
+  .fn-demo{margin:0 16px 14px;background:var(--code-bg);border-radius:8px;padding:12px 15px;font-family:var(--mono);font-size:.8rem;line-height:1.8;overflow-x:auto;color:var(--code-fg)}
+  @media(max-width:620px){.fn-head{grid-template-columns:1fr;row-gap:4px}.fn-sign{display:none}}
+  .fn-demo .t-p{color:#FFC66D}
+  .fn-demo .t-out{color:#3DDC84;display:block}
+
+  .workshop{margin-top:44px;display:flex;flex-direction:column;gap:24px}
+  .ws{border:1px solid var(--line-dark);border-radius:14px;background:var(--panel);padding:22px;position:relative;scroll-margin-top:74px}
+  .ws-tag{position:absolute;top:-10px;left:20px;font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:3px 11px;border-radius:99px}
+  .ws-editor .ws-tag{background:var(--accent);color:var(--btn-ink)}
+  .ws-quiz .ws-tag{background:var(--py);color:#141A3D}
+  html.light .ws-quiz .ws-tag{color:#fff;background:var(--accent)}
+  .ws h4{font-family:var(--disp);font-size:1rem;font-weight:700;margin-bottom:6px}
+  .ws .ws-sub{font-size:.84rem;color:var(--ink-soft);margin-bottom:14px;max-width:64ch}
+  .ed{width:100%;background:var(--code-bg);color:var(--code-fg);border:1px solid #39427F;border-radius:8px;font-family:var(--mono);font-size:.88rem;line-height:1.7;padding:13px 15px;resize:vertical;outline:none;white-space:pre;overflow:auto;tab-size:4;min-height:150px}
+  .ed:focus{border-color:var(--accent)}
+  .ed-stdin{margin-top:10px}
+  .ed-stdin label{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+  .ed-stdin textarea{width:100%;background:var(--code-bg2);border:1px solid #39427F;border-radius:7px;color:var(--code-fg);font-family:var(--mono);font-size:.78rem;padding:7px 10px;resize:vertical;outline:none;white-space:pre;min-height:34px}
+  .ws-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .op-btn{position:relative;font-family:var(--mono);font-size:.73rem;padding:8px 14px;border-radius:var(--r-sm);cursor:pointer;border:1px solid var(--line-dark);background:transparent;color:var(--ink);transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),padding-left .15s var(--ease)}
+  .op-btn.loading{padding-left:32px}
+  .op-btn.loading::before{content:"";position:absolute;left:11px;top:50%;width:13px;height:13px;margin-top:-7px;border:2px solid rgba(255,255,255,.35);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .op-btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--btn-ink)}
+  .op-btn:disabled{opacity:.45;cursor:default}
+  .op-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--btn-ink);font-weight:700}
+  .op-btn.primary:hover:not(:disabled){background:var(--py);border-color:var(--py)}
+  .op-btn.soft{border-color:var(--line);color:var(--ink-soft)}
+  .op-btn.soft:hover:not(:disabled){background:var(--ink-soft);border-color:var(--ink-soft);color:var(--paper)}
+  .cons{margin-top:14px;background:var(--code-bg2);border-radius:var(--r-sm);padding:0;font-family:var(--mono);font-size:.82rem;line-height:1.85;min-height:20px;color:var(--code-fg);display:none;overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+  .cons.on{display:block;animation:revealIn .22s var(--ease-out)}
+  .cons .c-line{padding:3px 15px;white-space:pre-wrap}
+  .cons .c-line:first-child{padding-top:11px}
+  .cons .c-line:last-child{padding-bottom:11px}
+  .cons .c-out{color:#3DDC84}
+  .cons .c-err{color:#F2688F}
+  .cons .c-sys{color:#8B93C4;font-style:italic}
+  @keyframes revealIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .sol{display:none;margin-top:14px;border-radius:var(--r-md);overflow:hidden;background:var(--code-bg);border:1px solid rgba(255,255,255,.05)}
+  .sol.open{display:block;animation:revealIn .22s var(--ease-out)}
+  .sol pre{margin:0}
+
+  .qz-q{padding:16px 0;border-top:1px solid var(--line)}
+  .qz-q:first-of-type{border-top:none;padding-top:4px}
+  .qz-n{font-family:var(--mono);font-weight:700;color:var(--py);font-size:.72rem;margin-right:10px}
+  html.light .qz-n{color:var(--accent)}
+  .qz-text{font-weight:600;font-size:.94rem}
+  .qz-code{background:var(--code-bg);border-radius:8px;padding:9px 14px;font-family:var(--mono);font-size:.8rem;margin:10px 0;display:inline-block;color:var(--code-fg);white-space:pre}
+  .qz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+  .opt{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.76rem;border:1px solid var(--line-dark);border-radius:8px;padding:9px 12px;cursor:pointer;background:var(--card);transition:.15s;user-select:none}
+  .opt:hover{border-color:var(--accent)}
+  .opt input{accent-color:var(--accent);flex:none}
+  .opt.right{border-color:#3DDC84;background:rgba(61,220,132,.12);color:#7EE2A8;font-weight:700}
+  html.light .opt.right{color:#0B6B3C}
+  .opt.wrong{border-color:var(--err);background:rgba(242,104,143,.1);color:var(--err);text-decoration:line-through}
+  .opt.dim{opacity:.45}
+  .qz-in{flex:1;min-width:160px;font-family:var(--mono);font-size:.84rem;padding:9px 12px;border-radius:8px;border:1px solid var(--line-dark);background:var(--card);color:var(--ink);outline:none}
+  .qz-in:focus{border-color:var(--accent)}
+  .qz-in.right{border-color:#3DDC84;color:#7EE2A8}
+  html.light .qz-in.right{color:#0B6B3C}
+  .qz-fb{display:none;margin-top:10px;font-size:.83rem;padding:10px 14px;border-radius:8px;line-height:1.6}
+  .qz-fb.on{display:block}
+  .qz-fb.no{background:rgba(242,104,143,.08);border:1px solid var(--err);color:var(--err)}
+  .qz-fb.ok{background:rgba(61,220,132,.1);border:1px solid #3DDC84;color:#7EE2A8}
+  html.light .qz-fb.ok{color:#0B6B3C}
+  .qz-why{margin-top:8px;color:var(--ink);opacity:.9}
+
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .cat-link,.toc-row{font:inherit;text-align:left;width:100%}
+  .task-status{display:flex;gap:8px;align-items:center;margin-top:12px;font-family:var(--mono);font-size:.68rem;color:var(--ink-soft)}
+  .task-status.ok{color:#7EE2A8}
+  .test-results{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:none}
+  .test-results.on{display:block}
+  .ws-next{display:none;align-items:center;flex-wrap:wrap;gap:14px;margin-top:14px;padding:14px 18px;border-radius:var(--r-md);background:linear-gradient(90deg,rgba(79,195,247,.13),rgba(143,123,255,.08));border:1px solid var(--line-dark);animation:revealIn .25s var(--ease-out)}
+  .ws-next.show{display:flex}
+  .ws-next .wsn-msg{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft);flex:1}
+  .test-row{padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem}
+  .test-row:last-child{border-bottom:none}
+  .test-row.ok{color:#7EE2A8;background:rgba(61,220,132,.07)}
+  .test-row.fail{color:var(--err);background:rgba(242,104,143,.07)}
+  .test-row .t-in{display:block;font-size:.64rem;color:var(--ink-soft);margin-top:2px;white-space:pre-wrap}
+  .test-row .t-diff{display:block;font-size:.68rem;margin-top:2px;white-space:pre-wrap}
+  .practice-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 0}
+  .practice-step{padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);font-size:.72rem;color:var(--ink-soft)}
+  .practice-step b{display:block;color:var(--ink);font-family:var(--mono);font-size:.61rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+  .practice-step.done{border-color:var(--ok)}
+  .practice-step.done b{color:var(--ok)}
+  .practice-step.skip{opacity:.5}
+  @media(max-width:700px){.practice-steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:430px){.practice-steps{grid-template-columns:1fr}}
+
+  .cat-panel .cat-link.act{background:var(--soft);border-color:var(--line-dark);color:var(--accent)}
+  html.light .cat-panel .cat-link.act{color:var(--accent-deep)}
+  .cat-search-wrap{position:sticky;top:0;z-index:2;background:var(--panel);padding:2px 2px 9px;margin-bottom:4px}
+  .cat-search{width:100%;background:var(--paper-2);border:1px solid var(--line-dark);color:var(--ink);border-radius:var(--r-sm);padding:9px 12px;font-family:var(--mono);font-size:.74rem;outline:none;transition:border-color .15s var(--ease)}
+  .cat-search::placeholder{color:var(--ink-soft)}
+  .cat-search:focus{border-color:var(--accent)}
+  .cat-empty{padding:16px 12px;font-size:.78rem;color:var(--ink-soft);text-align:center;display:none}
+  .cat-empty.on{display:block}
+  .cat-link .cdot{margin-left:auto;flex:none;width:7px;height:7px;border-radius:50%;background:var(--line-dark);opacity:0}
+  .cat-link.done .cdot{opacity:1;background:var(--ok)}
+  .toc-row.done .toc-name::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--ok);vertical-align:middle}
+
+  .toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{font-family:var(--mono);font-size:.78rem;background:var(--panel);color:var(--ink);border:1px solid var(--line-dark);border-left:3px solid var(--accent);border-radius:var(--r-sm);padding:10px 16px;box-shadow:var(--shadow-md);opacity:0;transform:translateY(8px);transition:opacity .25s var(--ease-out),transform .25s var(--ease-out)}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.ok{border-left-color:var(--ok)}
+  @media(max-width:700px){.toast-wrap{bottom:16px;left:12px;right:12px;transform:none}.toast{transform:translateY(8px)}.toast.show{transform:translateY(0)}}
+
+  /* ==== дополнения (этапы 1–4) ==== */
+  /* п.20: индикатор состояния интерпретатора */
+  #pill{position:fixed;right:16px;bottom:16px;z-index:2500;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line-dark);border-left:3px solid var(--accent);border-radius:10px;padding:10px 14px;font-family:var(--mono);font-size:.74rem;color:var(--ink);box-shadow:var(--shadow-md)}
+  #pill.pill-err{border-left-color:var(--err)}
+  #pill .spinner{flex:none;width:13px;height:13px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+  #pill.pill-err .spinner{display:none}
+  #pill button{flex:none}
+  /* п.4: песочница у примера + метка «должен упасть» */
+  .fail-badge{display:inline-block;font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--err);border-radius:99px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+  .approx-badge{display:inline-block;font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent2);border-radius:99px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+  .sandbox{margin-top:12px;border:1px dashed var(--line-dark);border-radius:10px;background:var(--code-bg2);padding:12px}
+  .sandbox .sb-title{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+  .sandbox .cons{margin-top:10px}
+  /* п.12: «Что это значит» под ошибкой */
+  .err-why{margin:10px 0 4px;border-left:3px solid var(--err);background:rgba(242,104,143,.08);padding:10px 13px;border-radius:0 8px 8px 0;font-size:.83rem;line-height:1.65;color:var(--ink)}
+  .err-why b{color:var(--err)}
+  .err-why .ew-line{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft)}
+  /* п.9: «Предскажи» */
+  .predict{margin:12px 0 2px;border:1px solid var(--line-dark);border-radius:10px;background:var(--paper-2);padding:12px 14px}
+  .predict .p-t{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+  .p-row{display:flex;gap:8px;flex-wrap:wrap}
+  .p-row .qz-in{flex:1;min-width:200px}
+  .p-res{margin-top:9px;font-size:.83rem;display:none}
+  .p-res.on{display:block}
+  .p-res.ok{color:var(--ok)}
+  .p-res.no{color:var(--py)}
+  html.light .p-res.no{color:var(--accent-deep)}
+  /* п.2b: структурные проверки */
+  .ast-warn{margin-top:12px;border:1px solid var(--py);background:rgba(255,211,67,.08);border-radius:8px;padding:10px 13px;font-size:.83rem;color:var(--ink)}
+  /* п.6: статусы тем */
+  .cat-link .cat-status{margin-left:auto;font-family:var(--mono);font-size:.6rem;color:var(--ink-soft);white-space:nowrap}
+  .cat-link .cat-status.done{color:var(--ok)}
+  .cat-link .cdot{margin-left:0}
+  .toc-status{font-family:var(--mono);font-size:.62rem;color:var(--ink-soft);white-space:nowrap;margin-left:8px}
+  .toc-status.done{color:var(--ok)}
+  /* п.1: мини-тест */
+  .qz-head{font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);margin-bottom:6px}
+  .qz-att{font-family:var(--mono);font-size:.62rem;color:var(--ink-soft);margin-top:6px}
+  .qz-score{margin-top:14px;border:1px solid var(--line-dark);border-radius:10px;padding:13px 15px;background:var(--paper-2);display:none}
+  .qz-score.on{display:block}
+  .qz-score .qz-verdict{font-family:var(--disp);font-size:.95rem;font-weight:700;margin-bottom:4px}
+  .qz-score.pass .qz-verdict{color:var(--ok)}
+  .qz-score.fail .qz-verdict{color:var(--err)}
+  .opt:disabled{opacity:.55;cursor:default}
+  .ws-att{margin-top:8px;font-family:var(--mono);font-size:.64rem;color:var(--ink-soft)}
+  /* модальные подтверждения */
+  .rst-ov{position:fixed;inset:0;background:rgba(3,5,16,.72);z-index:4000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .22s var(--ease)}
+  .rst-ov.on{opacity:1}
+  .rst-box{background:var(--panel);border:1px solid var(--line-dark);border-radius:var(--r-md);max-width:400px;width:100%;padding:24px 26px;box-shadow:var(--shadow-md);transform:translateY(10px) scale(.98);transition:transform .22s var(--ease)}
+  .rst-ov.on .rst-box{transform:translateY(0) scale(1)}
+  .rst-t{font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
+  .rst-d{font-size:.86rem;color:var(--ink-soft);line-height:1.6;margin-bottom:18px}
+  .rst-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  /* п.17 (иначе): подвал */
+  #foot{border-top:1px solid var(--line);margin-top:70px;padding:26px 84px 34px;font-size:.78rem;color:var(--ink-soft)}
+  #foot .foot-sub{margin-top:6px;font-family:var(--mono);font-size:.68rem}
+  @media(max-width:860px){#foot{padding:22px 20px 30px}}
+  /* п.18: CodeMirror под дизайн */
+  .ed-host{margin-top:6px}
+  .ed-cm .cm-editor{background:var(--code-bg);color:var(--code-fg);border:1px solid #39427F;border-radius:8px;font-size:.88rem}
+  .ed-cm .cm-editor.cm-focused{outline:none;border-color:var(--accent)}
+  .ed-cm .cm-scroller{font-family:var(--mono);line-height:1.7;min-height:140px;max-height:440px}
+  .ed-cm .cm-content{padding:10px 0;caret-color:var(--accent)}
+  .ed-cm .cm-gutters{background:var(--code-bg2);color:#5f6aa5;border:none;border-right:1px solid rgba(255,255,255,.05)}
+  .ed-cm .cm-activeLine{background:rgba(255,255,255,.03)}
+  .ed-cm .cm-selectionBackground{background:rgba(79,195,247,.22) !important}
+</style>
+</head>
+<body class="landing-mode">
+
+<div id="errbanner"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252c8e"/><stop offset=".45" stop-color="#141a5e"/><stop offset="1" stop-color="#0a0e38"/></linearGradient>
+    <radialGradient id="glowTop" cx=".56" cy=".16" r=".55"><stop offset="0" stop-color="#7c5cff" stop-opacity=".5"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowCyan" cx=".8" cy=".74" r=".42"><stop offset="0" stop-color="#37b6ff" stop-opacity=".32"/><stop offset="1" stop-color="#37b6ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d47ab"/><stop offset="1" stop-color="#20265e"/></linearGradient>
+    <linearGradient id="baseGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a55b8"/><stop offset=".55" stop-color="#2c3378"/><stop offset="1" stop-color="#171c50"/></linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+    <g id="pyScene">
+      <rect width="1600" height="900" fill="url(#bgGrad)"/>
+      <rect width="1600" height="900" fill="url(#glowTop)"/>
+      <rect width="1600" height="900" fill="url(#glowCyan)"/>
+      <g stroke="#6a7bff" stroke-width="2" fill="none" opacity=".26">
+        <path d="M110 780 h190 v-120 h120"/><path d="M70 160 h230 v90 h140"/>
+        <path d="M1470 700 h-140 v-80"/><path d="M1530 180 h-170 v70"/>
+        <path d="M290 860 h180"/><path d="M560 60 v130 h120"/>
+      </g>
+      <g fill="#7f8cff" opacity=".55">
+        <circle cx="110" cy="780" r="5"/><circle cx="420" cy="660" r="5"/>
+        <circle cx="70" cy="160" r="5"/><circle cx="440" cy="250" r="5"/>
+        <circle cx="1330" cy="620" r="5"/><circle cx="1360" cy="180" r="5"/>
+        <circle cx="470" cy="860" r="5"/><circle cx="680" cy="60" r="5"/>
+      </g>
+      <g opacity=".15">
+        <rect x="150" y="300" width="230" height="160" rx="10" fill="#aab6ff"/>
+        <rect x="170" y="325" width="140" height="9" rx="4" fill="#e6ebff"/>
+        <rect x="170" y="347" width="180" height="9" rx="4" fill="#8fa0ff"/>
+        <rect x="170" y="369" width="120" height="9" rx="4" fill="#e6ebff"/>
+      </g>
+      <g transform="rotate(-3 1030 300)">
+        <rect x="798" y="108" width="470" height="330" rx="22" fill="#5b8cff" opacity=".5" filter="url(#soft2)"/>
+        <rect x="810" y="120" width="446" height="306" rx="18" fill="url(#lidGrad)" stroke="#8fb0ff" stroke-width="3"/>
+        <rect x="828" y="140" width="410" height="268" rx="10" fill="#0d1140"/>
+        <rect x="828" y="140" width="410" height="34" rx="10" fill="#151a4c"/>
+        <circle cx="848" cy="157" r="6" fill="#ff5f57"/><circle cx="868" cy="157" r="6" fill="#febc2e"/><circle cx="888" cy="157" r="6" fill="#28c840"/>
+        <rect x="866" y="147" width="96" height="22" rx="6" fill="#1d2456"/>
+        <text x="878" y="163" font-family="JetBrains Mono, monospace" font-size="12" fill="#c8d2ff">main.py</text>
+        <text x="878" y="216" font-family="JetBrains Mono, monospace" font-size="17"><tspan fill="#4a5490">1  </tspan><tspan fill="#7ab8ff">print</tspan><tspan fill="#d9e1ff">(</tspan><tspan fill="#ffcf5c">"Hello World!!!"</tspan><tspan fill="#d9e1ff">)</tspan></text>
+        <path d="M832 140 L936 140 L866 408 L830 408 Z" fill="#ffffff" opacity=".05"/>
+      </g>
+      <path d="M770 438 L1290 438 L1350 552 Q1356 566 1338 566 L722 566 Q704 566 710 552 Z" fill="url(#baseGrad)" stroke="#7d92e8" stroke-width="2"/>
+      <rect x="810" y="452" width="430" height="52" rx="8" fill="#1a2052" opacity=".9"/>
+      <g stroke="#39427f" stroke-width="2" opacity=".85">
+        <path d="M818 478 h414"/><path d="M818 492 h414"/>
+        <path d="M880 454 v48"/><path d="M940 454 v48"/><path d="M1000 454 v48"/>
+        <path d="M1060 454 v48"/><path d="M1120 454 v48"/><path d="M1180 454 v48"/>
+      </g>
+      <rect x="985" y="514" width="90" height="38" rx="6" fill="#232a68" stroke="#4a55a8"/>
+      <ellipse cx="1030" cy="596" rx="330" ry="24" fill="#4b8cff" opacity=".35" filter="url(#soft)"/>
+      <g transform="rotate(-3 1060 480)">
+        <rect x="950" y="500" width="240" height="34" rx="5" fill="#2c3378" stroke="#4a55a8"/>
+        <rect x="958" y="466" width="226" height="34" rx="5" fill="#323a8e" stroke="#5560bb"/>
+        <rect x="966" y="432" width="212" height="34" rx="5" fill="#3a44a8" stroke="#6570cc"/>
+        <text x="972" y="523" font-family="IBM Plex Sans, sans-serif" font-size="19" font-weight="600" fill="#9be1ff">Python</text>
+        <text x="984" y="489" font-family="IBM Plex Sans, sans-serif" font-size="18" font-weight="600" fill="#b8c8ff">Basics</text>
+        <text x="996" y="455" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="#cdd8ff">Programming</text>
+      </g>
+      <path d="M1106 396 L1176 396 L1166 436 L1116 436 Z" fill="#2c3378" stroke="#4a55a8"/>
+      <g fill="#4fc3f7" opacity=".85">
+        <ellipse cx="1141" cy="352" rx="10" ry="26" transform="rotate(-18 1141 352)"/>
+        <ellipse cx="1141" cy="352" rx="10" ry="26" transform="rotate(22 1141 352)"/>
+        <ellipse cx="1141" cy="342" rx="8" ry="24"/>
+      </g>
+      <ellipse cx="1258" cy="565" rx="160" ry="130" fill="#ffd43b" opacity=".1" filter="url(#soft2)"/>
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M1216 452 H1336 Q1364 452 1364 480 V528 Q1364 556 1336 556 H1292" stroke="#3D77B2" stroke-width="58"/>
+        <path d="M1300 668 H1180 Q1152 668 1152 640 V592 Q1152 564 1180 564 H1224" stroke="#FFD43B" stroke-width="58"/>
+      </g>
+      <circle cx="1234" cy="452" r="9" fill="#eaf2ff"/><circle cx="1282" cy="668" r="9" fill="#eaf2ff"/>
+      <ellipse cx="1548" cy="580" rx="90" ry="12" fill="#37b6ff" opacity=".35" filter="url(#soft)"/>
+      <polygon points="1495,486 1580,486 1608,512 1523,512" fill="#2e37a0"/>
+      <rect x="1495" y="512" width="85" height="52" fill="#1c2470"/>
+      <polygon points="1580,486 1608,512 1608,564 1580,538" fill="#151b58"/>
+      <rect x="1512" y="438" width="52" height="48" rx="7" fill="#232a68" stroke="#4a55a8" stroke-width="2"/>
+      <path d="M1570 448 q14 8 0 18" fill="none" stroke="#4a55a8" stroke-width="5"/>
+      <text x="1520" y="471" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700" fill="#9be1ff">&lt;/&gt;</text>
+    </g>
+  </defs>
+</svg>
+
+<!-- Лендинг: п.16 заголовок-обещание, п.5 кнопка без data-anchor, статистика из данных -->
+<section class="landing on" id="page-0">
+  <div class="land-bg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#pyScene"/></svg></div>
+  <div class="land-in">
+    <div class="land-text">
+      <div class="ovl"><span class="dot" aria-hidden="true"></span>интерактивный курс · python 3 · прямо в браузере</div>
+      <h1 class="land-title">Python с нуля: <span class="hl">от print() до словарей</span></h1>
+      <p class="land-sub">Теория, примеры, живой редактор с настоящим Python (Pyodide) и практика с автопроверкой. Ничего устанавливать не нужно.</p>
+      <div class="land-btns">
+        <button type="button" class="btn" id="landStart">Открыть содержание
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="btn ghost" id="landLesson">Начать заниматься
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="land-stats">
+        <div class="st"><b id="stTopics">–</b><span>тем в трёх уровнях</span></div>
+        <div class="st"><b id="stTasks">–</b><span>заданий с автопроверкой</span></div>
+        <div class="st"><b id="stQuiz">–</b><span>вопросов в мини-тестах</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<header>
+  <div class="head-in">
+    <span class="logo" id="logoHome" role="button" tabindex="0">~/<b>питон</b>_с_нуля</span>
+    <div class="now" id="nowLabel"><b>Главная</b></div>
+    <div class="head-right">
+      <div class="prog-badge" id="progBadge" title="Прогресс обучения">
+        <span class="pb-ring" id="pbRing" aria-hidden="true"></span>
+        <span class="pb-label">Прогресс</span>
+        <span class="pb-num" id="progBadgeNum">0%</span>
+      </div>
+      <div class="cat-wrap">
+        <button type="button" class="icon-btn" id="catBtn" aria-expanded="false" aria-controls="catPanel">☰ Каталог</button>
+        <div class="cat-panel" id="catPanel">
+          <div class="cat-search-wrap"><input type="text" class="cat-search" id="catSearch" placeholder="Поиск темы…" autocomplete="off" spellcheck="false"></div>
+          <div class="cat-empty" id="catEmpty">Ничего не найдено</div>
+          <div id="catLinks"></div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" title="Тёмная / светлая тема">◐ Тема</button>
+      <button type="button" class="icon-btn" id="resetAllBtn" title="Сбросить весь прогресс обучения">⟲ <span>Сброс</span></button>
+    </div>
+  </div>
+</header>
+<div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Прогресс обучения"></div>
+
+<button type="button" class="nav-arrow left" id="arrL" aria-label="Предыдущая тема" title="Предыдущая тема (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<button type="button" class="nav-arrow right" id="arrR" aria-label="Следующая тема" title="Следующая тема (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+
+<section class="page toc" id="page-1">
+  <div class="ovl">содержание курса</div>
+  <h2 id="tocTitle">Три уровня</h2>
+  <div id="tocHost"></div>
+</section>
+
+<div id="topicHost"></div>
+
+<footer id="foot">
+  <div>Школьный проект · «Разработка интерактивной образовательной платформы для обучения программированию на языке Python»</div>
+  <div class="foot-sub">Python исполняется в браузере через Pyodide · Прогресс хранится локально</div>
+</footer>
+
+<div class="toast-wrap" id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   СЕКЦИЯ 1 · ДАННЫЕ КУРСА (п.17 — иначе: внутри одного файла)
+   ════════════════════════════════════════════════════════════════ */
+var PYODIDE_VERSION='0.28.0';
+var LV={1:'Уровень 1 · Первые шаги',2:'Уровень 2 · Основы программирования',3:'Уровень 3 · Уверенная база'};
+var CODES={
+p1:{f:'01_print.py',c:'print("Привет, мир!")\nprint("2 + 2 =", 2 + 2)\nprint("2025", "01", "15", sep="-")\nprint("без переноса", end=" -> ")\nprint("продолжение")',o:'Привет, мир!\n2 + 2 = 4\n2025-01-15\nбез переноса -> продолжение'},
+p2:{f:'01_кавычки.py',c:'print(\'Он сказал: "привет"\')\nprint("Экранирование: \\"так\\"")\nprint("строка 1\\nстрока 2")\nprint("имя:\\tАня")',o:'Он сказал: "привет"\nЭкранирование: "так"\nстрока 1\nстрока 2\nимя:\tАня'},
+var1:{f:'02_переменные.py',c:'name = "Аня"\nscore = 90\nscore += 5\nprint(name, score)\n\nlevel, speed = 3, 60\nlevel, speed = speed, level\nprint(level, speed)',o:'Аня 95\n60 3'},
+var2:{f:'02_del.py',c:'PI = 3.14159   # константа — ЗАГЛАВНЫМИ\n\nx = 10\nprint("x =", x)\ndel x\n# print(x)     # NameError: x удалён!',o:'x = 10'},
+t1:{f:'03_типы.py',c:'number = 42        # int — целое\npi = 3.14          # float — дробное\ntext = "питон"     # str — строка\nflag = True        # bool — истина/ложь\n\nprint(number, pi)\nprint(text, flag)',o:'42 3.14\nпитон True'},
+t2:{f:'03_преобразования.py',c:'print(int("42") + 8)      # str -> число: 50\nprint(float("2.5") * 2)   # str -> float: 5.0\nprint(str(7) + "!")       # число -> str: "7!"\nprint(int(3.9))           # дробную часть отбросит: 3',o:'50\n5.0\n7!\n3'},
+i1:{f:'04_инспекторы.py',c:'x = 42\nprint(type(x))     # <class \'int\'>\nprint(id(x))       # номер объекта в памяти — у вас будет другой!\nhelp(print)        # справка по print',o:'<class \'int\'>\n140712834948408   ← у вас будет другое число\nHelp on built-in function print in module builtins:\nprint(...)   ← справка на английском',approx:true},
+i2:{f:'04_none.py',c:'x = None\nprint(x)           # None\nprint(x is None)   # True — правильная проверка\nprint(None == 0)   # False — это не ноль!\nprint(None == "")  # False — и не пустая строка',o:'None\nTrue\nFalse\nFalse'},
+in1:{f:'05_ввод.py',c:'name = input("Как тебя зовут? ")\nage = int(input("Сколько лет? "))\nprint("Привет,", name)\nprint("Через год:", age + 1)',stdin:'Аня\n17',o:'Как тебя зовут? Сколько лет? Привет, Аня\nЧерез год: 18',note:'ввод: Аня, затем 17 · приглашения input() печатаются в вывод'},
+m1:{f:'06_операторы.py',c:'print(7 + 3, 7 - 3, 7 * 3)\nprint(7 / 2)   # 3.5 — всегда float\nprint(7 // 2)  # 3\nprint(7 % 2)   # 1\nprint(2 ** 10) # 1024\nprint(2 + 2 * 2)',o:'10 4 21\n3.5\n3\n1\n1024\n6'},
+ma1:{f:'07_полезное.py',c:'print(divmod(17, 5))          # (3, 2)\nprint(abs(-7), abs(3.14))     # 7 3.14\nprint(min(4, 8), max(4, 8))   # 4 8\nprint(round(2.5), round(3.5)) # 2 4 — к чётному!\nprint(round(3.14159, 2))      # 3.14',o:'(3, 2)\n7 3.14\n4 8\n2 4\n3.14'},
+ma2:{f:'07_float.py',c:'print(0.1 + 0.2)              # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)       # False!\nprint(abs(0.1 + 0.2 - 0.3) < 1e-9)   # True — так сравнивают float',o:'0.30000000000000004\nFalse\nTrue'},
+mm1:{f:'08_math.py',c:'import math\n\nprint(math.sqrt(16))\nprint(math.floor(3.9), math.ceil(3.1))\nprint(round(math.pi, 4))',o:'4.0\n3 4\n3.1416'},
+mm2:{f:'08_from_import.py',c:'from math import sqrt\n\nprint(sqrt(25))',o:'5.0'},
+s1:{f:'09_строки.py',c:'s = "программирование"\nprint(s[0], s[6], s[-1])\nprint(s[0:7], "|", s[7:])\nprint(s[::-1])\n\nname, age = "Аня", 17\nprint(f"{name}: {age} лет")\nprint(f"{3 / 4:.2f}")',o:'п м е\nпрограм | мирование\nеинавориммаргорп\nАня: 17 лет\n0.75'},
+ln:{f:'09_len.py',c:'print(len("питон"))   # 5\nprint(len(""))        # 0 — пустая строка',o:'5\n0'},
+in2:{f:'09_два_числа.py',c:'a, b = input("Два числа: ").split()\na, b = int(a), int(b)\nprint("сумма:", a + b)',stdin:'5 7',o:'Два числа: сумма: 12',note:'ввод: 5 7 в одной строке'},
+sm:{f:'10_методы.py',c:'print("  hi  ".strip().upper())\nprint("a-b-c".split("-"))\nprint("-".join(["2025","01","15"]))\nprint("7".zfill(3), "42".zfill(3))\nprint("123".isdigit(), "a1".isdigit())\nprint("doc.pdf".endswith(".pdf"))\nprint("banan".center(11, "*"))',o:'HI\n[\'a\', \'b\', \'c\']\n2025-01-15\n007 042\nTrue False\nTrue\n***banan***'},
+c1:{f:'11_условия.py',c:'temp = 15\nif temp > 25:\n    print("Жарко")\nelif temp > 10:\n    print("Нормально")\nelse:\n    print("Холодно")\nprint(temp == 15, temp != 20)',o:'Нормально\nTrue True'},
+c2:{f:'11_вложенные.py',c:'age, score = 25, 85\nif age >= 18:\n    if score >= 80:\n        print("Допущен")\n    else:\n        print("Мало баллов")\nif 0 <= score <= 100:\n    print("Оценка корректна")',o:'Допущен\nОценка корректна'},
+l1:{f:'12_in.py',c:'print("кот" in "котик")     # True\nprint("о" in "кот")         # True\nprint("x" not in "кот")     # True — буквы x нет',o:'True\nTrue\nTrue'},
+l2:{f:'12_is.py',c:'x = None\nprint(x is None)   # True — x это буквально None\nprint(x == None)   # тоже True, но is None — идиома',o:'True\nTrue'},
+tu1:{f:'12_кортежи.py',c:'point = (3, 5)\nprint(point[0], point[1])\nx, y = point\nprint(x + y)\nprint(len(point))',o:'3 5\n8\n2'},
+tu2:{f:'12_пары.py',c:'pair = \'Аня\', 5\nname, mark = pair\nprint(f\'{name}: {mark}\')\nq, r = divmod(29, 4)\nprint(q, r)',o:'Аня: 5\n7 1'},
+w1:{f:'13_while.py',c:'total = 0\nn = 1\nwhile n <= 5:\n    total += n\n    n += 1\nprint("сумма 1..5 =", total)',o:'сумма 1..5 = 15'},
+w2:{f:'13_страж.py',c:'total = 0\nx = int(input())\nwhile x != 0:\n    total += x\n    x = int(input())\nprint("итого:", total)',stdin:'7\n2\n0',o:'итого: 9',note:'ввод: 7, 2, затем 0 — конец'},
+wt1:{f:'15_страж.py',c:'while True:\n    s = input()\n    if s == \'стоп\':\n        break\n    print(f\'Ты ввёл: {s}\')\nprint(\'Конец\')',stdin:'раз\nдва\nстоп',o:'Ты ввёл: раз\nТы ввёл: два\nКонец',note:'ввод: раз, два, стоп'},
+wt2:{f:'15_continue.py',c:'for i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    print(i)',o:'1\n3\n5'},
+f1:{f:'14_range.py',c:'for i in range(1, 6):        # 1 2 3 4 5\n    print(i, end=" ")\nprint()\nfor i in range(10, 0, -3):   # 10 7 4 1 — шаг -3\n    print(i, end=" ")',o:'1 2 3 4 5 \n10 7 4 1 '},
+f3:{f:'14_вложенные.py',c:'for row in range(1, 4):\n    for col in range(1, 4):\n        print(row * col, end="\\t")\n    print()\nfor ch in "ОК!":\n    print(ch, end=" ")',o:'1\t2\t3\t\n2\t4\t6\t\n3\t6\t9\t\nО К ! '},
+f2:{f:'14_break_continue.py',c:'for i in range(1, 10):\n    if i % 2 == 0:\n        continue\n    if i > 7:\n        break\n    print(i, end=" ")',o:'1 3 5 7 '},
+le:{f:'14_for_else.py',c:'for ch in "компьютер":\n    if ch == "ь":\n        print("нашли букву ь")\n        break\nelse:\n    print("буквы ь нет")   # else: break не был',o:'нашли букву ь'},
+lc1:{f:'16_генератор.py',c:'nums = [1, 2, 3, 4]\nsq = [n * n for n in nums]\nprint(sq)\nprint([n for n in nums if n % 2 == 0])',o:'[1, 4, 9, 16]\n[2, 4]'},
+lc2:{f:'16_длины.py',c:"words = 'кот слон ёж'.split()\nprint([len(w) for w in words])",o:'[3, 4, 2]'},
+d1:{f:'17_def.py',c:'def square(x):\n    return x * x\n\ndef greet(name, g="Привет"):\n    return f"{g}, {name}!"\nprint(square(7))\nprint(greet("Аня"))\nprint(greet("Иван", "Салют"))',o:'49\nПривет, Аня!\nСалют, Иван!'},
+d2:{f:'17_args.py',c:'def show(*args, **kwargs):\n    print("позиционные:", args)\n    print("именованные:", kwargs)\nshow(1, 2, name="Аня")\n\ndef total(*nums):\n    return sum(nums)\nprint(total(1, 2), total(1, 2, 3))',o:'позиционные: (1, 2)\nименованные: {\'name\': \'Аня\'}\n3 6'},
+d3:{f:'17_lambda.py',c:'words = ["банан", "айва", "дыня"]\nprint(sorted(words, key=len))\nstudents = [("Аня", 5), ("Боря", 4)]\nprint(max(students, key=lambda p: p[1]))',o:'[\'айва\', \'дыня\', \'банан\']\n(\'Аня\', 5)'},
+d4:{f:'17_рекурсия.py',c:'def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\nprint(factorial(5))',o:'120'},
+dd1:{f:'19_словари.py',c:'person = {"имя": "Аня", "возраст": 24}\nperson["город"] = "Казань"\nperson["возраст"] += 1\nprint(person["имя"], person["возраст"])\nprint(person.get("почта", "не указана"))\nfor k, v in person.items():\n    print(k, "=", v)',o:'Аня 25\nне указана\nимя = Аня\nвозраст = 25\nгород = Казань'},
+dd2:{f:'19_счётчик.py',c:'text = "абракадабра"\ncounts = {}\nfor ch in text:\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts)\nprint(max(counts, key=counts.get))',o:"{'а': 5, 'б': 2, 'р': 2, 'к': 1, 'д': 1}\nа"},
+te1:{f:'20_try.py',c:"try:\n    n = int('abc')\nexcept ValueError:\n    print('Это не число')",o:'Это не число'},
+te2:{f:'20_finally.py',c:"try:\n    a = 10 / 0\nexcept ZeroDivisionError:\n    print('На ноль делить нельзя')\nfinally:\n    print('Готово')",o:'На ноль делить нельзя\nГотово'},
+te3:{f:'20_падение.py',c:"# Этот пример должен упасть: без try ошибка остановит программу.\nprint(int('abc'))",fail:true,o:''},
+tx1:{f:'21_текст.py',c:'def is_pal(s):\n    s = s.lower().replace(" ", "")\n    return s == s[::-1]\nprint(is_pal("А роза упала на лапу Азора"))\n\ntext = "мама мыла раму"\nprint(len(text.split()), "слов")\n\nvowels = "аеёиоуыэюя"\ncount = 0\nfor ch in text:\n    if ch in vowels:\n        count += 1\nprint(count, "гласных")',o:'True\n3 слов\n6 гласных'},
+tx2:{f:'21_camelcase.py',c:'snake = "get_user_name"\nparts = snake.split("_")\ncamel = parts[0]\nfor p in parts[1:]:\n    camel += p.title()\nprint(camel)   # getUserName\n\ncamel2 = "GetUserNameFromDb"\nsnake2 = ""\nfor ch in camel2:\n    if ch.isupper():\n        snake2 += "_" + ch.lower()\n    else:\n        snake2 += ch\nprint(snake2)',o:'getUserName\n_get_user_name_from_db'}
+};
+
+var CH=[
+{id:'print',lvl:1,t:'Первая программа',sig:'print() · комментарии',
+ note:'<b>print()</b> печатает всё, что передали в скобках. Несколько значений через запятую — через пробел. Комментарии после <span class="mono">#</span> игнорируются.',
+ margin:'<span class="mono">sep</span> — разделитель, <span class="mono">end</span> — конец строки.',
+ theory:'<h3 class="block-t">Печатаем</h3><p>Внутри print можно передать текст и выражения — Python сначала <b>посчитает</b>, потом напечатает. Это главный инструмент отладки: сомневаетесь — печатайте.</p><h3 class="block-t">Кавычки и спецсимволы</h3><p>Кавычки одинарные и двойные равнозначны. <b>Escape-последовательности</b>: <code>\\n</code> — перенос, <code>\\t</code> — табуляция, <code>\\"</code> — кавычка внутри строки.</p>',
+ ex:[['p1','Первые команды'],['p2','Кавычки и спецсимволы']],
+ tasks:[
+  {id:'print-t1',title:'Приветственная карточка',text:'Выведите две строки: «Привет, Python!» и «2 + 2 = 4» (сумму посчитайте выражением). Точный вывод: две строки.','s':'# ваш код здесь\n'},
+  {id:'print-t2',title:'Дата через sep',text:'Выведите «2025-01-15» одной командой print: числа «2025», «01», «15» передайте отдельными аргументами и соедините параметром sep. Точный вывод: одна строка.','s':'# подсказка: print("2025", "01", "15", sep=?)\n'},
+  {id:'print-t3',title:'Без подсказок',text:'Выведите одну строку «Оценка: 5», где 5 получено выражением 2 + 3, а не готовой цифрой.','s':'\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'print("x", "y", sep="*")',opts:['x y','x*y','xy','x, y'],a:'x*y',hint:'sep — разделитель вместо пробела.',why:'Аргументы «x» и «y» склеились через звёздочку.'},
+  {type:'choice',q:'Что выведет код?',code:'print("2 + 2 =", 2 + 2)',opts:['2 + 2 = 4','4','2 + 2','ошибку'],a:'2 + 2 = 4',hint:'Сначала вычисление, потом печать.',why:'Python сначала посчитает 2 + 2, затем напечатает оба аргумента через пробел.'},
+  {type:'choice',q:'Что выведет код?',code:'print("ab", end="-")\nprint("cd")',opts:['ab-cd','ab и cd на разных строках','abcd','ошибку'],a:'ab-cd',why:'end="-" заменяет перенос строки — печать идёт в одну строку.'},
+  {type:'input',q:'Каким символом начинается комментарий в Python?',ans:['#'],why:'Всё после # в строке Python игнорирует.'},
+  {type:'choice',q:'Что выведет print("5" + "5")?',opts:['10','55','5 5','ошибку'],a:'55',why:'Строки складываются как текст: «55», а не 10.'}]},
+
+{id:'vars',lvl:1,t:'Переменные',sig:'имя = значение',
+ note:'Переменная — <b>имя для значения</b>. Знак <span class="mono">=</span> — не «равно», а «положи значение в имя».',
+ margin:'Имена: латиница, цифры, <span class="mono">_</span>, не с цифры. Регистр важен. Нельзя: <span class="mono">if</span>, <span class="mono">for</span>…',
+ theory:'<h3 class="block-t">Присваивание и обмен</h3><p><code>x += 1</code> — короткая форма <code>x = x + 1</code>. Обмен двух переменных — одной строкой:</p><h3 class="block-t">del и константы</h3><p><code>del</code> удаляет имя — обращение после вызовет <b>NameError</b>. Константы по договорённости пишут ЗАГЛАВНЫМИ:</p>',
+ ex:[['var1','Присваивание и обмен'],['var2','del и константы']],
+ tasks:[
+  {id:'vars-t1',title:'Обмен',text:'Создайте a = 2, b = 1 и обменяйте их местами одной строкой. Точный вывод: «1 2».','s':'a = 2\nb = 1\n# обменяйте местами одной строкой\n'},
+  {id:'vars-t2',title:'Итоговый счёт',text:'Значения score = 90 и bonus = 10 уже заданы. Прибавьте bonus к score и выведите строку «Итог: 100», собрав её f-строкой из переменных. Точный вывод: одна строка.','s':'score = 90\nbonus = 10\n# слабая подсказка: score += bonus, затем f-строка\n'},
+  {id:'vars-t3',title:'Циклический сдвиг',text:'Создайте x = 1, y = 2, z = 3 и сделайте сдвиг: в x — значение y, в y — значение z, в z — старое значение x. Точный вывод: «2 3 1».','s':'x = 1\ny = 2\nz = 3\n# ваш код\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'x = 10\nx += 5\nx -= 3\nprint(x)',opts:['10','15','12','18'],a:'12',hint:'Операторы применяются по очереди.',why:'10 + 5 = 15, затем 15 − 3 = 12.'},
+  {type:'choice',q:'Что делает del x?',opts:['обнуляет x','удаляет имя x','удаляет все переменные','копирует x'],a:'удаляет имя x',hint:'После del обращение к x вызывает ошибку.',why:'del удаляет имя: print(x) после него даст NameError.'},
+  {type:'choice',q:'Что выведет код?',code:'a = 1\nb = 2\na, b = b, a\nprint(a, b)',opts:['1 2','2 1','2 2','1 1'],a:'2 1',why:'Распаковка a, b = b, a меняет значения местами.'},
+  {type:'choice',q:'Какое имя переменной допустимо?',opts:['2day','my_age','my age','print'],a:'my_age',why:'Не с цифры и без пробелов; встроенные имена лучше не занимать.'},
+  {type:'choice',q:'Что выведет код?',code:'x = "5"\nprint(x + 1)',opts:['6','51','ошибку TypeError','5'],a:'ошибку TypeError',why:'Строку нельзя складывать с числом — TypeError.'}]},
+
+{id:'types',lvl:1,t:'Типы данных',sig:'int · float · str · bool',
+ note:'У каждого значения есть <b>тип</b>. Узнать тип можно командой <span class="mono">type()</span> — подробнее в следующей теме.',
+ margin:'<span class="mono">int(3.9)</span> не округляет, а отбрасывает дробную часть.',
+ theory:'<h3 class="block-t">Четыре главных типа</h3><div class="tbl-wrap"><table><tr><th>Тип</th><th>Что хранит</th><th>Примеры</th></tr><tr><td>int</td><td>целые числа</td><td>42 · -7</td></tr><tr><td>float</td><td>дробные</td><td>3.14 · 2e3</td></tr><tr><td>str</td><td>текст в кавычках</td><td>"питон"</td></tr><tr><td>bool</td><td>логическое</td><td>True · False</td></tr></table></div><h3 class="block-t">Преобразование типов</h3><p>Складывать строку с числом нельзя — будет <b>TypeError</b>. Сначала приведите значение к нужному типу: <code>int()</code>, <code>float()</code>, <code>str()</code>:</p>',
+ ex:[['t1','Четыре главных типа'],['t2','Преобразование типов']],
+ tasks:[
+  {id:'types-t1',title:'Строка в число',text:'Превратите строку "7" в число и прибавьте 3. Точный вывод: одно число «10».','s':'# подсказка: int(...)\n'},
+  {id:'types-t2',title:'Строка и число',text:'Считайте строку из цифр и выведите две строки: саму строку как есть, затем её же, увеличенную на 1, уже как число. Пример: ввод «41» → «41», затем «42».','s':'s = input()\nprint(s)\n# слабая подсказка: нужен int(s) + 1\n'},
+  {id:'types-t3',title:'Число и строка',text:'Считайте целое число и выведите две строки: само число с восклицательным знаком («7!») и результат умножения числа на 2. Пример: ввод 7 → «7!», затем «14».','s':'\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'print(int("3") + int("4"))',opts:['34','7','ошибка','"34"'],a:'7',hint:'int() превращает строку в число.',why:'Без int «3» + «4» дало бы «34» (склейка). С int — числа: 7.'},
+  {type:'input',q:'Что вернёт int(3.9)?',ans:['3'],hint:'int() не округляет…',why:'int(3.9) отбрасывает дробную часть → 3. Округление — тема 07.'},
+  {type:'choice',q:'Какой тип у значения len("питон")?',opts:['str','int','float','bool'],a:'int',why:'len() возвращает количество символов — целое число.'},
+  {type:'input',q:'Что выведет код?',code:'print("3" * 3)',ans:['333'],why:'Строка, умноженная на 3, повторяется трижды.'},
+  {type:'choice',q:'Какой тип у значения True?',opts:['bool','str','int','NoneType'],a:'bool',why:'True и False — значения типа bool.'}]},
+
+{id:'introspect',lvl:1,t:'type() · id() · None',sig:'команды-инспекторы',
+ note:'<b>type()</b> показывает тип, <b>id()</b> — номер объекта в памяти, <b>help()</b> — справка. В теме 19 вы узнаете настоящее имя таких команд — «функции».',
+ margin:'<span class="mono">None</span> — «отсутствие значения»: не ноль и не пустая строка. Конкретные числа <span class="mono">id()</span> — деталь реализации Python: они меняются между запусками, опираться на них нельзя.',
+ theory:'<h3 class="block-t">Команды-инспекторы</h3><p>Python умеет рассказывать о самом себе: <code>type(x)</code> — тип значения; <code>id(x)</code> — уникальный номер объекта в памяти (сами номера — деталь реализации, в программах на них не опираются); <code>help(команда)</code> — справка; <code>dir(x)</code> — список всех команд, которые умеет значение.</p><h3 class="block-t">None: значение «ничего»</h3><p><code>None</code> — специальное значение «ничего». Проверять на None нужно через <code>is</code>, а не <code>==</code>:</p>',
+ ex:[['i1','Команды-инспекторы'],['i2','None: значение «ничего»']],
+ tasks:[
+  {id:'introspect-t1',title:'None и is',text:'Создайте переменную x = None и выведите результат проверки x is None. Точный вывод: одна строка «True».','s':'x = None\n# выведите x is None\n'},
+  {id:'introspect-t2',title:'Тип числа',text:'Создайте x = 5 и выведите его тип. Точный вывод: одна строка «<class \'int\'>».','s':'x = 5\n# слабая подсказка: type(x)\n'},
+  {id:'introspect-t3',title:'None и пустая строка',text:'Создайте a = None и b = "" (пустая строка). Выведите одной строкой через пробел результаты a is None и b is None. Точный вывод: «True False».','s':'a = None\nb = ""\n# ваш код\n'}],
+ quiz:[
+  {type:'choice',q:'Что вернёт print(None == 0)?',opts:['True','False','None','0'],a:'False',hint:'None — это не ноль…',why:'None — специальное значение «ничего»: не равно ни 0, ни пустой строке. Правильная проверка: x is None.'},
+  {type:'choice',q:'Какой оператор правильнее для проверки на None?',opts:['==','is','=','in'],a:'is',hint:'Договорённость Python — специальный оператор.',why:'is None — идиома: сравнение тождественности, а не значения.'},
+  {type:'choice',q:'Что напечатает print(None)?',opts:['None','ничего','0','ошибку'],a:'None',why:'None — обычное значение, его можно напечатать.'},
+  {type:'input',q:'Что выведет код?',code:'print(type("привет"))',ans:["<class 'str'>"],why:'Строка в кавычках — это str.'},
+  {type:'choice',q:'Можно ли в программе полагаться на конкретные числа id()?',opts:['да, они всегда одинаковые','нет, это деталь реализации Python','только для чисел','только для строк'],a:'нет, это деталь реализации Python',why:'id может отличаться между запусками и версиями Python — на него не опираются.'}]},
+
+{id:'inputs',lvl:1,t:'Ввод данных',sig:'input()',
+ note:'<b>input()</b> ждёт строку от пользователя. Текст в скобках — подсказка.',
+ margin:'Главный подвох: input() <b>всегда возвращает строку</b>. Схема: <span class="mono">n = int(input())</span>.',
+ theory:'<h3 class="block-t">Читаем с клавиатуры</h3><p>Чтобы считать число, оборачиваем ввод в <code>int()</code> или <code>float()</code>. Каждый вызов input() читает одну строку ввода. В тренажёре ввод подставляют тесты — в заданиях <b>не выводите приглашений</b> вроде «Введите число:»: проверка сверяет вывод точно.</p>',
+ ex:[['in1','Читаем с клавиатуры']],
+ tasks:[
+  {id:'inputs-t1',title:'Сумма двух чисел',text:'Считайте два целых числа (каждое — отдельным input()) и выведите их сумму в формате «сумма: 10» — слово «сумма: », затем число. Пример: ввод 4 и 6 → «сумма: 10». Без лишних строк.','s':'a = int(input())\nb = int(input())\n# выведите сумму\n'},
+  {id:'inputs-t2',title:'Приветствие',text:'Считайте одну строку (имя) и выведите «Привет, Аня!» — подставив введённое. Пример: ввод «Аня» → «Привет, Аня!».','s':'name = input()\n# выведите приветствие\n'},
+  {id:'inputs-t3',title:'Через год',text:'Считайте возраст (число) и выведите «Через год: 18» — посчитав возраст + 1. Пример: ввод 17 → «Через год: 18». Без подсказок.','s':'\n'}],
+ quiz:[
+  {type:'choice',q:'Что всегда возвращает input()?',opts:['целое число','дробное число','строку','зависит от ввода'],a:'строку',hint:'Даже если ввели цифры…',why:'input() всегда даёт str. Для математики нужен int(input()).'},
+  {type:'input',q:'Пользователь ввёл 6. Что выведет код?',code:'n = int(input())\nprint(n * n)',ans:['36'],hint:'6 в квадрате.',why:'int(input()) → 6, затем 6 * 6 = 36.'},
+  {type:'choice',q:'Ввод: 7. Что выведет код?',code:'n = input()\nprint(n * 3)',opts:['21','777','7 7 7','ошибку'],a:'777',why:'Без int() «7» — строка, умножение строки повторяет её трижды.'},
+  {type:'input',q:'Какая функция превратит строку "3.5" в дробное число?',ans:['float','float()'],why:'float("3.5") — дробное число из строки.'},
+  {type:'choice',q:'Ввод: два числа в одной строке «3 4». Какой код их корректно прочитает?',opts:['a, b = input().split()','a = input() и b = input()','a, b = int(input())','a = input(2)'],a:'a, b = input().split()',why:'split() разрежет строку «3 4» на две части.'}]},
+
+{id:'math',lvl:1,t:'Арифметика',sig:'+ − * / // % **',
+ note:'Семь операторов. Приоритет — как в математике: сначала <span class="mono">**</span>, потом <span class="mono">* / // %</span>, потом <span class="mono">+ -</span>. Скобки главнее всего.',
+ margin:'<span class="mono">%</span> — секретное оружие: <span class="mono">n % 2 == 0</span> — «чётное», <span class="mono">n % 10</span> — последняя цифра.',
+ theory:'<h3 class="block-t">Шпаргалка операторов</h3><div class="tbl-wrap"><table><tr><th>Оператор</th><th>Действие</th><th>Пример</th></tr><tr><td>/</td><td>деление</td><td>7 / 2 → 3.5 (всегда float!)</td></tr><tr><td>//</td><td>целая часть</td><td>7 // 2 → 3</td></tr><tr><td>%</td><td>остаток</td><td>7 % 2 → 1</td></tr><tr><td>**</td><td>степень</td><td>2 ** 10 → 1024</td></tr></table></div><p>Приоритет операций — как в математике, скобки главнее всего:</p>',
+ ex:[['m1','Приоритет операций']],
+ tasks:[
+  {id:'math-t1',title:'Последняя цифра',text:'Считайте целое число и выведите его последнюю цифру — одно число. Пример: ввод 12345 → «5». Используйте %.','s':'n = int(input())\n# подсказка: n % 10\n'},
+  {id:'math-t2',title:'Частное и остаток',text:'Считайте два целых числа (на отдельных строках) и выведите одной строкой через пробел целую часть деления первого на второе и остаток. Пример: 7 и 2 → «3 1».','s':'a = int(input())\nb = int(input())\n# слабая подсказка: // и %\n'},
+  {id:'math-t3',title:'Сумма цифр',text:'Считайте трёхзначное число и выведите сумму его цифр — одно число. Пример: ввод 253 → «10». Без подсказок.','s':'\n'}],
+ quiz:[
+  {type:'choice',q:'Чему равно 7 // 2?',opts:['3.5','3','4','1'],a:'3',hint:'Целая часть деления.',why:'// отбрасывает дробную часть: 3. Остаток — это 7 % 2 = 1.'},
+  {type:'input',q:'Что выведет print(2 + 2 * 2)?',ans:['6'],hint:'Приоритет операций.',why:'Сначала умножение: 2*2=4, потом 2+4=6.'},
+  {type:'choice',q:'Что выведет код?',code:'print(9 / 3)',opts:['3','3.0','ошибку','9'],a:'3.0',why:'Деление / всегда даёт float.'},
+  {type:'input',q:'Что выведет код?',code:'print(17 // 5, 17 % 5)',ans:['3 2'],why:'17 = 5*3 + 2: целая часть 3, остаток 2.'},
+  {type:'choice',q:'Чему равно (1 + 2) * 3?',opts:['7','9','123','3'],a:'9',why:'Скобки меняют порядок действий.'}]},
+
+{id:'mathadv',lvl:2,t:'Математика посложнее',sig:'divmod · abs · round · float',
+ note:'Приёмы уверенного уровня: <span class="mono">divmod</span>, <span class="mono">abs</span>, <span class="mono">round</span> и тонкости float.',
+ margin:'Float сравнивают через <span class="mono">abs(a-b) &lt; 1e-9</span>, а не через ==!',
+ theory:'<h3 class="block-t">Полезные команды</h3><div class="tbl-wrap"><table><tr><th>Команда</th><th>Действие</th><th>Пример</th></tr><tr><td>divmod(a, b)</td><td>частное и остаток</td><td>→ (3, 2)</td></tr><tr><td>abs(x)</td><td>модуль</td><td>abs(-7) → 7</td></tr><tr><td>min/max(a, b)</td><td>минимум/максимум</td><td>max(4, 8) → 8</td></tr><tr><td>round(x, n)</td><td>округление до n знаков</td><td>round(3.14159, 2) → 3.14</td></tr></table></div><h3 class="block-t">Ловушка float: 0.1 + 0.2 ≠ 0.3</h3><p>Дробные числа хранятся в двоичном виде — так во всех языках. Решение — сравнение с допуском:</p>',
+ ex:[['ma1','Полезные команды'],['ma2','Ловушка float']],
+ tasks:[
+  {id:'mathadv-t1',title:'Частное и остаток разом',text:'Считайте два целых числа (на отдельных строках) и выведите «частное и остаток», получив их одним вызовом divmod и распаковкой. Пример: 47 и 6 → «7 и 5».','s':'a = int(input())\nb = int(input())\n# подсказка: q, r = divmod(a, b)\n'},
+  {id:'mathadv-t2',title:'Больше и меньше',text:'Считайте три целых числа (на своих строках) и выведите наибольшее, затем наименьшее — на двух строках. Пример: 4, 9, 2 → «9», затем «2».','s':'a = int(input())\nb = int(input())\nc = int(input())\n# слабая подсказка: max() и min()\n'},
+  {id:'mathadv-t3',title:'Модуль и округление',text:'Считайте вещественное число и выведите его модуль, округлённый до 2 знаков после точки. Пример: -3.14159 → «3.14». Без подсказок.','s':'x = float(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Что вернёт divmod(17, 5)?',opts:['3','2','(3, 2)','3.4'],a:'(3, 2)',hint:'Команда возвращает сразу ДВА значения.',why:'divmod → пара (частное, остаток) = (3, 2). Удобно: q, r = divmod(a, b).'},
+  {type:'choice',q:'Что вернёт 0.1 + 0.2 == 0.3?',opts:['True','False','ошибку'],a:'False',hint:'Двоичное хранение дробей…',why:'0.1+0.2 = 0.30000000000000004. Сравнивают через допуск.'},
+  {type:'choice',q:'Что вернёт divmod(10, 3)?',opts:['(3, 1)','(1, 3)','3.33','(10, 3)'],a:'(3, 1)',why:'Частное 3 и остаток 1.'},
+  {type:'input',q:'Что выведет код?',code:'print(abs(-4) + round(1.6))',ans:['6'],why:'abs(-4) = 4, round(1.6) = 2.'},
+  {type:'choice',q:'Что выведет код?',code:'print(round(7 / 2))',opts:['3.5','4','3','ошибку'],a:'4',why:'round() округляет до целого: 3.5 → 4.'}]},
+
+{id:'mathmod',lvl:2,t:'import и модуль math',sig:'import · math.sqrt · pi',
+ note:'<code>import math</code> подключает модуль: дальше функции доступны через точку. Можно импортировать только нужное: <code>from math import sqrt</code>.',
+ margin:'Модулей в Python десятки. Принцип один: подключил — пользуйся через точку.',
+ theory:'<h3 class="block-t">Модуль math</h3><p><code>math.sqrt(x)</code> — квадратный корень, <code>math.floor(x)</code> — округление вниз, <code>math.ceil(x)</code> — вверх, <code>math.pi</code> — число π:</p><h3 class="block-t">from … import …</h3><p>Если команда нужна часто, импортируйте её напрямую — и пишите без префикса:</p>',
+ ex:[['mm1','Модуль math'],['mm2','from math import …']],
+ tasks:[
+  {id:'mathmod-t1',title:'Корень',text:'Считайте целое число и выведите его квадратный корень. Пример: 16 → «4.0». Обязательно используйте модуль math.','s':'n = int(input())\n# подсказка: import math, затем math.sqrt(n)\n'},
+  {id:'mathmod-t2',title:'Гипотенуза',text:'Считайте два катета (целые, на своих строках) и выведите длину гипотенузы — корень из суммы квадратов. Пример: 3 и 4 → «5.0». Используйте math.','s':'a = int(input())\nb = int(input())\n# слабая подсказка: корень найдёт math.sqrt\n'},
+  {id:'mathmod-t3',title:'Пол и потолок',text:'Считайте вещественное число и выведите его «пол» и «потолок» на одной строке через пробел. Пример: 3.9 → «3 4». Используйте math. Без подсказок.','s':'x = float(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Что напечатает код?',code:'import math\nprint(math.sqrt(25))',opts:['5','5.0','25','ошибку'],a:'5.0',why:'sqrt возвращает float.'},
+  {type:'input',q:'Что выведет код?',code:'import math\nprint(math.floor(7.8))',ans:['7'],why:'floor — округление вниз.'},
+  {type:'choice',q:'Как получить число π из модуля math?',opts:['math.pi','math.PI','pi()','math.pi()'],a:'math.pi',why:'pi — константа модуля, без скобок.'},
+  {type:'input',q:'Что выведет код?',code:'import math\nprint(math.ceil(-2.1))',ans:['-2'],why:'ceil округляет вверх: до -2.'},
+  {type:'choice',q:'Зачем нужна строка import math?',opts:['чтобы подключить модуль и получить доступ к его командам','чтобы ускорить программу','чтобы вывести текст','чтобы объявить переменную'],a:'чтобы подключить модуль и получить доступ к его командам',why:'Без import имена модуля недоступны.'}]},
+
+{id:'strings',lvl:2,t:'Строки: основы',sig:'str · индексы · len · split',
+ note:'Строка — <b>последовательность символов</b>. Работают индексы, срезы, длина <span class="mono">len()</span>. Изменить нельзя — только собрать новую.',
+ margin:'f-строка: <span class="mono">f"Привет, {name}!"</span>. Внутри скобок — любое выражение.',
+ theory:'<h3 class="block-t">Индексы, срезы, склейка</h3><p>Символы с нуля, отрицательные — с конца. Срез <code>s[a:b]</code> — от a до b-1. Шаг <code>s[a:b:c]</code> — через один или реверс:</p><h3 class="block-t">Длина: len()</h3><p>Команда <code>len()</code> возвращает длину строки:</p><h3 class="block-t">Два числа в одной строке</h3><p>Если числа введены через пробел, <code>split()</code> разрежет строку на части — стандартный приём олимпиадных задач:</p>',
+ ex:[['s1','Индексы, срезы, реверс'],['ln','Длина: len()'],['in2','Два числа в одной строке']],
+ tasks:[
+  {id:'strings-t1',title:'Задом наперёд',text:'Выведите слово "Python" задом наперёд. Точный вывод: «nohtyP».','s':'# подсказка: шаг -1\n'},
+  {id:'strings-t2',title:'Длина и первый символ',text:'Считайте строку и выведите две строки: её длину и её первый символ. Пример: «Python» → «6», затем «P».','s':'s = input()\n# слабая подсказка: len(s) и s[0]\n'},
+  {id:'strings-t3',title:'Начало и конец',text:'Считайте слово (не короче 4 букв) и выведите две строки: первые три символа и последние три. Пример: «Python» → «Pyt», затем «hon». Без подсказок.','s':'s = input()\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'s = "Python"\nprint(s[1], s[-1])',opts:['P n','y n','P y','y t'],a:'y n',hint:'Индексы с нуля, -1 — последний.',why:'s[1] = «y», s[-1] = «n».'},
+  {type:'input',q:'Что выведет len("питон")?',ans:['5'],hint:'Посчитайте буквы.',why:'В слове «питон» 5 символов.'},
+  {type:'input',q:'Что выведет код?',code:'print("аб" * 3)',ans:['абабаб'],why:'Строка повторяется трижды.'},
+  {type:'choice',q:'Что выведет код?',code:'s = "Python"\nprint(s[1:4])',opts:['yth','Pyt','tho','ytho'],a:'yth',why:'С 1-го по 3-й индекс: правая граница не входит.'},
+  {type:'choice',q:'Что вернёт "кот"[-1]?',opts:['к','о','т','ошибку'],a:'т',why:'Отрицательные индексы считают с конца.'}]},
+
+{id:'strmeth',lvl:2,t:'Строки: методы',sig:'проверки · замены · формат',
+ note:'Методы не меняют исходную строку — <b>возвращают новую</b>.',
+ margin:'Проверочные методы возвращают bool: <span class="mono">isdigit()</span>, <span class="mono">startswith()</span>.',
+ theory:'<h3 class="block-t">Полная таблица методов</h3><div class="tbl-wrap"><table><tr><th>Метод</th><th>Действие</th><th>Пример</th></tr><tr><td>upper/lower</td><td>регистр</td><td>"hi".upper() → "HI"</td></tr><tr><td>strip</td><td>пробелы по краям</td><td>"  hi  ".strip() → "hi"</td></tr><tr><td>replace</td><td>замена</td><td>"2024".replace("4","5")</td></tr><tr><td>split/join</td><td>строка↔список</td><td>"a-b".split("-")</td></tr><tr><td>count</td><td>сколько раз</td><td>"аба".count("а") → 2</td></tr><tr><td>find</td><td>индекс или -1</td><td>"банан".find("н") → 2</td></tr><tr><td>isdigit/isalpha</td><td>цифры/буквы?</td><td>"123".isdigit() → True</td></tr><tr><td>startswith/endswith</td><td>начало/конец?</td><td>"doc.pdf".endswith(".pdf")</td></tr><tr><td>zfill</td><td>нули слева</td><td>"7".zfill(3) → "007"</td></tr><tr><td>center</td><td>по центру</td><td>"hi".center(6) → "  hi  "</td></tr></table></div>',
+ ex:[['sm','Методы в деле']],
+ tasks:[
+  {id:'strmeth-t1',title:'Номер с нулями',text:'Из строки "7" сделайте "007". Точный вывод: «007».','s':'# подсказка: zfill\n'},
+  {id:'strmeth-t2',title:'Громко и по счёту',text:'Считайте строку и выведите две строки: её в верхнем регистре и её длину. Пример: «кот» → «КОТ», затем «3».','s':'s = input()\n# слабая подсказка: s.upper() и len(s)\n'},
+  {id:'strmeth-t3',title:'Имя и значение',text:'Считайте строку вида «имя=значение» и выведите имя и значение на отдельных строках. Пример: «цвет=синий» → «цвет», затем «синий». Без подсказок.','s':'s = input()\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'print("7".zfill(3))',opts:['700','007','7','ошибку'],a:'007',hint:'zfill добивает нулями… слева.',why:'zfill(3) дополняет строку нулями СЛЕВА до 3 символов.'},
+  {type:'input',q:'Что вернёт "a,b,c".split(",")?',ans:["['a', 'b', 'c']","['a','b','c']",'["a", "b", "c"]'],hint:'Список из трёх строк.',why:'split режет по разделителю → список из трёх строк.'},
+  {type:'choice',q:'Что выведет код?',code:'print("  а б  ".strip())',opts:['аб','а б','  а б  ','а б  '],a:'а б',why:'strip() убирает пробелы только по краям.'},
+  {type:'choice',q:'Что делает s.replace("а", "о")?',opts:['меняет все «а» на «о», возвращая новую строку','меняет строку на месте','меняет только первую «а»','удаляет «а»'],a:'меняет все «а» на «о», возвращая новую строку',why:'Сама строка не меняется — возвращается новая.'},
+  {type:'input',q:'Что выведет код?',code:'print("123".isdigit())',ans:['True'],why:'Все символы — цифры, метод вернёт True.'}]},
+
+{id:'lists',lvl:2,t:'Списки',sig:'list · [ ] · изменяемый',
+ note:'Список — <b>упорядоченная изменяемая коллекция</b>. Можно менять после создания.',
+ margin:'Ловушка: <span class="mono">a = b</span> копирует <b>ссылку</b>. Копия: <span class="mono">b = a.copy()</span>.',
+ theory:'<h3 class="block-t">Создаём, читаем, меняем</h3><h3 class="block-t">Основные методы</h3><div class="tbl-wrap"><table><tr><th>Метод</th><th>Действие</th><th>Пример</th></tr><tr><td>append(x)</td><td>в конец</td><td>[1,2].append(3)</td></tr><tr><td>insert(i, x)</td><td>по индексу</td><td>[1,3].insert(0, 9)</td></tr><tr><td>remove(x)</td><td>удалить значение</td><td>[5,7].remove(5)</td></tr><tr><td>pop(i)</td><td>снять и вернуть</td><td>[1,2,3].pop() → 3</td></tr><tr><td>sort/sorted</td><td>сортировка</td><td>sorted([3,1]) → [1,3]</td></tr><tr><td>reverse</td><td>разворот</td><td>[1,2].reverse()</td></tr><tr><td>extend(b)</td><td>добавить все b</td><td>[1].extend([2,3])</td></tr><tr><td>count/index</td><td>вхождения</td><td>[4,4].count(4) → 2</td></tr></table></div><h3 class="block-t">Перебор: enumerate</h3><p>Команда <code>enumerate()</code> выдаёт сразу индекс и значение — вместо ручного счётчика:</p>',
+ ex:[['ls1','Создаём, читаем, меняем'],['ls2','Основные методы'],['ls3','Перебор: enumerate']],
+ tasks:[
+  {id:'lists-t1',title:'Фрукты по алфавиту',text:'Добавьте "вишня" в список ["банан", "айва"] и выведите отсортированным. Точный вывод: «[\'айва\', \'банан\', \'вишня\']».','s':'fruits = ["банан", "айва"]\n# подсказка: append + sorted\n'},
+  {id:'lists-t2',title:'Список из слов',text:'Считайте три слова (каждое на своей строке), соберите из них список и выведите его, затем второе слово списка. Пример: «раз», «два», «три» → «[\'раз\', \'два\', \'три\']», затем «два».','s':'w1 = input()\nw2 = input()\nw3 = input()\n# слабая подсказка: соберите список и обратитесь к words[1]\n'},
+  {id:'lists-t3',title:'Максимум и сумма',text:'Считайте три целых числа (на своих строках), соберите список и выведите три строки: список, наибольшее число и сумму. Пример: 4, 8, 1 → «[4, 8, 1]», «8», «13». Без подсказок.','s':'a = int(input())\nb = int(input())\nc = int(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'a = [5, 2, 8]\na.sort()\nprint(a[0], a[-1])',opts:['5 8','2 8','8 2','1 8'],a:'2 8',hint:'После sort: минимум и максимум.',why:'Отсортировано [2, 5, 8]: a[0]=2, a[-1]=8.'},
+  {type:'choice',q:'Что вернёт [1, 2].append(3)?',opts:['[1, 2, 3]','[3]','None','[1, 2]'],a:'None',hint:'append меняет список на месте…',why:'append возвращает None! Метод меняет сам список.'},
+  {type:'choice',q:'Что выведет код?',code:'a = [1, 2, 3]\nprint(a[3])',opts:['3','IndexError — ошибка','None','0'],a:'IndexError — ошибка',why:'Индекса 3 нет: допустимы 0, 1, 2.'},
+  {type:'input',q:'Что выведет код?',code:'print(sum([1, 2, 3]))',ans:['6'],why:'sum() складывает элементы.'},
+  {type:'choice',q:'Что выведет код?',code:"lst = ['а']\nlst.append('б')\nprint(lst)",opts:["['а', 'б']","['а']","['аб']","['б', 'а']"],a:"['а', 'б']",why:'append добавляет в конец.'}]},
+
+{id:'tuples',lvl:2,t:'Кортежи',sig:'() · распаковка · неизменяемость',
+ note:'Кортеж — как список, но <b>неизменяемый</b>. Суперспособность — <b>распаковка</b>: <code>x, y = point</code>.',
+ margin:'Кортеж из одного элемента пишут с запятой: <span class="mono">(5,)</span> — иначе это просто число в скобках.',
+ theory:'<h3 class="block-t">Кортеж и распаковка</h3><p>После создания нельзя добавить, удалить или заменить элемент. Зато пары значений удобно передавать одним значением и распаковывать:</p><h3 class="block-t">Пары и divmod</h3><p><code>divmod</code> возвращает именно кортеж, и пары вида <code>(\'Аня\', 5)</code> — тоже он:</p>',
+ ex:[['tu1','Кортеж и распаковка'],['tu2','Пары и divmod']],
+ tasks:[
+  {id:'tuples-t1',title:'День недели',text:'Создайте кортеж day из строки «пн» и числа 1 и выведите «пн, день 1», доставая значения из кортежа. Точный вывод: одна строка.','s':'# подсказка: day = (\'пн\', 1); day[0] и day[1]\n'},
+  {id:'tuples-t2',title:'Пара «имя — оценка»',text:'Считайте имя, затем оценку (число). Соберите их в кортеж, распакуйте обратно в две переменные и выведите «имя — оценка». Пример: «Оля» и 5 → «Оля — 5».','s':'name = input()\nmark = int(input())\n# слабая подсказка: pair = (name, mark), затем name, mark = pair\n'},
+  {id:'tuples-t3',title:'Деление с отчётом',text:'Считайте два целых числа (на своих строках) и выведите «a/b = частное, остаток остаток» — частное и остаток получите распаковкой divmod. Пример: 29 и 4 → «29/4 = 7, остаток 1». Без подсказок.','s':'a = int(input())\nb = int(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Чем кортеж отличается от списка?',opts:['кортеж нельзя изменять после создания','кортеж всегда длиннее','в кортеже только числа','ничем'],a:'кортеж нельзя изменять после создания',why:'Кортеж неизменяем: без append и присваивания по индексу.'},
+  {type:'input',q:'Что выведет код?',code:'t = (7, 8)\nprint(t[0] + t[1])',ans:['15'],why:'Элементы кортежа складываются как числа.'},
+  {type:'choice',q:'Что выведет код?',code:'t = (5,)\nprint(len(t))',opts:['0','1','5','ошибка'],a:'1',why:'Запятая делает кортеж из одного элемента.'},
+  {type:'input',q:'Что выведет код?',code:'a, b = 1, 2\na, b = b, a\nprint(a, b)',ans:['2 1'],why:'Распаковка меняет значения местами.'},
+  {type:'choice',q:'Что выведет код?',code:'x, y = divmod(7, 2)\nprint(y)',opts:['1','3','2','3.5'],a:'1',why:'divmod вернёт пару (3, 1): y — остаток.'}]},
+
+{id:'cond',lvl:2,t:'Условия',sig:'if · elif · else',
+ note:'Условие — <b>развилка</b>. Выполняется первая истинная ветка, остальные пропускаются.',
+ margin:'Отступы — <b>часть синтаксиса</b>. Сравнение — двойное <span class="mono">==</span>.',
+ theory:'<h3 class="block-t">Развилка и логика</h3><div class="tbl-wrap"><table><tr><th>Оператор</th><th>Значение</th></tr><tr><td>== / !=</td><td>равно / не равно</td></tr><tr><td>and</td><td>И — обе части истинны</td></tr><tr><td>or</td><td>ИЛИ — хотя бы одна</td></tr><tr><td>not</td><td>НЕ — переворот</td></tr></table></div><h3 class="block-t">Вложенные условия и цепочки</h3><p>Python умеет «математические» цепочки: <code>0 &lt;= x &lt;= 100</code> — сразу две проверки:</p>',
+ ex:[['c1','Развилка'],['c2','Вложенные и цепочки']],
+ tasks:[
+  {id:'cond-t1',title:'Категория возраста',text:'age = 14. Выведите категорию: «взрослый» (≥18), «подросток» (≥12), иначе «ребёнок». Точный вывод: одно слово.','s':'age = 14\n# if / elif / else\n'},
+  {id:'cond-t2',title:'Чётное или нет',text:'Считайте целое число и выведите «чётное» или «нечётное» (одно слово). Пример: 4 → «чётное».','s':'n = int(input())\n# слабая подсказка: остаток n % 2 == 0\n'},
+  {id:'cond-t3',title:'Растут ли числа',text:'Считайте три целых числа (на своих строках) и выведите «растут», если каждое следующее строго больше предыдущего, иначе «нет». Пример: 1, 5, 9 → «растут». Без подсказок.','s':'a = int(input())\nb = int(input())\nc = int(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'age = 14\nif age >= 18:\n    print("взрослый")\nelif age >= 12:\n    print("подросток")\nelse:\n    print("ребёнок")',opts:['взрослый','подросток','ребёнок','два слова'],a:'подросток',hint:'Выполняется ПЕРВАЯ истинная ветка.',why:'14 ≥ 18? Нет. 14 ≥ 12? Да → «подросток».'},
+  {type:'choice',q:'Что вернёт 0 <= 5 <= 10?',opts:['True','False','ошибку','5'],a:'True',hint:'Цепочки сравнений — как в математике.',why:'Python проверит 0<=5 и 5<=10 — обе истинны → True.'},
+  {type:'input',q:'Что выведет код?',code:'print(10 >= 10)',ans:['True'],why:'10 больше или равно 10 — истина.'},
+  {type:'choice',q:'Что выведет код?',code:'print(not True or False)',opts:['True','False','ошибка','None'],a:'False',why:'not True = False; False or False = False.'},
+  {type:'input',q:'Что выведет код?',code:'x = 0\nif x:\n    print("да")\nelse:\n    print("нет")',ans:['нет'],why:'0 считается «ложным» значением.'}]},
+
+{id:'logicops',lvl:2,t:'in · not in · is',sig:'принадлежность и тождественность',
+ note:'<span class="mono">in</span> проверяет <b>принадлежность</b> — есть ли подстрока в строке. <span class="mono">is</span> — <b>тождественность</b>: один ли объект в памяти.',
+ margin:'Для None всегда пишите <span class="mono">is None</span> — из темы 04.',
+ theory:'<h3 class="block-t">Принадлежность: in</h3><div class="tbl-wrap"><table><tr><th>Выражение</th><th>Проверяет</th><th>Пример</th></tr><tr><td>x in s</td><td>есть ли подстрока</td><td>"о" in "кот" → True</td></tr><tr><td>x not in s</td><td>нет ли подстроки</td><td>"x" not in "кот" → True</td></tr><tr><td>a is b</td><td>один ли объект</td><td>x is None</td></tr></table></div><h3 class="block-t">== против is</h3><p><code>==</code> сравнивает <b>значения</b>, <code>is</code> — <b>объекты в памяти</b>. Для проверки на None всегда используют <code>is</code>:</p>',
+ ex:[['l1','Принадлежность: in'],['l2','== против is']],
+ tasks:[
+  {id:'logicops-t1',title:'Есть ли буква',text:'Проверьте, есть ли буква "о" в слове "кот" — выведите True или False. Точный вывод: одна строка «True».','s':'print(...)\n'},
+  {id:'logicops-t2',title:'Есть ли буква (ввод)',text:'Считайте строку, затем букву (на отдельных строках). Выведите «есть», если буква встречается в строке, иначе «нет». Пример: «абрикос» и «б» → «есть».','s':'s = input()\nch = input()\n# слабая подсказка: if ch in s: ... else: ...\n'},
+  {id:'logicops-t3',title:'Есть ли пробел',text:'Считайте строку и выведите «да», если в ней есть пробел, иначе «нет». Без подсказок.','s':'s = input()\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'print("а" not in "кот")',opts:['True','False','ошибку','а'],a:'True',hint:'Есть ли буква «а» в слове «кот»?',why:'Буквы «а» в слове «кот» нет → not in даёт True.'},
+  {type:'choice',q:'Что выведет код?',code:'print("кот" in "котик")',opts:['True','False','котик','ошибку'],a:'True',why:'«кот» — начало слова «котик», вхождение есть.'},
+  {type:'choice',q:'Что проверяет is?',opts:['равенство значений','что это один и тот же объект','тип значения','порядок'],a:'что это один и тот же объект',why:'== — значения, is — идентичность объекта.'},
+  {type:'input',q:'Что выведет код?',code:'print("п" in "привет")',ans:['True'],why:'Буква есть в слове.'},
+  {type:'choice',q:'s = "привет мир". Что выведет print(" " in s)?',opts:['да','True','False','ошибку'],a:'True',why:'Пробел входит в строку — in даёт True.'}]},
+
+{id:'whilel',lvl:2,t:'Цикл while',sig:'while условие: …',
+ note:'<b>Пока</b> условие истинно — тело повторяется. Стало ложным — конец.',
+ margin:'Забыть изменить переменную = <b>вечный цикл</b>. Спросите: «что изменится на ходе?»',
+ theory:'<h3 class="block-t">Счётчик и аккумулятор</h3><p><b>Счётчик</b> двигается к выходу, <b>аккумулятор</b> копит результат:</p><h3 class="block-t">Цикл со сторожевым значением</h3><p>while — когда <b>заранее неизвестно</b> число повторений:</p>',
+ ex:[['w1','Счётчик и аккумулятор'],['w2','Сторожевое значение']],
+ tasks:[
+  {id:'whilel-t1',title:'От 1 до N',text:'Считайте целое число N и выведите все числа от 1 до N, каждое на своей строке. Пример: 3 → «1», «2», «3». Обязательно используйте while.','s':'n = int(input())\n# подсказка: счётчик i = 1; пока i <= n — печать и i = i + 1\n'},
+  {id:'whilel-t2',title:'Сумма от 1 до N',text:'Считайте целое число N и выведите сумму чисел от 1 до N — одно число. Пример: 5 → «15». Обязательно используйте while.','s':'n = int(input())\n# слабая подсказка: накапливайте сумму в отдельной переменной\n'},
+  {id:'whilel-t3',title:'Число наоборот',text:'Считайте целое число и выведите число из его цифр в обратном порядке (у 1000 ответ 1: ведущие нули исчезают). Пример: 123 → «321». Используйте while. Без подсказок.','s':'n = int(input())\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код (в одну строку)?',code:'n = 3\nwhile n > 0:\n    print(n, end=" ")\n    n -= 1',opts:['3 2 1','1 2 3','3 3 3','бесконечно'],a:'3 2 1',hint:'end=" " — без переноса строки.',why:'Печатает 3, 2, 1; при n=0 условие ложно — выход. n -= 1 обязателен!'},
+  {type:'choice',q:'Что будет, если забыть n -= 1 внутри while n > 0?',opts:['цикл пройдёт 1 раз','вечный цикл','NameError','цикл не запустится'],a:'вечный цикл',hint:'Условие никогда не станет ложным…',why:'n не меняется → условие вечно истинно → бесконечный цикл.'},
+  {type:'input',q:'Что выведет код?',code:'s = 0\ni = 2\nwhile i <= 4:\n    s = s + i\n    i = i + 1\nprint(s)',ans:['9'],why:'2 + 3 + 4 = 9.'},
+  {type:'input',q:'Что выведет код?',code:'i = 10\nwhile i > 1:\n    i = i - 3\nprint(i)',ans:['1'],why:'10 → 7 → 4 → 1; при 1 условие уже ложно.'},
+  {type:'choice',q:'Сколько раз выполнится тело цикла?',code:'i = 5\nwhile i > 2:\n    i = i - 1',opts:['3','4','2','бесконечно'],a:'3',why:'Тело работает при i = 5, 4, 3.'}]},
+
+{id:'whiletrue',lvl:2,t:'while True, break и continue',sig:'while True · break · continue',
+ note:'<span class="mono">break</span> — выйти сразу. <span class="mono">continue</span> — пропустить шаг. Узор <span class="mono">while True:</span> + <span class="mono">break</span> — для циклов «пока не случится событие».',
+ margin:'«Прочитай данные, пока не встретится стоп-слово» — классическая задача для while True.',
+ theory:'<h3 class="block-t">while True + break</h3><p>Цикл «бесконечный» только на вид: внутри всегда есть условие выхода через <code>break</code>:</p><h3 class="block-t">continue пропускает шаг</h3><p><code>continue</code> пропускает остаток текущего шага и переходит к следующему:</p>',
+ ex:[['wt1','while True + break'],['wt2','continue пропускает шаг']],
+ tasks:[
+  {id:'whiletrue-t1',title:'Квадраты до нуля',text:'Читайте целые числа, каждое на своей строке, пока не введён 0. Для каждого числа до нуля выведите его квадрат. Пример: 3, 5, 0 → «9», «25». Обязательно используйте while True с break.','s':'# подсказка: while True: внутри — if n == 0: break\n'},
+  {id:'whiletrue-t2',title:'Сколько строк до «стоп»',text:'Читайте строки, пока не встретится слово «стоп» (его не считаем), и выведите количество прочитанных строк — одно число. Пример: «а», «б», «стоп» → «2». Обязательно используйте while True с break.','s':'# слабая подсказка: считайте строки в while True, прерывайтесь по «стоп»\n'},
+  {id:'whiletrue-t3',title:'Сумма положительных',text:'Читайте целые числа, пока не введён 0, и выведите сумму только положительных (отрицательные пропускайте через continue). Пример: 5, -3, 4, 0 → «9». Используйте while True, break и continue. Без подсказок.','s':'\n'}],
+ quiz:[
+  {type:'choice',q:'Что делает break?',opts:['немедленно выходит из цикла','пропускает текущий шаг','перезапускает цикл','останавливает программу'],a:'немедленно выходит из цикла',why:'continue — пропустить шаг, break — выйти совсем.'},
+  {type:'choice',q:'Чем continue отличается от break?',opts:['continue пропускает остаток шага и продолжает цикл, break выходит совсем','это синонимы','continue выходит из цикла','continue работает только в while'],a:'continue пропускает остаток шага и продолжает цикл, break выходит совсем',why:'Именно так.'},
+  {type:'input',q:'Что выведет код?',code:'for i in range(5):\n    if i == 2:\n        break\nprint(i)',ans:['2'],why:'Цикл прервался на i = 2.'},
+  {type:'input',q:'Что выведет код?',code:'i = 0\nwhile True:\n    i = i + 1\n    if i >= 3:\n        break\nprint(i)',ans:['3'],why:'Цикл крутится, пока i не станет 3.'},
+  {type:'choice',q:'Что выведет код?',code:'for i in range(1, 10):\n    if i % 2 == 0:\n        continue\n    if i > 7:\n        break\n    print(i, end=" ")',opts:['1 2 3 4 5 6 7','1 3 5 7','1 3 5 7 9','1 3 5'],a:'1 3 5 7',hint:'continue пропускает чётные, break останавливает после 7.',why:'Чётные пропущены, при i=9 — break. Итог: 1 3 5 7.'}]},
+
+{id:'forloop',lvl:2,t:'Цикл for и range',sig:'for x in …',
+ note:'for <b>перебирает</b> перечислимое: числа range, символы строки.',
+ margin:'Циклы вкладываются: внутренний проходит полный круг на каждом шаге внешнего.',
+ theory:'<h3 class="block-t">range: три формы</h3><div class="tbl-wrap"><table><tr><th>Форма</th><th>Даёт</th><th>Пример</th></tr><tr><td>range(n)</td><td>0…n-1</td><td>range(4) → 0 1 2 3</td></tr><tr><td>range(a, b)</td><td>a…b-1</td><td>range(1, 5) → 1 2 3 4</td></tr><tr><td>range(a, b, step)</td><td>с шагом</td><td>range(10, 0, -3) → 10 7 4 1</td></tr></table></div><h3 class="block-t">Вложенные циклы и перебор строк</h3><h3 class="block-t">else у цикла: поиск без флагов</h3><p>Блок <code>else</code> после цикла сработает, только если <b>не было break</b> — удобно для задач «найти или сообщить, что нет»:</p>',
+ ex:[['f1','range: три формы'],['f3','Вложенные циклы и строки'],['le','else у цикла: поиск']],
+ tasks:[
+  {id:'forloop-t1',title:'Числа и квадраты',text:'Считайте целое число N и выведите для чисел от 1 до N пары «число квадрат» через пробел, по одной паре на строке. Пример: 5 → пять строк: «1 1», «2 4», «3 9», «4 16», «5 25». Обязательно используйте for и range.','s':'n = int(input())\n# подсказка: for i in range(1, n + 1)\n'},
+  {id:'forloop-t2',title:'Сумма отрезка',text:'Считайте два целых числа A и B (A не больше B) и выведите сумму всех чисел от A до B включительно. Пример: 3 и 7 → «25». Обязательно используйте for и range.','s':'a = int(input())\nb = int(input())\n# слабая подсказка: range включает левую границу — к правой добавьте 1\n'},
+  {id:'forloop-t3',title:'Буквы через дефис',text:'Считайте слово и выведите его буквы, соединённые дефисами. Пример: «кот» → «к-о-т». Обязательно используйте for. Без подсказок.','s':'s = input()\n'}],
+ quiz:[
+  {type:'choice',q:'Какие числа даст range(1, 5)?',opts:['1 2 3 4 5','1 2 3 4','0 1 2 3 4','1 5'],a:'1 2 3 4',hint:'Правая граница не включается.',why:'range(1, 5) → 1, 2, 3, 4.'},
+  {type:'input',q:'Какие числа даст range(0, 10, 3)?',ans:['0,3,6,9','0 3 6 9'],hint:'Начало 0, шаг +3, до 10 не включая.',why:'0, 3, 6, 9 — следующее 12 уже ≥ 10.'},
+  {type:'choice',q:'Когда выполняется else после цикла for?',opts:['всегда','если был break','если НЕ было break','при ошибке'],a:'если НЕ было break',why:'else цикла срабатывает, только если цикл дошёл до конца без break.'},
+  {type:'input',q:'Что выведет код?',code:'s = 0\nfor i in range(1, 4):\n    s = s + i\nprint(s)',ans:['6'],why:'1 + 2 + 3 = 6.'},
+  {type:'choice',q:'Какие числа выведет цикл?',code:'for i in range(10, 0, -3):\n    print(i)',opts:['10, 7, 4, 1','10, 7, 4','10, 8, 6, 4, 2','10, 9, 8, 7, 6'],a:'10, 7, 4, 1',why:'Шаг -3, остановка перед 0.'}]},
+
+{id:'listcomp',lvl:2,t:'Генераторы списков',sig:'[x for x in …] · if',
+ note:'Генератор списка строит список из другого — в одну строку: <code>[n * n for n in nums]</code>.',
+ margin:'С фильтром: <span class="mono">[n for n in nums if n % 2 == 0]</span> — только чётные.',
+ theory:'<h3 class="block-t">Квадраты и фильтр</h3><p>Читается как «взяли n — взяли n²». Это замена узору «пустой список + цикл + append»:</p><h3 class="block-t">Любое выражение внутри</h3><p>Внутри генератора можно вызывать команды — например <code>len()</code>:</p>',
+ ex:[['lc1','Квадраты и фильтр'],['lc2','Длины слов']],
+ tasks:[
+  {id:'listcomp-t1',title:'Квадраты списком',text:'Считайте целое число N и выведите список квадратов чисел от 1 до N. Пример: 4 → «[1, 4, 9, 16]». Обязательно используйте генератор списка.','s':'n = int(input())\n# подсказка: [k * k for k in range(1, n + 1)]\n'},
+  {id:'listcomp-t2',title:'Длины слов',text:'Считайте строку слов через пробел и выведите список их длин. Пример: «кот слон» → «[3, 4]». Обязательно используйте генератор списка.','s':'words = input().split()\n# слабая подсказка: внутри генератора можно вызывать len(w)\n'},
+  {id:'listcomp-t3',title:'Только чётные',text:'Считайте целые числа через пробел и выведите список только чётных из них. Пример: «1 2 3 4 5 6» → «[2, 4, 6]». Обязательно используйте генератор списка с if. Без подсказок.','s':'nums = [int(x) for x in input().split()]\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'print([x * 2 for x in [1, 2, 3]])',opts:['[2, 4, 6]','[1, 2, 3]','[1, 4, 9]','ошибку'],a:'[2, 4, 6]',why:'Каждый элемент удвоился.'},
+  {type:'input',q:'Что выведет код?',code:'print([n for n in range(4)])',ans:['[0, 1, 2, 3]'],why:'range(4) — это 0, 1, 2, 3.'},
+  {type:'choice',q:'Что делает условие if в конце генератора?',opts:['фильтрует элементы','завершает цикл','задаёт шаг','меняет тип'],a:'фильтрует элементы',why:'Оставляет только те, для которых условие истинно.'},
+  {type:'input',q:'Что выведет код?',code:"print([w.upper() for w in ['а', 'б']])",ans:["['А', 'Б']"],why:'Метод можно вызывать прямо в генераторе.'},
+  {type:'choice',q:'Что выведет код?',code:'print([x + 1 for x in range(2, 5)])',opts:['[3, 4, 5]','[2, 3, 4]','[3, 4]','[2, 3, 4, 5]'],a:'[3, 4, 5]',why:'range(2, 5) — это 2, 3, 4; плюс один.'}]},
+
+{id:'funcs',lvl:3,t:'Функции: def и return',sig:'def · параметры · return',
+ note:'Функция — <b>переиспользуемый блок кода</b> с именем. Результат — через <code>return</code>. Без return функция вернёт None.',
+ margin:'В задачах на функции печатать не нужно — тесты вызовут функцию сами и сверят результат.',
+ theory:'<h3 class="block-t">Своя функция: def и return</h3><p>А print, input, len, type, которыми вы пользовались с первой темы, — на самом деле тоже <b>функции</b>, встроенные в Python. Полный каталог встроенных функций — в конце курса, в разделе «Справочник».</p><p>Печать показывает значение человеку; <code>return</code> отдаёт значение программе — чтобы его можно было использовать дальше.</p>',
+ ex:[['d1','def и return']],
+ tasks:[
+  {id:'funcs-t1',title:'Куб',text:'Напишите функцию cube(n), которая ВОЗВРАЩАЕТ куб числа. Печатать ничего не нужно — проверка вызовет cube(2), cube(-3), cube(10) и сверит результаты.','s':'def cube(n):\n    # подсказка: верните n ** 3\n    pass\n'},
+  {id:'funcs-t2',title:'Максимум из двух',text:'Напишите функцию max2(a, b), возвращающую большее из двух чисел (при равенстве — любое из них). Печатать не нужно — тесты вызовут её сами.','s':'def max2(a, b):\n    pass\n# слабая подсказка: внутри можно использовать if или max()\n'},
+  {id:'funcs-t3',title:'Инициалы',text:'Напишите функцию initials(first, last), возвращающую строку вида «И.П.» — первая буква имени, точка, первая буква фамилии, точка. Регистр — как во входных данных. Печатать не нужно. Без подсказок.','s':'def initials(first, last):\n    pass\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'def double(x):\n    return x * 2\nprint(double(7) + 1)',opts:['14','15','8','None'],a:'15',hint:'double(7) → 14, потом +1.',why:'return подставляет результат в выражение: 14 + 1 = 15.'},
+  {type:'choice',q:'Что вернёт функция без return?',opts:['0','пустую строку','None','ошибку'],a:'None',hint:'Python возвращает что-то всегда.',why:'None — «ничего». Проверяют: result is None.'},
+  {type:'input',q:'Что выведет код?',code:'def f(x):\n    return x * 2\nprint(f(3) + f(1))',ans:['8'],why:'f(3) = 6, f(1) = 2.'},
+  {type:'choice',q:'Что выведет код?',code:'def f():\n    print(5)\nx = f()\nprint(x)',opts:['5, затем None','5, затем 5','None, затем 5','ошибку'],a:'5, затем None',why:'f печатает 5, но не возвращает — x получит None.'},
+  {type:'choice',q:'Чем параметр отличается от аргумента?',opts:['параметр — имя в описании функции, аргумент — конкретное значение при вызове','это одно и то же','параметр — то, что возвращается','аргумент — только строки'],a:'параметр — имя в описании функции, аргумент — конкретное значение при вызове',why:'Так принято называть.'}]},
+
+{id:'funcsarg',lvl:3,t:'Функции: умные аргументы',sig:'по умолчанию · *args · **kwargs',
+ note:'Значение по умолчанию: <code>def hello(name, greeting=\'Привет\')</code>. <code>*args</code> собирает лишние позиционные аргументы в кортеж, <code>**kwargs</code> — именованные в словарь.',
+ margin:'Порядок в объявлении: обычные, потом <span class="mono">*args</span>, потом <span class="mono">**kwargs</span>.',
+ theory:'<h3 class="block-t">Значения по умолчанию</h3><p>Вызов <code>hello(\'Аня\')</code> использует «Привет», а <code>hello(\'Аня\', \'Салют\')</code> — своё. Можно передавать и по имени: <code>hello(\'Мия\', greeting=\'Хай\')</code>.</p><h3 class="block-t">*args и **kwargs</h3><p>Звёздочка в определении <b>собирает</b> лишние аргументы:</p>',
+ ex:[['d2','*args и **kwargs']],
+ tasks:[
+  {id:'funcsarg-t1',title:'Степень с запасом',text:'Напишите функцию power(base, exp=2), возвращающую base в степени exp. Печатать не нужно — тесты вызовут power(3), power(2, 10), power(5, 3).','s':'def power(base, exp):\n    # подсказка: у exp должно быть значение по умолчанию 2\n    pass\n'},
+  {id:'funcsarg-t2',title:'Наибольший из всех',text:'Напишите функцию biggest(first, *rest), возвращающую наибольшее среди first и всех rest. Печатать не нужно — тесты вызовут её с разным числом аргументов.','s':'def biggest(first, *rest):\n    pass\n# слабая подсказка: rest — кортеж; подойдёт max(first, *rest)\n'},
+  {id:'funcsarg-t3',title:'Карточка объекта',text:'Напишите функцию describe(name, **props), возвращающую: если свойства есть — «имя: ключ=значение, …» (в порядке передачи); если свойств нет — «имя:». Печатать не нужно. Без подсказок.','s':'def describe(name, **props):\n    pass\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'def f(a, b=10):\n    return a + b\nprint(f(1), f(1, 2))',opts:['11 3','11 12','3 3','ошибку'],a:'11 3',why:'f(1) использует b=10, f(1, 2) — своё b.'},
+  {type:'choice',q:'Что соберёт *args внутри функции?',opts:['кортеж позиционных аргументов','словарь именованных','список строк','ничего'],a:'кортеж позиционных аргументов',why:'Лишние позиционные аргументы попадают в кортеж.'},
+  {type:'input',q:'Что выведет код?',code:'def f(*args):\n    return len(args)\nprint(f(1, 2, 3, 4))',ans:['4'],why:'В args оказались четыре значения.'},
+  {type:'choice',q:'Что соберёт **kwargs?',opts:['словарь именованных аргументов','кортеж чисел','строку','генератор'],a:'словарь именованных аргументов',why:'Имя=значение превращается в пару ключ→значение.'},
+  {type:'choice',q:'Какой порядок параметров верен?',opts:['обычные, потом *args, потом **kwargs','*args, потом обычные, потом **kwargs','в любом порядке','**kwargs всегда первым'],a:'обычные, потом *args, потом **kwargs',why:'Именно такой порядок требует Python.'}]},
+
+{id:'lambdarecur',lvl:3,t:'lambda и рекурсия',sig:'lambda · sort(key=…) · база рекурсии',
+ note:'<code>lambda</code> — функция-выражение в одну строку, чаще как ключ сортировки. Рекурсия — функция вызывает сама себя; обязательно условие выхода, иначе <code>RecursionError</code>.',
+ margin:'База рекурсии — как тормоза: без неё функция никогда не остановится.',
+ theory:'<h3 class="block-t">lambda как ключ сортировки</h3><h3 class="block-t">Рекурсия</h3><p>Функция вызывает саму себя, сводя задачу к меньшей. Обязательно условие выхода (база рекурсии):</p>',
+ ex:[['d3','lambda как ключ сортировки'],['d4','Рекурсивный факториал']],
+ tasks:[
+  {id:'lambdarecur-t1',title:'Сортировка по длине',text:'Считайте строку слов через пробел и выведите список, отсортированный по возрастанию длины (при равной длине — как во вводе). Пример: «слон кот ёж» → «[\'ёж\', \'кот\', \'слон\']». Обязательно используйте lambda как ключ.','s':'words = input().split()\n# подсказка: words.sort(key=lambda w: len(w))\n'},
+  {id:'lambdarecur-t2',title:'Сумма цифр',text:'Напишите РЕКУРСИВНУЮ функцию sum_digits(n), возвращающую сумму цифр числа. Печатать не нужно — тесты вызовут sum_digits(123), sum_digits(405), sum_digits(7).','s':'def sum_digits(n):\n    pass\n# слабая подсказка: база — n < 10; иначе n % 10 + sum_digits(n // 10)\n'},
+  {id:'lambdarecur-t3',title:'Степень без **',text:'Напишите рекурсивную функцию power_r(base, exp) для exp ≥ 0 без ** и без циклов. Печатать не нужно — тесты вызовут power_r(2, 10), power_r(5, 0), power_r(3, 3). Без подсказок.','s':'def power_r(base, exp):\n    pass\n'}],
+ quiz:[
+  {type:'choice',q:'lambda — это…',opts:['функция-выражение без имени (обычно)','цикл','класс','модуль'],a:'функция-выражение без имени (обычно)',why:'Одно выражение вместо тела с return.'},
+  {type:'input',q:'Что выведет код?',code:'f = lambda x: x + 1\nprint(f(f(1)))',ans:['3'],why:'f(1) = 2, f(2) = 3.'},
+  {type:'choice',q:'Что обязательно должно быть у рекурсивной функции?',opts:['условие выхода (база рекурсии)','цикл for','глобальная переменная','print'],a:'условие выхода (база рекурсии)',why:'Иначе RecursionError.'},
+  {type:'input',q:'Что выведет код?',code:'def r(n):\n    if n == 0:\n        return 0\n    return n + r(n - 1)\nprint(r(4))',ans:['10'],why:'4 + 3 + 2 + 1 + 0.'},
+  {type:'choice',q:'Что выведет код?',code:"words = ['бб', 'а']\nwords.sort(key=lambda w: len(w))\nprint(words[0])",opts:['а','бб',"['а', 'бб']",'ошибку'],a:'а',why:'После сортировки первым — самое короткое.'}]},
+
+{id:'dicts',lvl:3,t:'Словари',sig:'dict · ключ → значение',
+ note:'Словарь хранит <b>пары «ключ → значение»</b>. Python находит ключ мгновенно, не перебирая все пары, поэтому словари быстрые даже когда их много.',
+ margin:'Ключи уникальны. Запись в существующий ключ <b>перезапишет</b> значение.',
+ theory:'<h3 class="block-t">Читаем, пишем, перебираем</h3><p>Безопасное чтение — <code>.get()</code> с запасным значением:</p><h3 class="block-t">Паттерн «счётчик»</h3><p><code>counts.get(ch, 0) + 1</code> — «возьми текущее или 0, прибавь 1»:</p>',
+ ex:[['dd1','Читаем, пишем, перебираем'],['dd2','Паттерн «счётчик»']],
+ tasks:[
+  {id:'dicts-t1',title:'Новая запись',text:'Словарь marks = {\'Аня\': 5} уже задан. Считайте имя, затем оценку (число), добавьте пару в словарь и выведите словарь. Пример: «Борис», 4 → «{\'Аня\': 5, \'Борис\': 4}».','s':"marks = {'Аня': 5}\nname = input()\nmark = int(input())\n# подсказка: marks[name] = mark\n"},
+  {id:'dicts-t2',title:'Счётчик слов',text:'Считайте строку слов через пробел и выведите словарь «слово → сколько раз встретилось». Пример: «кот пёс кот» → «{\'кот\': 2, \'пёс\': 1}».','s':'words = input().split()\n# слабая подсказка: d.get(w, 0) + 1\n'},
+  {id:'dicts-t3',title:'Мини-справочник',text:'Считайте строку «имя телефон», сохраните в словарь. Затем считайте строку-запрос (имя). Выведите «имя: телефон», если телефон есть, иначе «имя: нет в справочнике». Пример: «Аня 01», «Аня» → «Аня: 01». Без подсказок.','s':'pair = input().split()\nq = input()\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'d = {"a": 1}\nprint(d.get("b", 0))',opts:['KeyError','None','0','b'],a:'0',hint:'get возвращает запасное значение.',why:'Ключа «b» нет → get вернул 0 вместо ошибки. d["b"] упал бы с KeyError.'},
+  {type:'input',q:'Сколько раз буква "а" встречается в "абракадабра"?',ans:['5'],hint:'Посчитайте или вспомните пример.',why:'counts["а"] = 5 — паттерн counts.get(ch, 0) + 1.'},
+  {type:'input',q:'Что выведет код?',code:"d = {'x': 1, 'y': 2}\nd['x'] = 9\nprint(d['x'])",ans:['9'],why:'Запись в существующий ключ перезаписывает значение.'},
+  {type:'input',q:'Что выведет код?',code:"d = {'а': 1}\nprint(len(d))",ans:['1'],why:'В словаре одна пара.'},
+  {type:'choice',q:'Почему словари быстрые?',opts:['Python находит ключ мгновенно, не перебирая все пары','они сжаты','ключи всегда короткие','это магия'],a:'Python находит ключ мгновенно, не перебирая все пары',why:'Поэтому доступ по ключу одинаково быстрый и в маленьком, и в огромном словаре.'}]},
+
+{id:'tryexcept',lvl:3,t:'try и except',sig:'try · except · finally',
+ note:'Ошибки во время выполнения можно перехватывать: <code>try:</code> — рискованный код, <code>except ТипОшибки:</code> — что делать. Программа не падает, а продолжается.',
+ margin:'Ловите конкретные типы: ValueError, ZeroDivisionError, KeyError. Блок <span class="mono">finally</span> выполняется в любом случае.',
+ theory:'<h3 class="block-t">Перехват</h3><h3 class="block-t">Несколько веток и finally</h3><h3 class="block-t">А без try?</h3><p>Посмотрите на третий пример — он специально падает, чтобы показать, что происходит без перехвата.</p>',
+ ex:[['te1','Перехват'],['te2','Несколько веток и finally'],['te3','Без try программа падает']],
+ tasks:[
+  {id:'tryexcept-t1',title:'Число или нет',text:'Считайте строку. Если её можно превратить в целое число — выведите это число, иначе выведите «не число». Пример: «42» → «42»; «кот» → «не число». Обязательно используйте try/except.','s':'s = input()\n# подсказка: оберните int(s) в try и ловите ValueError\n'},
+  {id:'tryexcept-t2',title:'Деление без падений',text:'Считайте два целых числа (на своих строках) и выведите результат деления первого на второго; если делить на ноль — выведите «делить на ноль нельзя». Пример: 8 и 2 → «4.0». Обязательно используйте try/except.','s':'a = int(input())\nb = int(input())\n# слабая подсказка: ловите ZeroDivisionError\n'},
+  {id:'tryexcept-t3',title:'Сумма из строки',text:'Считайте строку из двух чисел через пробел и выведите их сумму; если в строке не два числа — выведите «ошибка ввода». Пример: «3 4» → «7». Обязательно используйте try/except. Без подсказок.','s':'a, b = input().split()\nprint(int(a) + int(b))\n'}],
+ quiz:[
+  {type:'choice',q:'Что делает блок except?',opts:['перехватывает ошибку и позволяет программе продолжить работу','исправляет синтаксис','ускоряет код','останавливает программу навсегда'],a:'перехватывает ошибку и позволяет программе продолжить работу',why:'Именно его смысл.'},
+  {type:'input',q:'Что выведет код?',code:"try:\n    print(int('5'))\nexcept ValueError:\n    print('нет')",ans:['5'],why:'Ошибки нет — except не срабатывает.'},
+  {type:'choice',q:'Какая ошибка возникнет при int("привет")?',opts:['ValueError','TypeError','KeyError','NameError'],a:'ValueError',why:'Тип подходит (строка), значение — нет.'},
+  {type:'choice',q:'Что выведет код?',code:"try:\n    print(1 / 0)\nexcept ZeroDivisionError:\n    print('ловим')\nprint('после')",opts:['ловим, затем после','только ловим','программа упадёт','после, затем ловим'],a:'ловим, затем после',why:'После except программа продолжается.'},
+  {type:'choice',q:'Зачем нужен finally?',opts:['выполняется всегда — с ошибкой или без','выполняется только при ошибке','заменяет except','не выполняется никогда'],a:'выполняется всегда — с ошибкой или без',why:'Например, чтобы закрыть файл.'}]},
+
+{id:'textwork',lvl:3,t:'Обработка текста',sig:'палиндромы · слова · camelCase',
+ note:'Классические задачи, где строки + циклы + функции работают вместе.',
+ margin:'Палиндром одной строкой: <span class="mono">s == s[::-1]</span>.',
+ theory:'<h3 class="block-t">Палиндром, слова, гласные</h3><h3 class="block-t">snake_case ↔ camelCase</h3>',
+ ex:[['tx1','Палиндром, слова, гласные'],['tx2','snake_case ↔ camelCase']],
+ tasks:[
+  {id:'textwork-t1',title:'Палиндром',text:'Проверьте, палиндром ли слово "шалаш". Точный вывод: одна строка «True».','s':'s = "шалаш"\n# сравните с реверсом\n'},
+  {id:'textwork-t2',title:'Сколько слов',text:'Считайте строку и выведите количество слов (слова разделены пробелами). Пример: «кот пёс ёж» → «3».','s':'s = input()\n# слабая подсказка: s.split() даёт список слов\n'},
+  {id:'textwork-t3',title:'Самое длинное слово',text:'Считайте строку слов через пробел и выведите самое длинное слово (если таких несколько — первое по порядку). Пример: «кот слон ёж» → «слон». Без подсказок.','s':'words = input().split()\n'}],
+ quiz:[
+  {type:'choice',q:'Что выведет код?',code:'s = "казак"\nprint(s == s[::-1])',opts:['True','False','казак','ошибку'],a:'True',hint:'Сравните слово с его реверсом.',why:'«казак» читается одинаково в обе стороны → True.'},
+  {type:'input',q:'Сколько слов вернёт len("мама мыла раму".split())?',ans:['3'],hint:'split() режет по пробелам.',why:'Три слова: мама, мыла, раму.'},
+  {type:'choice',q:'Как перевернуть строку s?',opts:['s[::-1]','reverse(s)','s.flip()','s[-1]'],a:'s[::-1]',why:'Срез с шагом -1.'},
+  {type:'input',q:"Что выведет код?",code:"print(len('а б'.split()))",ans:['2'],why:'Два слова.'},
+  {type:'choice',q:'Что выведет код?',code:"print(' '.join(['раз', 'два']))",opts:['раз два','раздва','раз, два',"['раз', 'два']"],a:'раз два',why:'join склеивает через разделитель.'}]},
+
+{id:'reference',lvl:3,t:'Справочник встроенных функций',sig:'каталог встроенных функций',ref:true,
+ note:'Каталог команд, встречавшихся в курсе. Нажмите на строку — раскроется пример. Это не весь список: полный живёт в официальной документации Python.',
+ margin:'Справочник не сдаётся: заданий и мини-теста здесь нет — им пользуются.',
+ theory:'<p>Нажмите на строку — раскроется пример:</p><div class="fn-list" id="fnList"></div>',
+ ex:[],tasks:[],quiz:[]}
+];
+
+/* Автопроверка: несколько тестов на задание + ast-проверки (п.2) */
+var TASK_TESTS={
+'print-t1':{ast:[],tests:[{stdin:'',expected:'Привет, Python!\n2 + 2 = 4'}],sol:'print("Привет, Python!")\nprint("2 + 2 =", 2 + 2)'},
+'print-t2':{ast:[],tests:[{stdin:'',expected:'2025-01-15'}],sol:'print("2025", "01", "15", sep="-")'},
+'print-t3':{ast:[],tests:[{stdin:'',expected:'Оценка: 5'}],sol:'print("Оценка:", 2 + 3)'},
+'vars-t1':{ast:[],tests:[{stdin:'',expected:'1 2'}],sol:'a = 2\nb = 1\na, b = b, a\nprint(a, b)'},
+'vars-t2':{ast:[],tests:[{stdin:'',expected:'Итог: 100'}],sol:'score = 90\nbonus = 10\nscore += bonus\nprint(f"Итог: {score}")'},
+'vars-t3':{ast:[],tests:[{stdin:'',expected:'2 3 1'}],sol:'x = 1\ny = 2\nz = 3\nx, y, z = y, z, x\nprint(x, y, z)'},
+'types-t1':{ast:[],tests:[{stdin:'',expected:'10'}],sol:'print(int("7") + 3)'},
+'types-t2':{ast:[],tests:[{stdin:'41',expected:'41\n42'},{stdin:'0',expected:'0\n1'}],sol:'s = input()\nprint(s)\nprint(int(s) + 1)'},
+'types-t3':{ast:[],tests:[{stdin:'7',expected:'7!\n14'},{stdin:'0',expected:'0!\n0'}],sol:'n = int(input())\nprint(f"{n}!")\nprint(n * 2)'},
+'introspect-t1':{ast:[],tests:[{stdin:'',expected:'True'}],sol:'x = None\nprint(x is None)'},
+'introspect-t2':{ast:[],tests:[{stdin:'',expected:"<class 'int'>"}],sol:'x = 5\nprint(type(x))'},
+'introspect-t3':{ast:[],tests:[{stdin:'',expected:'True False'}],sol:'a = None\nb = ""\nprint(a is None, b is None)'},
+'inputs-t1':{ast:[],tests:[{stdin:'4\n6',expected:'сумма: 10'},{stdin:'10\n-2',expected:'сумма: 8'},{stdin:'0\n0',expected:'сумма: 0'}],sol:'a = int(input())\nb = int(input())\nprint("сумма:", a + b)'},
+'inputs-t2':{ast:[],tests:[{stdin:'Аня',expected:'Привет, Аня!'},{stdin:'Борис',expected:'Привет, Борис!'}],sol:'name = input()\nprint(f"Привет, {name}!")'},
+'inputs-t3':{ast:[],tests:[{stdin:'17',expected:'Через год: 18'},{stdin:'9',expected:'Через год: 10'}],sol:'age = int(input())\nprint(f"Через год: {age + 1}")'},
+'math-t1':{ast:[],tests:[{stdin:'12345',expected:'5'},{stdin:'90',expected:'0'},{stdin:'7',expected:'7'}],sol:'n = int(input())\nprint(n % 10)'},
+'math-t2':{ast:[],tests:[{stdin:'7\n2',expected:'3 1'},{stdin:'10\n5',expected:'2 0'}],sol:'a = int(input())\nb = int(input())\nprint(a // b, a % b)'},
+'math-t3':{ast:[],tests:[{stdin:'253',expected:'10'},{stdin:'999',expected:'27'},{stdin:'100',expected:'1'}],sol:'n = int(input())\nprint(n // 100 + n // 10 % 10 + n % 10)'},
+'mathadv-t1':{ast:[],tests:[{stdin:'47\n6',expected:'7 и 5'},{stdin:'20\n4',expected:'5 и 0'},{stdin:'9\n14',expected:'0 и 9'}],sol:'a = int(input())\nb = int(input())\nq, r = divmod(a, b)\nprint(f"{q} и {r}")'},
+'mathadv-t2':{ast:[],tests:[{stdin:'4\n9\n2',expected:'9\n2'},{stdin:'5\n5\n5',expected:'5\n5'},{stdin:'-3\n0\n-7',expected:'0\n-7'}],sol:'a = int(input())\nb = int(input())\nc = int(input())\nprint(max(a, b, c))\nprint(min(a, b, c))'},
+'mathadv-t3':{ast:[],tests:[{stdin:'-3.14159',expected:'3.14'},{stdin:'2.71828',expected:'2.72'},{stdin:'0.5',expected:'0.5'}],sol:'x = float(input())\nprint(round(abs(x), 2))'},
+'mathmod-t1':{ast:[{need:'import:math',msg:'Нужно подключить модуль math (import math или from math import …)'}],tests:[{stdin:'16',expected:'4.0'},{stdin:'2',expected:'1.4142135623730951'},{stdin:'0',expected:'0.0'}],sol:'import math\nn = int(input())\nprint(math.sqrt(n))'},
+'mathmod-t2':{ast:[{need:'import:math',msg:'Нужно подключить модуль math'}],tests:[{stdin:'3\n4',expected:'5.0'},{stdin:'5\n12',expected:'13.0'},{stdin:'8\n15',expected:'17.0'}],sol:'import math\na = int(input())\nb = int(input())\nprint(math.sqrt(a * a + b * b))'},
+'mathmod-t3':{ast:[{need:'import:math',msg:'Нужно подключить модуль math'}],tests:[{stdin:'3.9',expected:'3 4'},{stdin:'-3.9',expected:'-4 -3'},{stdin:'5.0',expected:'5 5'}],sol:'import math\nx = float(input())\nprint(math.floor(x), math.ceil(x))'},
+'strings-t1':{ast:[],tests:[{stdin:'',expected:'nohtyP'}],sol:'print("Python"[::-1])'},
+'strings-t2':{ast:[],tests:[{stdin:'Python',expected:'6\nP'},{stdin:'Алёна',expected:'5\nА'},{stdin:'abc',expected:'3\na'}],sol:'s = input()\nprint(len(s))\nprint(s[0])'},
+'strings-t3':{ast:[],tests:[{stdin:'Python',expected:'Pyt\nhon'},{stdin:'слоны',expected:'сло\nоны'},{stdin:'корабль',expected:'кор\nбль'}],sol:'s = input()\nprint(s[:3])\nprint(s[-3:])'},
+'strmeth-t1':{ast:[],tests:[{stdin:'',expected:'007'}],sol:'print("7".zfill(3))'},
+'strmeth-t2':{ast:[],tests:[{stdin:'кот',expected:'КОТ\n3'},{stdin:'Окно',expected:'ОКНО\n4'},{stdin:'ok',expected:'OK\n2'}],sol:'s = input()\nprint(s.upper())\nprint(len(s))'},
+'strmeth-t3':{ast:[],tests:[{stdin:'цвет=синий',expected:'цвет\nсиний'},{stdin:'lang=python',expected:'lang\npython'}],sol:'s = input()\nname, value = s.split(\'=\')\nprint(name)\nprint(value)'},
+'lists-t1':{ast:[],tests:[{stdin:'',expected:"['айва', 'банан', 'вишня']"}],sol:'fruits = ["банан", "айва"]\nfruits.append("вишня")\nprint(sorted(fruits))'},
+'lists-t2':{ast:[],tests:[{stdin:'раз\nдва\nтри',expected:"['раз', 'два', 'три']\nдва"},{stdin:'соль\nперец\nвода',expected:"['соль', 'перец', 'вода']\nперец"}],sol:'w1 = input()\nw2 = input()\nw3 = input()\nwords = [w1, w2, w3]\nprint(words)\nprint(words[1])'},
+'lists-t3':{ast:[],tests:[{stdin:'4\n8\n1',expected:'[4, 8, 1]\n8\n13'},{stdin:'-2\n5\n0',expected:'[-2, 5, 0]\n5\n3'}],sol:'a = int(input())\nb = int(input())\nc = int(input())\nnums = [a, b, c]\nprint(nums)\nprint(max(nums))\nprint(sum(nums))'},
+'tuples-t1':{ast:[],tests:[{stdin:'',expected:'пн, день 1'}],sol:"day = ('пн', 1)\nprint(f'{day[0]}, день {day[1]}')"},
+'tuples-t2':{ast:[],tests:[{stdin:'Оля\n5',expected:'Оля — 5'},{stdin:'Боря\n4',expected:'Боря — 4'}],sol:'name = input()\nmark = int(input())\npair = (name, mark)\nn, m = pair\nprint(f\'{n} — {m}\')'},
+'tuples-t3':{ast:[],tests:[{stdin:'29\n4',expected:'29/4 = 7, остаток 1'},{stdin:'18\n6',expected:'18/6 = 3, остаток 0'},{stdin:'9\n14',expected:'9/14 = 0, остаток 9'}],sol:"a = int(input())\nb = int(input())\nq, r = divmod(a, b)\nprint(f'{a}/{b} = {q}, остаток {r}')"},
+'cond-t1':{ast:[],tests:[{stdin:'',expected:'подросток'}],sol:'age = 14\nif age >= 18:\n    print("взрослый")\nelif age >= 12:\n    print("подросток")\nelse:\n    print("ребёнок")'},
+'cond-t2':{ast:[],tests:[{stdin:'4',expected:'чётное'},{stdin:'7',expected:'нечётное'},{stdin:'0',expected:'чётное'}],sol:"n = int(input())\nif n % 2 == 0:\n    print('чётное')\nelse:\n    print('нечётное')"},
+'cond-t3':{ast:[],tests:[{stdin:'1\n5\n9',expected:'растут'},{stdin:'3\n3\n4',expected:'нет'},{stdin:'-2\n0\n7',expected:'растут'}],sol:"a = int(input())\nb = int(input())\nc = int(input())\nif a < b and b < c:\n    print('растут')\nelse:\n    print('нет')"},
+'logicops-t1':{ast:[],tests:[{stdin:'',expected:'True'}],sol:'print("о" in "кот")'},
+'logicops-t2':{ast:[],tests:[{stdin:'абрикос\nб',expected:'есть'},{stdin:'абрикос\nд',expected:'нет'},{stdin:'кот\nт',expected:'есть'}],sol:"s = input()\nch = input()\nif ch in s:\n    print('есть')\nelse:\n    print('нет')"},
+'logicops-t3':{ast:[],tests:[{stdin:'привет мир',expected:'да'},{stdin:'привет',expected:'нет'}],sol:"s = input()\nif ' ' in s:\n    print('да')\nelse:\n    print('нет')"},
+'whilel-t1':{ast:[{need:'while',msg:'В решении нужен цикл while'}],tests:[{stdin:'3',expected:'1\n2\n3'},{stdin:'1',expected:'1'},{stdin:'5',expected:'1\n2\n3\n4\n5'}],sol:'n = int(input())\ni = 1\nwhile i <= n:\n    print(i)\n    i = i + 1'},
+'whilel-t2':{ast:[{need:'while',msg:'В решении нужен цикл while'}],tests:[{stdin:'5',expected:'15'},{stdin:'1',expected:'1'},{stdin:'10',expected:'55'}],sol:'n = int(input())\ns = 0\ni = 1\nwhile i <= n:\n    s = s + i\n    i = i + 1\nprint(s)'},
+'whilel-t3':{ast:[{need:'while',msg:'В решении нужен цикл while'}],tests:[{stdin:'123',expected:'321'},{stdin:'1000',expected:'1'},{stdin:'405',expected:'504'}],sol:'n = int(input())\nr = 0\nwhile n > 0:\n    r = r * 10 + n % 10\n    n = n // 10\nprint(r)'},
+'whiletrue-t1':{ast:[{need:'while-true',msg:'В решении нужен while True с break'}],tests:[{stdin:'3\n5\n0',expected:'9\n25'},{stdin:'1\n0',expected:'1'},{stdin:'0',expected:''}],sol:'while True:\n    n = int(input())\n    if n == 0:\n        break\n    print(n * n)'},
+'whiletrue-t2':{ast:[{need:'while-true',msg:'В решении нужен while True с break'}],tests:[{stdin:'а\nб\nстоп',expected:'2'},{stdin:'стоп',expected:'0'},{stdin:'x\ny\nz\nстоп',expected:'3'}],sol:"count = 0\nwhile True:\n    s = input()\n    if s == 'стоп':\n        break\n    count = count + 1\nprint(count)"},
+'whiletrue-t3':{ast:[{need:'while-true',msg:'В решении нужен while True с break'}],tests:[{stdin:'5\n-3\n4\n0',expected:'9'},{stdin:'-1\n-2\n0',expected:'0'},{stdin:'0',expected:'0'}],sol:'s = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n < 0:\n        continue\n    s = s + n\nprint(s)'},
+'forloop-t1':{ast:[{need:'for-range',msg:'В решении нужны for и range'}],tests:[{stdin:'5',expected:'1 1\n2 4\n3 9\n4 16\n5 25'},{stdin:'1',expected:'1 1'},{stdin:'3',expected:'1 1\n2 4\n3 9'}],sol:'n = int(input())\nfor i in range(1, n + 1):\n    print(i, i * i)'},
+'forloop-t2':{ast:[{need:'for-range',msg:'В решении нужны for и range'}],tests:[{stdin:'3\n7',expected:'25'},{stdin:'1\n1',expected:'1'},{stdin:'2\n6',expected:'20'}],sol:'a = int(input())\nb = int(input())\ns = 0\nfor i in range(a, b + 1):\n    s = s + i\nprint(s)'},
+'forloop-t3':{ast:[{need:'for',msg:'В решении нужен цикл for'}],tests:[{stdin:'кот',expected:'к-о-т'},{stdin:'ок',expected:'о-к'},{stdin:'дом',expected:'д-о-м'}],sol:"s = input()\nres = ''\nfor ch in s:\n    if res:\n        res = res + '-'\n    res = res + ch\nprint(res)"},
+'listcomp-t1':{ast:[{need:'listcomp',msg:'В решении нужен генератор списка [ … for … ]'}],tests:[{stdin:'4',expected:'[1, 4, 9, 16]'},{stdin:'1',expected:'[1]'},{stdin:'6',expected:'[1, 4, 9, 16, 25, 36]'}],sol:'n = int(input())\nprint([k * k for k in range(1, n + 1)])'},
+'listcomp-t2':{ast:[{need:'listcomp',msg:'В решении нужен генератор списка [ … for … ]'}],tests:[{stdin:'кот слон',expected:'[3, 4]'},{stdin:'а',expected:'[1]'}],sol:'words = input().split()\nprint([len(w) for w in words])'},
+'listcomp-t3':{ast:[{need:'listcomp-if',msg:'В решении нужен собственный генератор списка с фильтром if: [ … for … if … ]'}],tests:[{stdin:'1 2 3 4 5 6',expected:'[2, 4, 6]'},{stdin:'2 4',expected:'[2, 4]'},{stdin:'1 3 5',expected:'[]'}],sol:'nums = [int(x) for x in input().split()]\nprint([n for n in nums if n % 2 == 0])'},
+'funcs-t1':{ast:[{need:'def',msg:'В решении нужна функция def cube(n)'}],tests:[{calls:[['cube',[2]],['cube',[-3]],['cube',[10]]],expected:[8,-27,1000]}],sol:'def cube(n):\n    return n ** 3'},
+'funcs-t2':{ast:[{need:'def',msg:'В решении нужна функция def max2(a, b)'}],tests:[{calls:[['max2',[3,7]],['max2',[9,2]],['max2',[-1,-8]],['max2',[5,5]]],expected:[7,9,-1,5]}],sol:'def max2(a, b):\n    if a > b:\n        return a\n    return b'},
+'funcs-t3':{ast:[{need:'def',msg:'В решении нужна функция def initials(first, last)'}],tests:[{calls:[['initials',['Аня','Петрова']],['initials',['борис','ли']],['initials',['Mia','Stone']]],expected:['А.П.','б.л.','M.S.']}],sol:'def initials(first, last):\n    return first[0] + \'.\' + last[0] + \'.\''},
+'funcsarg-t1':{ast:[{need:'def',msg:'В решении нужна функция def power(base, exp=…)'}],tests:[{calls:[['power',[3]],['power',[2,10]],['power',[5,3]]],expected:[9,1024,125]}],sol:'def power(base, exp=2):\n    return base ** exp'},
+'funcsarg-t2':{ast:[{need:'def',msg:'В решении нужна функция с *args'}],tests:[{calls:[['biggest',[1,2,3]],['biggest',[9,4]],['biggest',[-5,-2,-9]],['biggest',[7]]],expected:[3,9,-2,7]}],sol:'def biggest(first, *rest):\n    return max(first, *rest)'},
+'funcsarg-t3':{ast:[{need:'def',msg:'В решении нужна функция с **kwargs'}],tests:[{calls:[['describe',['стол']],['describe',['окно'],{'материал':'дерево'}],['describe',['кот'],{'цвет':'рыжий','возраст':3}]],expected:['стол:','окно: материал=дерево','кот: цвет=рыжий, возраст=3']}],sol:"def describe(name, **props):\n    if not props:\n        return name + ':'\n    parts = []\n    for k, v in props.items():\n        parts.append(str(k) + '=' + str(v))\n    return name + ': ' + ', '.join(parts)"},
+'lambdarecur-t1':{ast:[{need:'lambda',msg:'В решении нужна lambda как ключ сортировки'}],tests:[{stdin:'слон кот ёж',expected:"['ёж', 'кот', 'слон']"},{stdin:'бб а',expected:"['а', 'бб']"},{stdin:'один два',expected:"['один', 'два']"}],sol:'words = input().split()\nwords.sort(key=lambda w: len(w))\nprint(words)'},
+'lambdarecur-t2':{ast:[{need:'def',msg:'В решении нужна функция def'},{need:'recursion:sum_digits',msg:'Функция sum_digits должна вызывать сама себя (рекурсия)'}],tests:[{calls:[['sum_digits',[123]],['sum_digits',[405]],['sum_digits',[7]]],expected:[6,9,7]}],sol:'def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)'},
+'lambdarecur-t3':{ast:[{need:'def',msg:'В решении нужна функция def'},{need:'recursion:power_r',msg:'Функция power_r должна вызывать сама себя (рекурсия)'}],tests:[{calls:[['power_r',[2,10]],['power_r',[5,0]],['power_r',[3,3]]],expected:[1024,1,27]}],sol:'def power_r(base, exp):\n    if exp == 0:\n        return 1\n    return base * power_r(base, exp - 1)'},
+'dicts-t1':{ast:[],tests:[{stdin:'Борис\n4',expected:"{'Аня': 5, 'Борис': 4}"},{stdin:'Мия\n3',expected:"{'Аня': 5, 'Мия': 3}"}],sol:"marks = {'Аня': 5}\nname = input()\nmark = int(input())\nmarks[name] = mark\nprint(marks)"},
+'dicts-t2':{ast:[],tests:[{stdin:'кот пёс кот',expected:"{'кот': 2, 'пёс': 1}"},{stdin:'а а а',expected:"{'а': 3}"},{stdin:'раз два',expected:"{'раз': 1, 'два': 1}"}],sol:'words = input().split()\nd = {}\nfor w in words:\n    d[w] = d.get(w, 0) + 1\nprint(d)'},
+'dicts-t3':{ast:[],tests:[{stdin:'Аня 01\nАня',expected:'Аня: 01'},{stdin:'Борис 02\nМия',expected:'Мия: нет в справочнике'}],sol:"name, phone = input().split()\nbook = {name: phone}\nq = input()\nif q in book:\n    print(f'{q}: {book[q]}')\nelse:\n    print(f'{q}: нет в справочнике')"},
+'tryexcept-t1':{ast:[{need:'try',msg:'В решении нужен try/except'}],tests:[{stdin:'42',expected:'42'},{stdin:'кот',expected:'не число'},{stdin:'-7',expected:'-7'}],sol:"s = input()\ntry:\n    print(int(s))\nexcept ValueError:\n    print('не число')"},
+'tryexcept-t2':{ast:[{need:'try',msg:'В решении нужен try/except'}],tests:[{stdin:'8\n2',expected:'4.0'},{stdin:'5\n0',expected:'делить на ноль нельзя'},{stdin:'-9\n3',expected:'-3.0'}],sol:"a = int(input())\nb = int(input())\ntry:\n    print(a / b)\nexcept ZeroDivisionError:\n    print('делить на ноль нельзя')"},
+'tryexcept-t3':{ast:[{need:'try',msg:'В решении нужен try/except'}],tests:[{stdin:'3 4',expected:'7'},{stdin:'3',expected:'ошибка ввода'},{stdin:'а б',expected:'ошибка ввода'}],sol:"try:\n    a, b = input().split()\n    print(int(a) + int(b))\nexcept ValueError:\n    print('ошибка ввода')"},
+'textwork-t1':{ast:[],tests:[{stdin:'',expected:'True'}],sol:'s = "шалаш"\nprint(s == s[::-1])'},
+'textwork-t2':{ast:[],tests:[{stdin:'кот пёс ёж',expected:'3'},{stdin:'один',expected:'1'}],sol:'print(len(input().split()))'},
+'textwork-t3':{ast:[],tests:[{stdin:'кот слон ёж',expected:'слон'},{stdin:'а бб вв',expected:'бб'},{stdin:'один два',expected:'один'}],sol:'words = input().split()\nbest = words[0]\nfor w in words:\n    if len(w) > len(best):\n        best = w\nprint(best)'}
+};
+
+/* ════════════════════════════════════════════════════════════════
+   СЕКЦИЯ 2 · ЛОГИКА ПРИЛОЖЕНИЯ
+   ════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+function $(s,r){return (r||document).querySelector(s);}
+function $all(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function $$(s,r){return $all(s,r);} /* алиас для $all — без него падал refreshUI при старте */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function nl2br(s){return esc(s).replace(/\n/g,'<br>');}
+function normOut(s){return String(s||'').replace(/\r/g,'').trim().replace(/[ \t]+$/gm,'');}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+/* ---------- прогресс: pyc-completed = [id заданий, 'quiz:<тема>'] + миграция ---------- */
+var doneSet=new Set();
+(function(){
+  var raw=LS.get('pyc-completed',null);
+  if(Array.isArray(raw)){raw.forEach(function(x){if(typeof x==='string')doneSet.add(x);});return;}
+  if(raw&&typeof raw==='object'){ /* старый формат {"task:<тема>":true} — помечаем на миграцию */
+    Object.keys(raw).forEach(function(k){
+      if(raw[k]!==true)return;
+      if(k.indexOf('task:')===0)doneSet.add('legacy:'+k.slice(5));
+      else if(k.indexOf('quiz:')===0)doneSet.add('legacy-q:'+k.slice(5));
+    });
+  }
+})();
+var stateStore={};
+function taskState(id){if(!stateStore[id])stateStore[id]=LS.get('pyc-state:'+id,{att:0,runs:0,hadFail:false,fixed:false,pred:null,lastCode:null,gaveUp:false});return stateStore[id];}
+function saveTaskState(id){LS.set('pyc-state:'+id,stateStore[id]);}
+function topicStatus(t){var k=(t.tasks||[]).filter(function(x){return doneSet.has(x.id);}).length,q=doneSet.has('quiz:'+t.id);return{k:k,total:(t.tasks||[]).length,quiz:q,done:t.tasks&&t.tasks.length>0&&k===t.tasks.length&&q};}
+function statusText(t){if(t.ref)return'справочник';var s=topicStatus(t);if(s.done)return'✓ пройдена';if(s.k>0||s.quiz)return'практика '+s.k+'/'+s.total+(s.quiz?' · тест ✓':'');return'не начата';}
+function progressPct(){var total=0,done=0;CH.forEach(function(t){if(t.ref)return;total+=(t.tasks||[]).length+1;(t.tasks||[]).forEach(function(x){if(doneSet.has(x.id))done++;});if(doneSet.has('quiz:'+t.id))done++;});return total?Math.round(done/total*100):0;}
+function saveProgress(){LS.set('pyc-completed',Array.from(doneSet));refreshUI();}
+function refreshUI(){
+  var pct=progressPct();
+  $('#pbRing').style.setProperty('--p',pct);
+  $('#progBadgeNum').textContent=pct+'%';
+  var bar=$('#progress');bar.style.width=pct+'%';bar.setAttribute('aria-valuenow',pct);
+  $$('#catLinks .cat-link').forEach(function(l){var t=byId[l.dataset.go];if(!t)return;var st=$('.cat-status',l);if(st)st.textContent=statusText(t);l.classList.toggle('done',!t.ref&&topicStatus(t).done);});
+  $$('#tocHost .toc-row').forEach(function(l){var t=byId[l.dataset.go];if(!t)return;var st=$('.toc-status',l);if(st)st.textContent=statusText(t);l.classList.toggle('done',!t.ref&&topicStatus(t).done);});
+}
+var byId={};CH.forEach(function(t){byId[t.id]=t;});
+
+/* ---------- тема ---------- */
+ $('#themeBtn').addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('pyc-theme',l?'light':'dark');}catch(e){}});
+
+/* ---------- тосты и модалки (без reload, hash не трогаем — п.22) ---------- */
+function toast(msg,ok){var el=document.createElement('div');el.className='toast'+(ok?' ok':'');el.textContent=msg;$('#toasts').appendChild(el);requestAnimationFrame(function(){el.classList.add('show');});setTimeout(function(){el.classList.remove('show');setTimeout(function(){el.remove();},300);},3200);}
+function modal(title,body,buttons){var ov=document.createElement('div');ov.className='rst-ov';var bx=document.createElement('div');bx.className='rst-box';bx.innerHTML='<div class="rst-t">'+esc(title)+'</div><div class="rst-d">'+body+'</div>';var bt=document.createElement('div');bt.className='rst-btns';(buttons||[]).forEach(function(b){var btn=document.createElement('button');btn.type='button';btn.className=b.cls||'op-btn';btn.textContent=b.label;btn.addEventListener('click',function(){ov.remove();if(b.fn)b.fn();});bt.appendChild(btn);});bx.appendChild(bt);ov.appendChild(bx);$('#modalRoot').appendChild(ov);requestAnimationFrame(function(){ov.classList.add('on');});}
+
+/* ---------- индикатор интерпретатора (п.20) ---------- */
+var pill=null;
+function showPill(html,err){if(!pill){pill=document.createElement('div');pill.id='pill';document.body.appendChild(pill);}pill.className=err?'pill-err':'';pill.innerHTML=(err?'':'<span class="spinner"></span>')+'<span>'+html+'</span>';return pill;}
+function hidePill(){if(pill){pill.remove();pill=null;}}
+
+/* ---------- Pyodide в Web Worker (Blob, как в оригинале) ----------
+   ready присылаем только после реальной загрузки Pyodide (п.20).
+   Таймаут — на каждый запуск через sys.settrace (п.21, без SharedArrayBuffer). */
+var HELPERS_PY=[
+'import sys, io, time, ast, json, traceback',
+'class _T(Exception): pass',
+'def _norm(s):',
+'    ls=[l.rstrip() for l in s.replace(chr(13),"").splitlines()]',
+'    while ls and ls[-1]=="": ls.pop()',
+'    return chr(10).join(ls)',
+'def _eq(a,b):',
+'    if isinstance(a,bool) or isinstance(b,bool): return a==b',
+'    if isinstance(a,(int,float)) and isinstance(b,(int,float)): return abs(a-b)<1e-9',
+'    return a==b',
+'def _run(src,gns,stdin_text,limit):',
+'    out,err=io.StringIO(),io.StringIO()',
+'    so,se,si=sys.stdout,sys.stderr,sys.stdin',
+'    sys.stdout,sys.stderr,sys.stdin=out,err,io.StringIO(stdin_text)',
+'    start=time.monotonic()',
+'    def tr(frame,event,arg):',
+'        if time.monotonic()-start>limit: raise _T()',
+'        return tr',
+'    st="ok"',
+'    try:',
+'        code=compile(src,"<программа>","exec")',
+'        sys.settrace(tr)',
+'        exec(code,gns)',
+'    except _T: st="timeout"',
+'    except SystemExit: pass',
+'    except BaseException:',
+'        st="error"',
+'        err.write(traceback.format_exc())',
+'    finally:',
+'        sys.settrace(None)',
+'        sys.stdout,sys.stderr,sys.stdin=so,se,si',
+'    return {"status":st,"out":out.getvalue(),"err":err.getvalue()}',
+'def _missing_ast(src,needs):',
+'    try: tree=ast.parse(src)',
+'    except SyntaxError as e:',
+'        return ["Сначала исправьте синтаксис: "+e.msg+" (строка "+str(e.lineno)+")"]',
+'    nodes=list(ast.walk(tree)); miss=[]',
+'    for need in needs:',
+'        k=need["need"]; ok=False',
+'        if k=="while": ok=any(isinstance(n,ast.While) for n in nodes)',
+'        elif k=="while-true": ok=any(isinstance(n,ast.While) and isinstance(n.test,ast.Constant) and n.test.value is True for n in nodes)',
+'        elif k=="for": ok=any(isinstance(n,ast.For) for n in nodes)',
+'        elif k=="for-range": ok=any(isinstance(n,ast.For) and isinstance(n.iter,ast.Call) and isinstance(n.iter.func,ast.Name) and n.iter.func.id=="range" for n in nodes)',
+'        elif k=="def": ok=any(isinstance(n,ast.FunctionDef) for n in nodes)',
+'        elif k=="lambda": ok=any(isinstance(n,ast.Lambda) for n in nodes)',
+'        elif k=="try": ok=any(isinstance(n,ast.Try) for n in nodes)',
+'        elif k=="listcomp": ok=any(isinstance(n,ast.ListComp) for n in nodes)',
+'        elif k=="listcomp-if": ok=any(isinstance(n,ast.ListComp) and any(g.ifs for g in n.generators) for n in nodes)',
+'        elif k.startswith("import:"):',
+'            mod=k.split(":",1)[1]',
+'            for n in nodes:',
+'                if isinstance(n,ast.Import) and any(a.name==mod or a.name.split(".")[0]==mod for a in n.names): ok=True',
+'                if isinstance(n,ast.ImportFrom) and n.module==mod: ok=True',
+'        elif k=="recursion" or k.startswith("recursion:"):',
+'            want=k.split(":",1)[1] if ":" in k else None',
+'            for n in nodes:',
+'                if isinstance(n,ast.FunctionDef) and (want is None or n.name==want):',
+'                    for c in ast.walk(n):',
+'                        if isinstance(c,ast.Call) and isinstance(c.func,ast.Name) and c.func.id==n.name: ok=True',
+'        if not ok: miss.append(need["msg"])',
+'    return miss',
+'def run_code(p):',
+'    return _run(p["code"],{"__name__":"__main__"},p.get("stdin",""),p.get("limit",3))',
+'def run_check(p):',
+'    src,tests,limit=p["code"],p["tests"],p.get("limit",4)',
+'    miss=_missing_ast(src,p.get("ast",[]))',
+'    if miss: return {"kind":"ast","missing":miss}',
+'    rows=[]',
+'    for t in tests:',
+'        if "calls" in t:',
+'            gns={"__name__":"__main__"}',
+'            r=_run(src,gns,"",limit)',
+'            label="вызовы: "+", ".join(c[0]+"("+", ".join(map(repr,c[1]))+")" for c in t["calls"])',
+'            if r["status"]!="ok":',
+'                why="превышено время выполнения" if r["status"]=="timeout" else "ошибка при выполнении"',
+'                rows.append({"ok":False,"label":label,"expect":json.dumps(t["expected"],ensure_ascii=False),"got":why+chr(10)+r["out"]+r["err"]}); continue',
+'            gots=[]; ok=True; errm=""',
+'            guard=[time.monotonic()]',
+'            def tr2(frame,event,arg):',
+'                if time.monotonic()-guard[0]>limit: raise _T()',
+'                return tr2',
+'            sys.settrace(tr2)',
+'            try:',
+'                for c in t["calls"]:',
+'                    name,args=c[0],c[1]; kw=dict(c[2]) if len(c)>2 else {}',
+'                    fn=gns.get(name)',
+'                    if not callable(fn): ok,errm=False,"Функция "+name+" не найдена"; gots.append(None); continue',
+'                    guard[0]=time.monotonic()',
+'                    try: gots.append(fn(*args,**kw))',
+'                    except _T: ok,errm=False,"Превышено время выполнения ("+str(limit)+" с) в функции "+name+" — вероятно, цикл внутри не завершается"; gots.append(None)',
+'                    except BaseException as e:',
+'                        ok,errm=False,"Ошибка при вызове %s(%s): %s: %s"%(name,", ".join(map(repr,args)),type(e).__name__,e); gots.append(None)',
+'            finally:',
+'                sys.settrace(None)',
+'            if ok:',
+'                for i,exp in enumerate(t["expected"]):',
+'                    got=gots[i] if i<len(gots) else None',
+'                    if not _eq(got,exp): ok=False',
+'            rows.append({"ok":ok,"label":label,"expect":json.dumps(t["expected"],ensure_ascii=False),"got":errm if errm else json.dumps(gots,ensure_ascii=False)})',
+'        else:',
+'            gns={"__name__":"__main__"}',
+'            r=_run(src,gns,t.get("stdin",""),limit)',
+'            got=r["out"]',
+'            if r["status"]=="timeout": got+="\\n[превышено время выполнения — проверьте, завершается ли цикл]"',
+'            elif r["status"]=="error": got+=r["err"]',
+'            rows.append({"ok":r["status"]=="ok" and _norm(got)==_norm(t["expected"]),"stdin":t.get("stdin",""),"expect":t["expected"],"got":got})',
+'    return {"kind":"check","allOk":all(r["ok"] for r in rows),"rows":rows}'].join('\n');
+
+var worker=null,readyPromise=null,seq=0,pending={};
+function makeWorker(){
+  var src="self.onmessage=async function(e){var m=e.data||{};"+
+  "if(m.type==='init'){"+
+  "  if(self.__ready){self.postMessage({type:'ready'});return;}"+
+  "  var cdns=m.cdns||[],loaded=false,lastErr=null;"+
+  "  for(var i=0;i<cdns.length&&!loaded;i++){try{importScripts(cdns[i]+'pyodide.js');self.pyodide=await loadPyodide({indexURL:cdns[i]});loaded=true;}catch(err){lastErr=err;}}"+
+  "  if(!loaded){self.postMessage({type:'fatal',message:String(lastErr&&lastErr.message||lastErr||'Pyodide недоступен')});return;}"+
+  "  self.pyodide.runPython("+JSON.stringify(HELPERS_PY)+");"+
+  "  self.__ready=true;self.postMessage({type:'ready'});return;}"+
+  "if(!self.__ready){self.postMessage({seq:m.seq,error:'Интерпретатор ещё не загружен'});return;}"+
+  "try{"+
+  "  var call=function(fn,p){self.pyodide.globals.set('__req',JSON.stringify(p));return JSON.parse(self.pyodide.runPython('import json; json.dumps('+fn+'(json.loads(__req)))'));};"+
+  "  if(m.type==='run'){self.postMessage({seq:m.seq,result:call('run_code',m)});return;}"+
+  "  if(m.type==='check'){self.postMessage({seq:m.seq,result:call('run_check',m)});return;}"+
+  "}catch(err){self.postMessage({seq:m.seq,error:String(err&&err.message||err)});}};";
+  return new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));
+}
+var CDNS=['https://cdn.jsdelivr.net/pyodide/v'+PYODIDE_VERSION+'/full/','https://unpkg.com/pyodide@'+PYODIDE_VERSION+'/full/'];
+function ensurePyodide(){
+  if(readyPromise)return readyPromise;
+  showPill('Загружаем интерпретатор… (разовая загрузка, первые секунды — самые долгие)'); /* п.20 */
+  readyPromise=new Promise(function(res,rej){readyPromise._res=res;readyPromise._rej=rej;});
+  worker=makeWorker();
+  worker.onmessage=function(e){
+    var m=e.data||{};
+    if(m.type==='ready'){hidePill();readyPromise._res();return;}
+    if(m.type==='fatal'){ /* п.20: сразу разблокируем и показываем «Повторить» */
+      var rej=readyPromise._rej;readyPromise=null;try{worker.terminate();}catch(x){}worker=null;
+      showPyError(m.message);if(rej)rej(new Error(m.message));return;}
+    if(m.seq!=null&&pending[m.seq]){var pr=pending[m.seq];delete pending[m.seq];clearTimeout(pr.wd);
+      if(m.error)pr.res({status:'crash',err:String(m.error)});else pr.res({status:'ok',result:m.result});}
+  };
+  worker.onerror=function(e){if(readyPromise){var rej=readyPromise._rej;readyPromise=null;showPyError(e.message||'worker не запустился');if(rej)rej(new Error('worker'));}};
+  worker.postMessage({type:'init',cdns:CDNS});
+  return readyPromise;
+}
+function showPyError(detail){
+  var noNet=navigator.onLine===false;
+  var msg=noNet?'Нет сети — интерпретатор Python не загружен. Подключитесь к интернету и повторите.':'Не удалось загрузить Pyodide с CDN (jsdelivr/unpkg недоступен или заблокирован).';
+  var p=showPill(esc(msg),true);
+  var b=document.createElement('button');b.className='op-btn';b.textContent='Повторить';
+  b.addEventListener('click',function(){hidePill();ensurePyodide().catch(function(){});});
+  p.appendChild(b);
+  toast(noNet?'Нет сети — интерпретатор не загрузился':'CDN недоступен — интерпретатор не загрузился');
+}
+function callWorker(type,payload,softTimeout){
+  return ensurePyodide().then(function(){
+    return new Promise(function(res){
+      var id=++seq;
+      var wd=setTimeout(function(){ /* п.21: terminate — крайняя мера, с индикатором */
+        delete pending[id];try{worker.terminate();}catch(e){}worker=null;readyPromise=null;
+        showPill('Перезапускаем интерпретатор…');
+        res({status:'crash',err:'Программа не ответила вовремя — интерпретатор перезапущен.'});
+      },(softTimeout||3)*1000+8000);
+      pending[id]={res:res,wd:wd};
+      worker.postMessage(Object.assign({seq:id,type:type},payload));
+    });
+  });
+}
+function pyRun(code,stdin,limit){return callWorker('run',{code:code,stdin:stdin||'',limit:limit||3},limit||3);}
+function pyCheck(taskId,code){var spec=TASK_TESTS[taskId]||{ast:[],tests:[]};var per=4;
+  return callWorker('check',{code:code,tests:spec.tests,ast:spec.ast||[],limit:per},(spec.tests.length+1)*per);}
+
+/* ---------- переводчик ошибок (п.12) ---------- */
+var ERR_RU={
+ NameError:'Python встретил имя, которого не знает. Обычно это опечатка или переменная, которую ещё не создали.',
+ SyntaxError:'Ошибка записи кода: Python не смог его прочитать. Ищите пропущенную скобку, кавычку или двоеточие.',
+ IndentationError:'Неверный отступ. Внутри блоков if/for/while/def строки сдвигаются на 4 пробела.',
+ TypeError:'Операция применена к значениям неподходящего типа — например, строку складывают с числом.',
+ ValueError:'Значение не подходит по содержанию — например, int("кот"): тип строка, но внутри не число.',
+ ZeroDivisionError:'Деление на ноль запрещено — проверьте делитель.',
+ IndexError:'Индекс вне диапазона: элемента с таким номером не существует.',
+ KeyError:'Такого ключа нет в словаре. Подстрахуйтесь методом get().',
+ AttributeError:'У значения такого типа нет такого метода — проверьте имя.',
+ ModuleNotFoundError:'Модуль с таким именем не найден — проверьте строку import.',
+ RecursionError:'Функция вызывает сама себя без условия выхода — добавьте базу рекурсии.',
+ EOFError:'input() не дождался ввода.',
+ Timeout:'Программа работала слишком долго и была остановлена — похоже, цикл не завершается.'};
+function prettyTrace(msg){ /* убираем внутренние кадры pyodide, как в оригинале */
+  var lines=String(msg).split('\n'),out=[],skip=false;
+  for(var i=0;i<lines.length;i++){var l=lines[i];
+    if(l.indexOf('/lib/python3')>=0){skip=true;continue;}
+    if(skip&&l.indexOf('    ')===0){continue;}
+    skip=false;out.push(l);}
+  return out.join('\n');
+}
+function translateErr(errText){
+  if(!errText||!String(errText).trim())return null;
+  var t=String(errText),line=null,m;
+  var re=/File "<[^"]*>", line (\d+)/g;while((m=re.exec(t)))line=+m[1];
+  var type=null,msg='';var lines=t.split('\n').filter(function(l){return l.trim();});
+  for(var i=lines.length-1;i>=0;i--){var mm=lines[i].match(/^\s*([A-Za-z_]+(?:Error|Interrupt))\s*:?\s*(.*)$/);if(mm){type=mm[1];msg=mm[2];break;}}
+  if(!type&&/время выполнения/.test(t))type='Timeout';
+  if(!type)return null;
+  return{line:line,type:type,msg:msg,why:ERR_RU[type]||'Ошибка выполнения — прочитайте сообщение Python ниже.'};
+}
+function errWhyHTML(w){return '<b>Что это значит.</b> '+esc(w.why)+(w.line?' <span class="ew-line">Строка '+w.line+'.</span>':'')+(w.msg?'<div class="ew-line mono">Python пишет: '+esc(w.type+': '+w.msg)+'</div>':'');}
+
+/* ---------- подсветка Python (регэксп из оригинала) ---------- */
+var PY_RE=new RegExp('(#[^\\n]*)|((?:[fFrRbB]{0,2})"(?:\\\\.|[^"\\\\\\n])*"|(?:[fFrRbB]{0,2})\'(?:\\\\.|[^\'\\\\\\n])*\')|\\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|pass|break|continue|lambda|del|is|None|True|False|self|try|except|finally|raise)\\b|\\b(print|len|range|type|str|int|float|bool|list|dict|sum|min|max|sorted|enumerate|zip|abs|round|input|append|insert|remove|pop|sort|reverse|get|keys|values|items|count|find|split|join|strip|upper|lower|replace|sqrt|floor|ceil|gcd|pi|divmod|extend|clear|index|isdigit|isalpha|startswith|endswith|zfill|center|title|help|dir|id)\\b(?=\\s*[(.])|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z][A-Za-z0-9_]*)\\b','g');
+function hl(src){var out='',last=0,m;PY_RE.lastIndex=0;
+  while((m=PY_RE.exec(src))){out+=esc(src.slice(last,m.index));var f=m[0],cn=null;
+    if(m[1])cn='tk-cmt';else if(m[2])cn='tk-str';else if(m[3])cn='tk-kw';else if(m[4])cn='tk-bi';else if(m[5])cn='tk-num';else if(m[6])cn='tk-cls';
+    out+='<span class="'+cn+'">'+esc(f)+'</span>';last=m.index+f.length;}
+  return out+esc(src.slice(last));}
+
+/* ---------- CodeMirror 6 (п.18) с откатом на textarea ---------- */
+var cmP;
+function loadCM(){
+  if(cmP!==undefined)return cmP;
+  cmP=Promise.all([import('@codemirror/view'),import('@codemirror/commands'),import('@codemirror/language'),import('@codemirror/lang-python'),import('@lezer/highlight')])
+  .then(function(m){
+    var view=m[0],commands=m[1],language=m[2],langpy=m[3],tags=m[4].tags;
+    var hstyle=language.HighlightStyle.define([
+      {tag:tags.keyword,color:'#FFC66D'},
+      {tag:[tags.string,tags.special(tags.string)],color:'#93C483'},
+      {tag:[tags.number,tags.integer,tags.float],color:'#93BEE6'},
+      {tag:tags.comment,color:'#8B93C4',fontStyle:'italic'},
+      {tag:[tags.bool,tags.atom],color:'#FFD98F'},
+      {tag:tags.operator,color:'#A9B7E6'},
+      {tag:tags.function(tags.variableName),color:'#7AB8FF'}]);
+    return function(host,initial,opts){
+      opts=opts||{};
+      var exts=[
+        view.lineNumbers(),view.highlightActiveLineGutter(),view.highlightActiveLine(),view.drawSelection(),
+        language.indentOnInput(),language.bracketMatching(),language.syntaxHighlighting(hstyle),
+        language.indentUnit.of('    '),langpy.python(),
+        commands.history()];
+      if(opts.onInput)exts.push(view.updateListener.of(function(u){if(u.docChanged)opts.onInput();}));
+      exts.push(view.keymap.of([
+          {key:'Mod-Enter',run:function(){if(opts.onRun)opts.onRun();return true;}},
+          commands.indentWithTab,commands.historyKeymap,commands.defaultKeymap]));
+      var v=new view.EditorView({doc:initial,parent:host,extensions:exts});
+      return{get:function(){return v.state.doc.toString();},set:function(val){v.dispatch({changes:{from:0,to:v.state.doc.length,insert:val}});},focus:function(){v.focus();}};
+    };
+  }).catch(function(){cmP=null;return null;});
+  return cmP;
+}
+function taMake(host,initial,opts){ /* запасной редактор: Tab/Shift+Tab через execCommand — не ломает Ctrl+Z */
+  var ta=document.createElement('textarea');ta.className='ed';ta.value=initial;ta.spellcheck=false;host.appendChild(ta);
+  ta.addEventListener('input',function(){if(opts&&opts.onInput)opts.onInput();});
+  ta.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(opts&&opts.onRun)opts.onRun();return;}
+    if(e.key==='Tab'){e.preventDefault();
+      if(!e.shiftKey){document.execCommand('insertText',false,'    ');}
+      else{var s=ta.selectionStart,ls=ta.value.lastIndexOf('\n',s-1)+1;
+        if(ta.value.slice(ls,ls+4)==='    '){ta.setSelectionRange(ls,ls+4);document.execCommand('delete');}}}});
+  return{get:function(){return ta.value;},set:function(x){ta.value=x;},focus:function(){ta.focus();}};
+}
+function makeEditor(host,initial,opts){return loadCM().then(function(mk){if(mk){host.classList.add('ed-cm');return mk(host,initial,opts||{});}return taMake(host,initial,opts||{});});}
+
+var editors={},sandboxApis={},curTopic=null,quizRS={};
+
+/* ---------- каталог, оглавление, статистика ---------- */
+function buildCatalog(){
+  var host=$('#catLinks');host.innerHTML='';var cur=null;
+  CH.forEach(function(t,i){
+    if(t.lvl!==cur){cur=t.lvl;var g=document.createElement('div');g.className='cat-group';g.textContent=LV[cur];host.appendChild(g);}
+    var b=document.createElement('button');b.type='button';b.className='cat-link';b.dataset.go=t.id;
+    b.innerHTML='<span class="cn">'+String(i+1).padStart(2,'0')+'</span><span class="ct">'+esc(t.t)+'</span><span class="cat-status"></span><span class="cdot" aria-hidden="true"></span>';
+    host.appendChild(b);});
+  host.addEventListener('click',function(e){var l=e.target.closest('.cat-link');if(l){location.hash='#'+l.dataset.go;closeCat();}});
+}
+function buildToc(){
+  var host=$('#tocHost');host.innerHTML='';var cur=null;
+  CH.forEach(function(t,i){
+    if(t.lvl!==cur){cur=t.lvl;var g=document.createElement('div');g.className='toc-group';g.textContent=LV[cur].replace('· ',' — ');host.appendChild(g);}
+    var b=document.createElement('button');b.type='button';b.className='toc-row';b.dataset.go=t.id;
+    b.innerHTML='<span class="toc-num">'+String(i+1).padStart(2,'0')+'</span><span class="toc-name">'+esc(t.t)+'</span><span class="toc-dots"></span><span class="toc-status"></span><span class="toc-note">'+esc(t.sig||'')+'</span>';
+    b.addEventListener('click',function(){location.hash='#'+t.id;});host.appendChild(b);});
+  var n=CH.filter(function(t){return !t.ref;}).length;
+  $('#tocTitle').textContent='Три уровня · '+n+' тем + справочник';
+}
+function fillStats(){var tasks=0,qs=0,n=0;CH.forEach(function(t){if(t.ref)return;n++;tasks+=t.tasks.length;qs+=t.quiz.length;});
+  $('#stTopics').textContent=n;$('#stTasks').textContent=tasks;$('#stQuiz').textContent=qs;}
+function closeCat(){$('#catPanel').classList.remove('open');$('#catBtn').setAttribute('aria-expanded','false');}
+ $('#catBtn').addEventListener('click',function(e){e.stopPropagation();var o=$('#catPanel').classList.toggle('open');$('#catBtn').setAttribute('aria-expanded',String(o));});
+document.addEventListener('click',function(e){if($('#catPanel').classList.contains('open')&&!e.target.closest('.cat-wrap'))closeCat();});
+ $('#catSearch').addEventListener('input',function(){
+  var q=this.value.trim().toLowerCase(),any=false;
+  $$('#catLinks .cat-link').forEach(function(l){var t=byId[l.dataset.go];
+    var hit=!q||(t.t+' '+(t.sig||'')).toLowerCase().indexOf(q)>=0;
+    l.style.display=hit?'':'none';if(hit)any=true;});
+  $('#catEmpty').classList.toggle('on',!any);});
+
+/* ---------- маршрутизация (hash) ---------- */
+function setPage(el){$all('.page, .landing').forEach(function(p){p.classList.remove('on');});el.classList.add('on');}
+function label(s){$('#nowLabel').innerHTML='<b>'+esc(s)+'</b>';}
+function hideArrows(){$all('.nav-arrow').forEach(function(a){a.classList.remove('vis');});}
+function showLanding(){curTopic=null;setPage($('#page-0'));document.body.classList.add('landing-mode');label('Главная');hideArrows();document.title='Python с нуля — интерактивный курс с практикой в браузере';}
+function showToc(){curTopic=null;setPage($('#page-1'));document.body.classList.remove('landing-mode');label('Содержание');hideArrows();refreshUI();document.title='Содержание курса — Python с нуля';}
+function showTopic(id){
+  var t=byId[id];if(!t)return showToc();
+  if(curTopic!==id){curTopic=id;var h=$('#topicHost');h.innerHTML='';h.appendChild(buildTopic(t));}
+  document.body.classList.remove('landing-mode');setPage($('#topicHost > .page'));
+  var i=CH.indexOf(t),L=$('#arrL'),R=$('#arrR');
+  L.classList.toggle('vis',i>0);R.classList.toggle('vis',i<CH.length-1);
+  L.onclick=function(){if(i>0)location.hash='#'+CH[i-1].id;};
+  R.onclick=function(){if(i<CH.length-1)location.hash='#'+CH[i+1].id;};
+  label('Тема '+String(i+1).padStart(2,'0')+' · '+t.t);
+  document.title='Тема '+String(i+1).padStart(2,'0')+' · '+t.t+' — Python с нуля';
+  LS.set('pyc-page',id); /* п.22: ключ используется */
+  window.scrollTo({top:0});
+}
+function route(){
+  var raw=location.hash.replace(/^#/,''),h;
+  try{h=decodeURIComponent(raw);}catch(e){h=raw;}
+  if(!h)return showLanding();
+  if(h==='toc')return showToc();
+  if(byId[h])return showTopic(h);
+  showLanding();
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  var ae=document.activeElement;
+  if(ae&&ae.closest&&ae.closest('input, textarea, select, .cm-editor'))return;
+  if(!curTopic)return;
+  var i=CH.indexOf(byId[curTopic]);
+  if(e.key==='ArrowLeft'&&i>0)location.hash='#'+CH[i-1].id;
+  if(e.key==='ArrowRight'&&i<CH.length-1)location.hash='#'+CH[i+1].id;
+});
+
+/* ---------- сборка страницы темы ---------- */
+function exCard(key,title){
+  var c=CODES[key];
+  var outLab='Вывод';
+  if(c.stdin)outLab='Ввод: '+c.stdin.replace(/\n+/g,' ').trim()+' · вывод';
+  var outPre=c.fail?'(программа упадёт — так и задумано)':esc(c.o||'');
+  return '<h3 class="block-t">Пример · '+esc(title)+'</h3>'+
+  '<div class="codecard" data-copy-src="'+encodeURIComponent(c.c)+'">'+
+  '<div class="cc-head"><span class="cc-file">'+esc(c.f)+(c.fail?'<span class="fail-badge">этот пример должен упасть</span>':'')+(c.approx?'<span class="approx-badge">вывод примерный</span>':'')+'</span>'+
+  '<button type="button" class="cc-copy ex-try" data-ex="'+key+'">▶ попробовать</button>'+
+  '<button type="button" class="cc-copy" data-copy-btn>копировать</button></div>'+
+  '<pre>'+hl(c.c)+'</pre>'+
+  '<div class="cc-out"><div class="cc-out-label">'+esc(outLab)+'</div><pre>'+outPre+'</pre></div>'+
+  /* п.4: песочница у примера — редактор задания не трогаем */
+  '<div class="sandbox" data-sb="'+key+'" hidden>'+
+  '<div class="sb-title">Мини-песочница — правьте код и запускайте здесь, задание не изменится</div>'+
+  '<div class="sb-editor"></div>'+
+  (c.stdin?'<div class="ed-stdin"><label>Данные для ввода</label><textarea class="sb-stdin" rows="2">'+esc(c.stdin)+'</textarea></div>':'')+
+  '<div class="ws-btns"><button type="button" class="op-btn primary sb-run">▶ Запустить</button></div>'+
+  '<div class="cons"></div><div class="err-why" hidden></div></div></div>';
+}
+function buildTopic(t){
+  var num=CH.indexOf(t)+1,isRef=!!t.ref;
+  var sec=document.createElement('section');sec.className='page';
+  var html='<div class="ch-grid"><aside class="ch-side"><div class="lvl">'+LV[t.lvl]+'</div>'+
+  '<div class="ch-num">'+String(num).padStart(2,'0')+'</div><h2>'+esc(t.t)+'</h2>'+
+  '<div class="ch-sig">'+esc(t.sig)+'</div><p class="ch-note">'+t.note+'</p>'+
+  '<div class="margin-note">'+(t.margin||'')+'</div>'+
+  '<div class="margin-note" id="sideStat"></div></aside><div class="prose">'+t.theory+'</div></div>';
+  (t.ex||[]).forEach(function(e){html+=exCard(e[0],e[1]);});
+  if(!isRef&&t.tasks.length){
+    html+='<div class="workshop"><h3 class="block-t">Практика — '+t.tasks.length+' задания</h3>'+
+    '<div class="ws-sub">Каждое задание проверяют автоматические тесты на нескольких входных данных (и структура кода — например, что цикл именно while). Функции тесты вызывают скрыто, поэтому в задачах на функции печатать ничего не нужно.</div>'+
+    t.tasks.map(function(task,i){return taskCard(task,i,t);}).join('')+
+    '<div class="ws ws-quiz"><div class="ws-tag">мини-тест · проверьте себя</div><h4>Проверь себя</h4>'+
+    '<div class="ws-sub qz-head">Вопросы и варианты перемешиваются при каждом показе. На каждый вопрос — 2 попытки; правильный ответ откроется, только когда попытки кончатся. Зачёт — с 80%.</div>'+
+    '<div class="quiz-body"></div><div class="qz-score"></div></div></div>';
+  }
+  html+='<button type="button" class="btn ghost" id="topicNext" style="margin-top:26px"></button>';
+  sec.innerHTML=html;
+  var stat=$('#sideStat',sec);
+  stat.innerHTML='В теме: <b>'+(t.ex||[]).length+'</b> примеров, <b>'+(t.tasks||[]).length+'</b> заданий'+(isRef?'':' , мини-тест из <b>'+t.quiz.length+'</b> вопросов (зачёт с 80%)')+'.<br>Статус: <b>'+esc(statusText(t))+'</b>';
+  if(!isRef){
+    t.tasks.forEach(function(task){wireTask(sec,task,t);});
+    $all('.sol pre',sec).forEach(function(pre,i){pre.innerHTML=hl(TASK_TESTS[t.tasks[i].id].sol);});
+    renderQuiz(sec,t);
+  }
+  $all('.ex-try',sec).forEach(function(b){b.addEventListener('click',function(){toggleSandbox(b.dataset.ex);});});
+  /* п.6: «Следующая тема» — рекомендация, никогда не заблокирована */
+  var nb=$('#topicNext',sec),ni=CH.indexOf(t)+1;
+  if(ni<CH.length){nb.innerHTML='Следующая тема: '+esc(CH[ni].t)+' →';nb.onclick=function(){location.hash='#'+CH[ni].id;};}
+  else{nb.textContent='Это была последняя тема — поздравляем! → к справочнику';nb.onclick=function(){location.hash='#reference';};}
+  if(t.ref)buildFnList(sec);
+  return sec;
+}
+function buildFnList(sec){ /* каталог встроенных функций (п.10) */
+  var FNS=[
+   {n:'print()',d:'печатает значения',s:'print(*args, sep, end)',c:'print("a", "b", sep="-")',o:'a-b'},
+   {n:'input()',d:'читает строку',s:'input(prompt)',c:'name = input("имя: ")',o:'Аня'},
+   {n:'len()',d:'длина',s:'len(obj)',c:'print(len("питон"))',o:'5'},
+   {n:'type()',d:'тип значения',s:'type(obj)',c:'print(type(42))',o:"<class 'int'>"},
+   {n:'id()',d:'идентификатор объекта',s:'id(obj)',c:'print(id(42) > 0)',o:'True'},
+   {n:'help()',d:'справка',s:'help(func)',c:'help(len)',o:'документация'},
+   {n:'dir()',d:'методы объекта',s:'dir(obj)',c:'print("upper" in dir("ab"))',o:'True'},
+   {n:'int() · str()',d:'преобразование типов',s:'int(x)',c:'print(int("42") + 8)',o:'50'},
+   {n:'range()',d:'числа по заказу',s:'range(start, stop, step)',c:'print(list(range(4)))',o:'[0, 1, 2, 3]'},
+   {n:'sum() · min() · max()',d:'агрегаты',s:'sum(iterable)',c:'print(sum([1, 2, 3]))',o:'6'},
+   {n:'divmod()',d:'частное и остаток',s:'divmod(a, b)',c:'print(divmod(17, 5))',o:'(3, 2)'},
+   {n:'sorted()',d:'новый список',s:'sorted(it, key=...)',c:'print(sorted([3, 1, 2]))',o:'[1, 2, 3]'},
+   {n:'enumerate()',d:'индекс + значение',s:'enumerate(it, start)',c:'print(list(enumerate(["а","б"])))',o:"[(0, 'а'), (1, 'б')]"},
+   {n:'zip()',d:'склеивает попарно',s:'zip(a, b)',c:'print(list(zip([1,2],["х","у"])))',o:"[(1, 'х'), (2, 'у')]"},
+   {n:'abs() · round()',d:'модуль и округление',s:'round(x, n)',c:'print(abs(-7))\nprint(round(3.14159, 2))',o:'7\n3.14'}];
+  var fl=$('#fnList',sec);if(!fl)return;
+  fl.innerHTML=FNS.map(function(f){
+    return '<div class="fn-row"><button type="button" class="fn-head"><span class="fn-name">'+esc(f.n)+'</span><span class="fn-desc">'+esc(f.d)+'</span><span class="fn-sign">'+esc(f.s)+'</span></button>'+
+    '<div class="fn-body"><div class="fn-body-in"><div class="fn-demo"><div><span class="t-p">&gt;&gt;&gt;</span> '+hl(f.c)+'</div><span class="t-out">'+esc(f.o)+'</span></div></div></div></div>';}).join('');
+  fl.addEventListener('click',function(e){var h=e.target.closest('.fn-head');if(!h)return;
+    var row=h.parentElement,was=row.classList.contains('open');
+    $all('.fn-row.open',fl).forEach(function(r){r.classList.remove('open');});
+    if(!was)row.classList.add('open');});
+}
+
+/* ---------- задания ---------- */
+function taskCard(task,idx,topic){
+  var st=taskState(task.id);
+  var spec=TASK_TESTS[task.id]||{tests:[]};
+  var isFn=!!(spec.tests[0]&&spec.tests[0].calls);
+  return '<div class="ws ws-editor" data-task="'+task.id+'">'+
+  '<div class="ws-tag">задание '+(idx+1)+' из '+topic.tasks.length+'</div>'+
+  '<h4>'+esc(task.title)+'</h4><p class="ws-sub">'+nl2br(task.text)+'</p>'+
+  '<div class="practice-steps">'+
+    '<div class="practice-step" data-step="predict"><b>01 · Предскажи</b>запиши ожидаемый вывод до запуска</div>'+
+    '<div class="practice-step" data-step="write"><b>02 · Напиши</b>реши без подсказки</div>'+
+    '<div class="practice-step" data-step="fix"><b>03 · Исправь</b>найди причину, если тесты красные</div>'+
+    '<div class="practice-step" data-step="repeat"><b>04 · Повтори</b>закрепи на следующих заданиях</div></div>'+
+  (isFn?'':
+    '<div class="predict"><div class="p-t">Шаг «Предскажи» — что, по-твоему, выведет код? Запиши до первого запуска.</div>'+
+    '<div class="p-row"><input type="text" class="qz-in" placeholder="Например: 15" value="'+esc(st.pred==null?'':st.pred)+'"'+(st.pred!=null||st.runs?' disabled':'')+'></div>'+
+    '<div class="p-res"></div></div>')+
+  '<div class="ed-host"></div>'+
+  '<div class="ws-btns">'+
+    '<button type="button" class="op-btn primary run">▶ Запустить и проверить</button>'+
+    '<button type="button" class="op-btn soft reset">Сброс</button>'+
+    '<button type="button" class="op-btn soft giveup">Я сдаюсь</button>'+
+    '<button type="button" class="op-btn soft showsol" hidden>Показать решение</button>'+
+    '<span class="ws-att">Попытки: '+(st.att||0)+'</span></div>'+
+  '<div class="task-status" aria-live="polite"><span class="task-status-text">Пока не проверено</span></div>'+
+  '<div class="ast-warn" hidden></div>'+
+  '<div class="test-results" aria-live="polite"></div>'+
+  '<div class="err-why" hidden></div>'+
+  '<div class="ws-next"><span class="wsn-msg">Задание сдано!</span><button type="button" class="op-btn primary wsn-btn">Дальше ↓</button></div>'+
+  '<div class="sol"><div class="sol-head"><span class="cc-file">эталонное решение — сравни со своим</span></div><pre></pre></div>'+
+  '</div>';
+}
+function wireTask(sec,task,topic){
+  var card=$('[data-task="'+task.id+'"]',sec);
+  var saved=LS.get('pyc-code:'+task.id,null); /* ключ сохранён из оригинала */
+  var saveT=null;
+  makeEditor($('.ed-host',card),saved!=null?saved:task.s,{onRun:function(){runTask(card,task,topic);},
+    onInput:function(){clearTimeout(saveT);saveT=setTimeout(function(){var api=editors[task.id];if(api)LS.set('pyc-code:'+task.id,api.get());},400);}})
+    .then(function(api){editors[task.id]=api;});
+  $('.run',card).addEventListener('click',function(){runTask(card,task,topic);});
+  $('.reset',card).addEventListener('click',function(){
+    modal('Вернуть стартовый код?','Текущий код задания будет заменён на исходный.',[
+      {label:'Вернуть',cls:'op-btn primary',fn:function(){var api=editors[task.id];if(api)api.set(task.s);LS.set('pyc-code:'+task.id,task.s);}},
+      {label:'Отмена'}]);});
+  $('.giveup',card).addEventListener('click',function(){
+    modal('Показать решение?','Сначала попробуйте ещё немного — задача решается уже изученным материалом.',[
+      {label:'Открыть решение',cls:'op-btn primary',fn:function(){revealSol(card,task,topic);}},
+      {label:'Продолжить пробовать'}]);});
+  $('.showsol',card).addEventListener('click',function(){revealSol(card,task,topic);});
+  updTaskUI(card,task,topic);
+}
+function revealSol(card,task,topic){$('.sol',card).classList.add('open');var st=taskState(task.id);st.gaveUp=true;saveTaskState(task.id);updTaskUI(card,task,topic);}
+function updTaskUI(card,task,topic){
+  var st=taskState(task.id);
+  $('.ws-att',card).textContent='Попытки: '+(st.att||0);
+  var done=doneSet.has(task.id),stat=$('.task-status',card);
+  $('.task-status-text',card).textContent=done?'✓ Задание сдано':(st.runs?'Есть непройденные тесты — исправьте код и попробуйте снова.':'Пока не проверено');
+  stat.className='task-status'+(done?' ok':'');
+  /* п.7: решение — после 3 попыток с изменённым кодом или «Я сдаюсь» */
+  $('.showsol',card).hidden=!(st.att>=3||st.gaveUp);
+  var spec=TASK_TESTS[task.id],isFn=!!(spec.tests[0]&&spec.tests[0].calls);
+  var steps={predict:st.pred!=null,write:(st.runs||0)>0,fix:!!st.fixed,repeat:false};
+  steps.repeat=topic.tasks.every(function(x){return doneSet.has(x.id);});
+  $all('.practice-step',card).forEach(function(p){
+    p.classList.toggle('done',!!steps[p.dataset.step]);
+    if(p.dataset.step==='predict'&&isFn)p.classList.add('skip');});
+  var pin=$('.predict input',card);
+  if(pin)pin.disabled=st.pred!=null||(st.runs||0)>0;
+}
+function runTask(card,task,topic){
+  var api=editors[task.id];
+  if(!api){toast('Редактор ещё готовится — секунду…');return;}
+  var code=api.get();LS.set('pyc-code:'+task.id,code);
+  var st=taskState(task.id),pInput=$('.predict input',card),firstRun=!(st.runs>0);
+  if(firstRun&&pInput&&pInput.value.trim()&&st.pred==null){st.pred=pInput.value.trim();pInput.disabled=true;saveTaskState(task.id);} /* п.9 */
+  var btn=$('.run',card);btn.disabled=true;btn.classList.add('loading');
+  pyCheck(task.id,code).then(function(res){
+    btn.disabled=false;btn.classList.remove('loading');
+    if(res.status!=='ok'){toast('Интерпретатор перезапущен — нажмите «Запустить» ещё раз');return;}
+    handleCheck(card,task,topic,code,st,firstRun,res.result);
+  }).catch(function(){btn.disabled=false;btn.classList.remove('loading');});
+}
+function handleCheck(card,task,topic,code,st,firstRun,out){
+  if(out.kind==='ast'){ /* п.2b: структура не та — попытки не учитываем и шаг «Предскажи» не сгорает */
+    var w=$('.ast-warn',card);w.hidden=false;
+    w.innerHTML='<b>Проверка структуры не пройдена.</b><br>'+out.missing.map(esc).join('<br>');
+    $('.test-results',card).classList.remove('on');
+    return;
+  }
+  $('.ast-warn',card).hidden=true;
+  renderTests(card,out.rows);
+  var allOk=out.allOk;
+  /* п.7: попытка считается, только если код изменился с прошлой учтённой */
+  if(st.lastCode!==code){st.att=(st.att||0)+1;st.lastCode=code;}
+  st.runs=(st.runs||0)+1;
+  if(!allOk)st.hadFail=true;else if(st.hadFail)st.fixed=true;
+  if(firstRun&&st.pred!=null){
+    var actual='';for(var i=0;i<out.rows.length;i++)if(out.rows[i].stdin!=null){actual=out.rows[i].got;break;}
+    showPredict(card,st.pred,actual);}
+  var idx=topic.tasks.indexOf(task);
+  if(allOk){
+    if(!doneSet.has(task.id)){doneSet.add(task.id);toast('Задание сдано: '+task.title,true);}
+    showNext(card,topic,idx);
+  }else{doneSet.delete(task.id);var nx=$('.ws-next',card);if(nx)nx.classList.remove('show');}
+  saveTaskState(task.id);saveProgress();updTaskUI(card,task,topic);
+}
+function renderTests(card,rows){
+  var box=$('.test-results',card);box.classList.add('on');
+  box.innerHTML=rows.map(function(r,i){
+    var h='<div class="test-row '+(r.ok?'ok':'fail')+'"><b>'+(r.ok?'✓':'×')+' Тест '+(i+1)+(r.label?' · '+esc(r.label):'')+'</b>';
+    if(r.stdin!=null){
+      if(r.stdin!=='')h+='<span class="t-in">ввод: '+esc(r.stdin.replace(/\n/g,' ⏎ '))+'</span>';
+      /* п.3: человеческий разбор «Ожидалось … / Получено …» */
+      h+='<span class="t-diff">Ожидалось: '+esc(normOut(r.expect))+'\nПолучено:  '+esc(normOut(r.got))+'</span>';
+    }else h+='<span class="t-diff">Ожидалось: '+esc(r.expect)+'\nПолучено:  '+esc(r.got)+'</span>';
+    return h+'</div>';}).join('');
+  var bad=rows.filter(function(r){return !r.ok;})[0],whyBox=$('.err-why',card);
+  var why=bad?translateErr(bad.got):null; /* п.12 */
+  if(why){whyBox.innerHTML=errWhyHTML(why);whyBox.hidden=false;}else whyBox.hidden=true;
+}
+function showPredict(card,pred,actual){
+  var box=$('.p-res',card);
+  var isErr=/^\s*Traceback\s*\(/m.test(actual)||String(actual).indexOf('[превышено время')>=0;
+  var shown=isErr?'(программа завершилась ошибкой — см. «Что это значит» ниже)':normOut(actual);
+  var ok=!isErr&&normOut(pred).trim()!==''&&normOut(pred).trim()===normOut(actual).trim();
+  box.className='p-res on '+(ok?'ok':'no');
+  box.innerHTML='Ваш прогноз: «'+esc(pred)+'»<br>Вывод программы: «'+esc(shown)+'»<br><b>'+(ok?'Совпало — отличная интуиция!':'Не совпало. Сравните построчно — так растёт интуиция.')+'</b>';
+}
+function showNext(card,topic,idx){
+  var nx=$('.ws-next',card);if(!nx)return;
+  nx.classList.add('show');
+  var isLast=idx===topic.tasks.length-1;
+  $('.wsn-msg',nx).textContent=isLast?'Все задания темы сданы — остался мини-тест.':'Задание сдано!';
+  var b=$('.wsn-btn',nx);
+  b.textContent=isLast?'К мини-тесту ↓':'К заданию '+(idx+2)+' ↓';
+  b.onclick=function(){
+    var target=isLast?$('.ws-quiz',$('#topicHost')):$('[data-task="'+topic.tasks[idx+1].id+'"]',$('#topicHost'));
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});};
+}
+
+/* ---------- песочницы примеров (п.4) ---------- */
+function toggleSandbox(key){
+  var sb=$('[data-sb="'+key+'"]');if(!sb)return;
+  sb.hidden=!sb.hidden;
+  if(!sb.hidden&&!sb.dataset.init){
+    sb.dataset.init='1';
+    makeEditor($('.sb-editor',sb),CODES[key].c,{onRun:function(){runSandbox(key);}})
+      .then(function(api){sandboxApis[key]=api;});
+    $('.sb-run',sb).addEventListener('click',function(){runSandbox(key);});
+  }
+}
+function runSandbox(key){
+  var sb=$('[data-sb="'+key+'"]'),api=sandboxApis[key];
+  if(!api){toast('Редактор ещё готовится — секунду…');return;}
+  var btn=$('.sb-run',sb);btn.disabled=true;btn.classList.add('loading');
+  var stdinEl=$('.sb-stdin',sb);
+  pyRun(api.get(),stdinEl?stdinEl.value:'',3).then(function(res){
+    btn.disabled=false;btn.classList.remove('loading');
+    if(res.status!=='ok'){toast('Интерпретатор перезапущен — попробуйте ещё раз');return;}
+    var r=res.result,cons=$('.cons',sb);cons.classList.add('on');
+    var html='';
+    if(r.out)html+='<div class="c-line c-out">'+esc(r.out)+'</div>';
+    if(r.status==='timeout')html+='<div class="c-line c-sys">Превышено время выполнения (3 с) — возможно, цикл не завершается.</div>';
+    if(r.err)html+='<div class="c-line c-err">'+esc(prettyTrace(r.err))+'</div>';
+    cons.innerHTML=html||'<div class="c-line c-sys">(программа завершилась без вывода)</div>';
+    var whyBox=$('.err-why',sb),why=translateErr(r.err||(r.status==='timeout'?'время выполнения':''));
+    if(why){whyBox.innerHTML=errWhyHTML(why);whyBox.hidden=false;}else whyBox.hidden=true;
+  }).catch(function(){btn.disabled=false;btn.classList.remove('loading');});
+}
+
+/* ---------- мини-тест (п.1, п.13) ---------- */
+function normAns(s){ /* унификация кавычек и пробелов в скобках */
+  var t=String(s).trim();
+  t=t.replace(/[«»“”„]/g,'"').replace(/[‘’`]/g,"'");
+  t=t.replace(/\(\s+/g,'(').replace(/\s+\)/g,')');
+  t=t.replace(/\[\s+/g,'[').replace(/\s+\]/g,']');
+  t=t.replace(/\s*,\s*/g,',');
+  return t.replace(/\s+/g,' ').replace(/"/g,"'");
+}
+function ansMatches(val,acc){var a=normAns(val);
+  return (acc||[]).some(function(x){var b=normAns(x);return a===b||a.replace(/\s+/g,'')===b.replace(/\s+/g,'');});}
+function renderQuiz(sec,topic){
+  var host=$('.quiz-body',sec);
+  quizRS[topic.id]={items:topic.quiz.map(function(q){
+    return{q:q,opts:q.type==='choice'?shuffle(q.opts):null,att:0,fin:false,ok:false};})};
+  var st=quizRS[topic.id];
+  host.innerHTML=st.items.map(function(it,qi){
+    var h='<div class="qz-q" data-qi="'+qi+'"><span class="qz-n">'+(qi+1)+'.</span><span class="qz-text">'+esc(it.q.q)+'</span>';
+    if(it.q.code)h+='<div class="qz-code">'+hl(it.q.code)+'</div>';
+    if(it.q.type==='choice'){
+      h+='<div class="qz-opts">'+it.opts.map(function(o){return '<label class="opt"><input type="radio" name="q_'+topic.id+'_'+qi+'" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';}).join('')+'</div>';
+      h+='<button type="button" class="op-btn primary qz-check">Проверить</button>';
+    }else{
+      h+='<div class="p-row"><input class="qz-in" type="text" spellcheck="false" autocomplete="off" placeholder="ваш ответ"><button type="button" class="op-btn primary qz-check">Проверить</button></div>';
+    }
+    return h+'<div class="qz-att"></div><div class="qz-fb"></div></div>';}).join('');
+  $all('.qz-q',host).forEach(function(qel){
+    var qi=+qel.dataset.qi,it=st.items[qi];
+    if(it.q.type==='choice'){
+      $all('input[type=radio]',qel).forEach(function(r){
+        r.addEventListener('change',function(){quizAttempt(sec,topic,qi,r.value,qel);});});
+    }else{
+      var inp=$('.qz-in',qel),btn=$('.qz-check',qel);
+      btn.addEventListener('click',function(){quizAttempt(sec,topic,qi,inp.value,qel);});
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();btn.click();}});
+    }});
+  updQuizScore(sec,topic);
+}
+function quizAttempt(sec,topic,qi,val,qel){
+  var st=quizRS[topic.id],it=st.items[qi],q=it.q;
+  if(it.fin||!String(val).trim())return;
+  it.att++;
+  var ok=q.type==='choice'?val===q.a:ansMatches(val,q.ans);
+  var fb=$('.qz-fb',qel),att=$('.qz-att',qel);
+  if(q.type==='choice'){
+    var labels=$all('.opt',qel);
+    labels.forEach(function(l){l.classList.remove('wrong');});
+    if(!ok){var chosen=labels.filter(function(l){return $('input',l).value===val;})[0];if(chosen)chosen.classList.add('wrong');}
+  }
+  if(ok){
+    it.fin=true;it.ok=true;
+    if(q.type==='choice'){
+      $all('.opt',qel).forEach(function(l){var i=$('input',l);i.disabled=true;
+        if(i.value===q.a)l.classList.add('right');else l.classList.add('dim');});
+    }else{var i2=$('.qz-in',qel);i2.disabled=true;i2.classList.add('right');$('.qz-check',qel).disabled=true;}
+    fb.className='qz-fb on ok';
+    fb.innerHTML='✓ <b>Верно!</b>'+(q.why?'<div class="qz-why">'+esc(q.why)+'</div>':'');
+  }else if(it.att>=2){
+    /* правильный ответ раскрываем только после исчерпания попыток (п.1) */
+    it.fin=true;it.ok=false;
+    if(q.type==='choice'){
+      $all('.opt',qel).forEach(function(l){var i=$('input',l);i.disabled=true;
+        if(i.value===q.a)l.classList.add('right');});
+    }else{$('.qz-in',qel).disabled=true;$('.qz-check',qel).disabled=true;}
+    fb.className='qz-fb on no';
+    var right=q.type==='choice'?q.a:q.ans[0];
+    fb.innerHTML='Попытки закончились. Правильный ответ: <b>'+esc(right)+'</b>'+(q.why?'<div class="qz-why"><b>Разбор:</b> '+esc(q.why)+'</div>':'');
+  }else{
+    if(q.type==='choice')$all('.opt',qel).forEach(function(l){$('input',l).checked=false;});
+    fb.className='qz-fb on no';
+    fb.textContent='× Пока не то.'+(q.hint?' '+q.hint:'')+' Осталась одна попытка.';
+  }
+  att.textContent='Попыток: '+it.att+' из 2';
+  updQuizScore(sec,topic);
+}
+function updQuizScore(sec,topic){
+  var st=quizRS[topic.id],total=st.items.length;
+  var answered=st.items.filter(function(i){return i.fin;}).length;
+  var ok=st.items.filter(function(i){return i.ok;}).length;
+  var box=$('.qz-score',sec);
+  if(!answered){box.className='qz-score';box.innerHTML='';return;}
+  var passed=answered===total&&ok/total>=0.8; /* п.1: зачёт 80% */
+  var verdict=answered<total?('Отвечено '+answered+' из '+total):(passed?('Зачёт! '+ok+' из '+total):('Пока не зачёт: '+ok+' из '+total+' (нужно 80%)'));
+  box.className='qz-score on'+(passed?' pass':(answered===total?' fail':''));
+  box.innerHTML='<div class="qz-verdict">'+esc(verdict)+'</div>'+
+    (answered===total&&!passed?'<div class="rst-d">Перечитайте теорию и пройдите заново — варианты перемешаются.</div>':'')+
+    (answered===total?'<button type="button" class="op-btn retake">Пройти ещё раз</button>':'');
+  if(answered===total){
+    var key='quiz:'+topic.id;
+    if(passed){if(!doneSet.has(key))toast('Мини-тест темы «'+topic.t+'» сдан','ok');doneSet.add(key);}
+    else doneSet.delete(key);
+    saveProgress();
+  }
+  var rb=$('.retake',box);
+  if(rb)rb.addEventListener('click',function(){renderQuiz(sec,topic);}); /* перемешивание при повторе */
+}
+
+/* ---------- копирование кода (как в оригинале) ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-copy-btn]');
+  if(!b)return;
+  var host=b.closest('[data-copy-src]');if(!host)return;
+  var code;try{code=decodeURIComponent(host.getAttribute('data-copy-src'));}catch(x){code=host.getAttribute('data-copy-src');}
+  function done(ok){if(ok){b.classList.add('copied');b.textContent='скопировано';toast('Код скопирован','ok');}
+    else toast('Не удалось скопировать — выделите код вручную');
+    setTimeout(function(){b.classList.remove('copied');b.textContent='копировать';},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){done(true);},function(){done(false);});
+  else{try{var ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();done(ok);}catch(x){done(false);}}
+});
+
+/* ---------- миграция старого прогресса (п.22: без reload) ---------- */
+function checkLegacy(){
+  var legacyKeys=Array.from(doneSet).filter(function(x){return x.indexOf('legacy:')===0||x.indexOf('legacy-q:')===0;});
+  if(!legacyKeys.length)return;
+  var seen={},legacyIds=[];
+  legacyKeys.forEach(function(x){var id=x.indexOf('legacy:')===0?x.slice(7):x.slice(9);if(id&&!seen[id]){seen[id]=true;legacyIds.push(id);}});
+  modal('Обновление прогресса',
+    'Найден прогресс старого формата: отмечено тем — '+legacyIds.length+'. Перенести? Тем будут засчитаны все задания и мини-тест.',
+    [{label:'Перенести',cls:'op-btn primary',fn:function(){
+        legacyIds.forEach(function(oldId){
+          var t=byId[oldId]||(oldId==='loopelse'?byId['whiletrue']:null);
+          if(t){(t.tasks||[]).forEach(function(tk){doneSet.add(tk.id);});if((t.quiz||[]).length)doneSet.add('quiz:'+t.id);}});
+        legacyKeys.forEach(function(k){doneSet.delete(k);});
+        saveProgress();toast('Прогресс перенесён',true);}},
+     {label:'Нет, забыть его',fn:function(){
+        legacyKeys.forEach(function(k){doneSet.delete(k);});
+        saveProgress();refreshUI();}}]);
+}
+
+/* ---------- сброс прогресса ---------- */
+ $('#resetAllBtn').addEventListener('click',function(){
+  modal('Сбросить прогресс?','Будут удалены все отметки о заданиях, результаты тестов и сохранённый код. Действие нельзя отменить.',[
+    {label:'Удалить всё',cls:'op-btn primary',fn:function(){
+        try{var kill=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+          if(k.indexOf('pyc-')===0&&k!=='pyc-theme')kill.push(k);}
+        kill.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+        doneSet.clear();stateStore={};quizRS={};curTopic=null;
+        refreshUI();toast('Прогресс сброшен',true);
+        history.pushState(null,'',location.pathname);route();}},
+    {label:'Отмена'}]);
+});
+
+/* ---------- лендинг (п.5): «Начать заниматься» ведёт к теме 1 ---------- */
+var learn0=CH.filter(function(t){return !t.ref;})[0];
+ $('#landStart').addEventListener('click',function(){location.hash='#toc';});
+ $('#landLesson').addEventListener('click',function(){location.hash='#'+learn0.id;});
+ $('#logoHome').addEventListener('click',function(){history.pushState(null,'',location.pathname);route();});
+ $('#logoHome').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();history.pushState(null,'',location.pathname);route();}});
+
+/* ---------- фото-дублёр (как в оригинале) ---------- */
+(function(){var probe=new Image();probe.onload=function(){document.documentElement.classList.add('has-photo');};probe.src='hero-python.jpg';})();
+
+/* ---------- Service Worker (п.19): необязателен; если рядом лежит sw.js — включится офлайн-кэш ---------- */
+if(('serviceWorker' in navigator)&&(location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+
+/* ---------- старт ---------- */
+buildCatalog();buildToc();fillStats();refreshUI();checkLegacy();
+var savedPage=LS.get('pyc-page',null); /* п.22: продолжаем с последней темы, если в адресе нет хеша */
+if(!location.hash&&typeof savedPage==='string'&&byId[savedPage])location.replace('#'+savedPage);
+else route();
+})();
+</script>
+</body>
+</html>

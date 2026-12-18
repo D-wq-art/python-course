@@ -1,59 +1,131 @@
-import { useState } from 'react';
+import { useId, useState, type ReactElement } from 'react';
+import { Check, Copy, Lightbulb, Loader2, Play, Terminal } from 'lucide-react';
+import { explainError, runPython, type RunResult } from '../lib/pythonRunner';
+import { WindowDots } from './ui';
 
 interface CodeBlockProps {
   code: string;
   title: string;
   explanation: string;
+  output?: string;
 }
 
-export default function CodeBlock({ code, title, explanation }: CodeBlockProps) {
+interface Token {
+  start: number;
+  end: number;
+  type: 'string' | 'keyword' | 'builtin' | 'number';
+}
+
+const TOKEN_CLASS: Record<Token['type'], string> = {
+  string: 'tok-string',
+  keyword: 'tok-kw',
+  builtin: 'tok-builtin',
+  number: 'tok-number',
+};
+
+const STRING_PATTERN = /(?:[fFrRbBuU]{0,2})("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g;
+const KEYWORD_PATTERN =
+  /\b(def|class|if|elif|else|for|while|return|import|from|as|try|except|finally|raise|with|in|not|and|or|is|None|True|False|break|continue|pass|lambda|yield|global|nonlocal|assert|del|match|case)\b/g;
+const BUILTIN_PATTERN =
+  /\b(print|len|range|int|float|str|bool|list|dict|set|tuple|type|input|open|sorted|filter|map|enumerate|zip|min|max|sum|abs|round|super|isinstance|reversed|any|all)\b/g;
+const NUMBER_PATTERN = /\b\d+(?:\.\d+)?\b/g;
+const INPUT_PATTERN = /\binput\s*\(/;
+
+export default function CodeBlock({ code, title, explanation, output }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [stdin, setStdin] = useState('');
+  const [result, setResult] = useState<RunResult | null>(null);
+  const [crash, setCrash] = useState<string | null>(null);
+  const stdinId = useId();
+  const hasInput = INPUT_PATTERN.test(code);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(code);
+    navigator.clipboard.writeText(code).catch(() => undefined);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleRun = async () => {
+    if (busy) return;
+    setBusy(true);
+    setResult(null);
+    setCrash(null);
+    try {
+      const data = await runPython(code, stdin);
+      setResult(data);
+    } catch (error) {
+      setCrash(error instanceof Error ? error.message : 'Не удалось запустить Python');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const friendly = result?.status === 'error' ? explainError(result.err) : null;
+  const statusLabel = crash
+    ? 'ошибка'
+    : result?.status === 'ok'
+      ? 'выполнено'
+      : result?.status === 'timeout'
+        ? 'остановлено'
+        : 'ошибка';
+  const statusTone = !crash && result?.status === 'ok'
+    ? 'text-[#86cf95]'
+    : !crash && result?.status === 'timeout'
+      ? 'text-[#e0b56a]'
+      : 'text-[#f08a8a]';
+  const showConsole = busy || Boolean(result) || Boolean(crash);
+
   return (
-    <div className="rounded-2xl overflow-hidden border border-gray-800 bg-gray-900 my-6">
-      <div className="flex items-center justify-between px-4 py-3 bg-gray-800/50 border-b border-gray-800">
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1.5">
-            <div className="w-3 h-3 rounded-full bg-red-500/80" />
-            <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-            <div className="w-3 h-3 rounded-full bg-green-500/80" />
-          </div>
-          <span className="text-sm text-gray-400 ml-2 font-mono">{title}</span>
+    <div className="overflow-hidden rounded-2xl border border-code-line bg-code">
+      <div className="flex items-center justify-between gap-2 border-b border-code-line bg-code-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+          <WindowDots />
+          <span className="truncate font-mono text-xs text-[#b8cabf]">{title}</span>
         </div>
-        <button
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-700/50 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors"
-        >
-          {copied ? (
-            <>
-              <svg className="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              <span className="text-green-400">Скопировано!</span>
-            </>
-          ) : (
-            <>
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              Копировать
-            </>
-          )}
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={handleRun}
+            disabled={busy}
+            aria-label={busy ? 'Пример выполняется' : 'Запустить пример кода'}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[#c8f25c] px-3 text-xs font-medium text-[#101505] transition-colors hover:bg-[#d7f97d] disabled:cursor-wait disabled:opacity-60"
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Play className="h-4 w-4 fill-current" />
+            )}
+            <span>{busy ? 'Запуск…' : 'Запустить'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label={copied ? 'Код скопирован' : 'Скопировать код'}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-code-line bg-code px-2.5 text-xs font-medium text-[#b8cabf] transition-colors hover:border-[#3a4a42] hover:text-[#eef1ef] sm:px-3"
+          >
+            {copied ? (
+              <>
+                <Check className="h-4 w-4 text-[#86cf95]" />
+                <span className="hidden sm:inline">Готово</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                <span className="hidden sm:inline">Копировать</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
-      <div className="p-4 overflow-x-auto">
-        <pre className="text-sm leading-relaxed">
-          <code className="text-gray-300">
-            {code.split('\n').map((line, i) => (
-              <div key={i} className="flex">
-                <span className="inline-block w-8 text-right mr-4 text-gray-600 select-none text-xs leading-relaxed">
-                  {i + 1}
+
+      <div className="overflow-x-auto p-4 sm:p-5">
+        <pre className="font-mono text-[13px] leading-6">
+          <code className="text-[#e2ece6]">
+            {code.split('\n').map((line, index) => (
+              <div key={index} className="flex">
+                <span className="mr-4 inline-block w-7 shrink-0 select-none text-right font-mono text-xs leading-6 tabular-nums text-[#4e6258]">
+                  {index + 1}
                 </span>
                 <span className="flex-1">
                   <HighlightedLine line={line} />
@@ -63,106 +135,195 @@ export default function CodeBlock({ code, title, explanation }: CodeBlockProps) 
           </code>
         </pre>
       </div>
-      <div className="px-4 py-3 bg-blue-500/5 border-t border-gray-800">
-        <p className="text-sm text-blue-300/80 flex items-start gap-2">
-          <span className="text-blue-400 mt-0.5">💡</span>
-          {explanation}
+
+      {hasInput && (
+        <div className="border-t border-code-line bg-code-2 px-4 py-3.5 sm:px-5">
+          <label
+            htmlFor={stdinId}
+            className="mb-2 block font-mono text-[11px] text-[#8fa398]"
+          >
+            stdin: данные для input()
+          </label>
+          <textarea
+            id={stdinId}
+            value={stdin}
+            onChange={(event) => setStdin(event.target.value)}
+            spellCheck={false}
+            rows={2}
+            placeholder="По одному значению на строку"
+            className="code-area block w-full resize-y rounded-lg border border-code-line bg-code px-3 py-2 font-mono text-[12.5px] leading-relaxed text-[#e7f0ea] caret-[#c8f25c] outline-none transition-colors placeholder:text-[#7f978a] focus:border-[#c8f25c]/60"
+          />
+          <p className="mt-2 text-xs leading-relaxed text-[#7f978a]">
+            Каждый вызов input() читает одну строку. Введите данные и нажмите «Запустить».
+          </p>
+        </div>
+      )}
+
+      {output && (
+        <div className="border-t border-code-line bg-code-2 px-4 py-3.5 sm:px-5">
+          <p className="mb-2 font-mono text-[11px] text-[#8fa398]">Ожидаемый вывод</p>
+          <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[#b8cabf]">
+            {output}
+          </pre>
+        </div>
+      )}
+
+      {showConsole && (
+        <div className="border-t border-code-line bg-code px-4 py-3.5 sm:px-5" aria-live="polite">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#8fa398]">
+              <Terminal className="h-4 w-4" />
+              Результат запуска
+            </span>
+            {busy ? (
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9db2a5]">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                выполняется
+              </span>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono text-[11px] ${statusTone}`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                {statusLabel}
+              </span>
+            )}
+          </div>
+
+          {busy ? (
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-[#9db2a5]">
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+              Первый запуск загружает интерпретатор Python — это может занять несколько секунд.
+            </p>
+          ) : crash ? (
+            <p className="break-words rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#f0c9c9]">
+              {crash}
+            </p>
+          ) : result ? (
+            <>
+              <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[#e7f0ea]">
+                {result.out && <span>{result.out}</span>}
+                {result.err && <span className="text-[#f08a8a]">{result.err}</span>}
+                {!result.out && !result.err && (
+                  <span className="text-[#7f978a]">
+                    {result.status === 'ok'
+                      ? '(программа ничего не вывела)'
+                      : result.status === 'timeout'
+                        ? 'Программа работала слишком долго и была остановлена.'
+                        : 'Не удалось выполнить код.'}
+                  </span>
+                )}
+              </pre>
+              {friendly && (
+                <div className="mt-2.5 rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 text-xs leading-relaxed text-[#e7d0d0]">
+                  <span className="font-medium text-[#f08a8a]">
+                    {friendly.type}
+                    {friendly.line ? ` · строка ${friendly.line}` : ''}.
+                  </span>{' '}
+                  {friendly.hint}
+                </div>
+              )}
+            </>
+          ) : null}
+        </div>
+      )}
+
+      <div className="flex items-start gap-2.5 border-t border-code-line bg-code-2 px-4 py-3.5 sm:px-5">
+        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#8fa398]" aria-hidden="true" />
+        <p className="text-[13px] leading-relaxed text-[#b8cabf]">
+          {explanation.replace(/\*\*/g, '').replace(/`/g, '')}
         </p>
       </div>
     </div>
   );
 }
 
-function HighlightedLine({ line }: { line: string }) {
-  // Simple syntax highlighting for Python
-  const highlightLine = (text: string): JSX.Element[] => {
-    const parts: JSX.Element[] = [];
-    let remaining = text;
-    let key = 0;
+function getCommentIndex(line: string): number {
+  let quote: string | null = null;
 
-    // Comment
-    const commentMatch = remaining.match(/^(.*?)(#.*)$/);
-    if (commentMatch) {
-      const beforeComment = commentMatch[1];
-      const comment = commentMatch[2];
-      parts.push(...highlightNonComment(beforeComment, key));
-      parts.push(<span key={`c-${key + 100}`} className="text-gray-500 italic">{comment}</span>);
-      return parts;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (char === '\\') {
+        index += 1;
+      } else if (char === quote) {
+        quote = null;
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '#') {
+      return index;
     }
+  }
 
-    return highlightNonComment(text, 0);
+  return -1;
+}
+
+export function HighlightedLine({ line }: { line: string }) {
+  const commentIndex = getCommentIndex(line);
+
+  if (commentIndex >= 0) {
+    const before = line.slice(0, commentIndex);
+    const comment = line.slice(commentIndex);
+    return (
+      <>
+        {before.length > 0 && highlightNonComment(before)}
+        <span className="tok-comment">{comment}</span>
+      </>
+    );
+  }
+
+  return <>{highlightNonComment(line)}</>;
+}
+
+function highlightNonComment(text: string): ReactElement[] {
+  const tokens: Token[] = [];
+
+  const collect = (pattern: RegExp, type: Token['type']) => {
+    pattern.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match[0].length === 0) {
+        pattern.lastIndex += 1;
+        continue;
+      }
+      const start = match.index;
+      const end = start + match[0].length;
+      if (!tokens.some((token) => start < token.end && end > token.start)) {
+        tokens.push({ start, end, type });
+      }
+    }
   };
 
-  const highlightNonComment = (text: string, startKey: number): JSX.Element[] => {
-    const parts: JSX.Element[] = [];
-    const keywords = /\b(def|class|if|elif|else|for|while|return|import|from|as|try|except|finally|raise|with|in|not|and|or|is|None|True|False|break|continue|pass|lambda|yield|global|nonlocal|assert|del)\b/g;
-    const builtins = /\b(print|len|range|int|float|str|bool|list|dict|set|tuple|type|input|open|sorted|filter|map|enumerate|zip|min|max|sum|abs|round|super|isinstance)\b/g;
-    const strings = /(["'])(?:(?!\1).)*?\1|f(["'])(?:(?!\2).)*?\2/g;
-    const numbers = /\b(\d+\.?\d*)\b/g;
+  collect(STRING_PATTERN, 'string');
+  collect(KEYWORD_PATTERN, 'keyword');
+  collect(BUILTIN_PATTERN, 'builtin');
+  collect(NUMBER_PATTERN, 'number');
 
-    // Tokenize
-    const tokens: { start: number; end: number; type: string }[] = [];
+  tokens.sort((a, b) => a.start - b.start);
 
-    // Find strings first
-    let match;
-    const strRegex = /(["'])(?:(?=(\\?))\2.)*?\1|f(["'])(?:(?=(\\?))\4.)*?\3/g;
-    while ((match = strRegex.exec(text)) !== null) {
-      tokens.push({ start: match.index, end: match.index + match[0].length, type: 'string' });
+  const parts: ReactElement[] = [];
+  let position = 0;
+
+  tokens.forEach((token, index) => {
+    if (token.start > position) {
+      parts.push(<span key={`plain-${index}-${position}`}>{text.slice(position, token.start)}</span>);
     }
+    parts.push(
+      <span key={`token-${index}-${token.start}`} className={TOKEN_CLASS[token.type]}>
+        {text.slice(token.start, token.end)}
+      </span>,
+    );
+    position = token.end;
+  });
 
-    // Find keywords
-    const kwRegex = /\b(def|class|if|elif|else|for|while|return|import|from|as|try|except|finally|raise|with|in|not|and|or|is|None|True|False|break|continue|pass|lambda|yield)\b/g;
-    while ((match = kwRegex.exec(text)) !== null) {
-      if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-        tokens.push({ start: match.index, end: match.index + match[0].length, type: 'keyword' });
-      }
-    }
+  if (position < text.length) {
+    parts.push(<span key={`tail-${position}`}>{text.slice(position)}</span>);
+  }
 
-    // Find builtins
-    const biRegex = /\b(print|len|range|int|float|str|bool|list|dict|set|tuple|type|input|open|sorted|filter|map|enumerate|zip|min|max|sum|abs|round|super|isinstance)\b/g;
-    while ((match = biRegex.exec(text)) !== null) {
-      if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-        tokens.push({ start: match.index, end: match.index + match[0].length, type: 'builtin' });
-      }
-    }
+  if (parts.length === 0) {
+    parts.push(<span key="empty">{text}</span>);
+  }
 
-    // Find numbers
-    const numRegex = /\b(\d+\.?\d*)\b/g;
-    while ((match = numRegex.exec(text)) !== null) {
-      if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-        tokens.push({ start: match.index, end: match.index + match[0].length, type: 'number' });
-      }
-    }
-
-    // Sort by position
-    tokens.sort((a, b) => a.start - b.start);
-
-    // Build highlighted parts
-    let pos = 0;
-    for (const token of tokens) {
-      if (token.start > pos) {
-        parts.push(<span key={startKey + pos}>{text.slice(pos, token.start)}</span>);
-      }
-      const tokenText = text.slice(token.start, token.end);
-      const className = {
-        'keyword': 'text-purple-400 font-medium',
-        'builtin': 'text-blue-400',
-        'string': 'text-green-400',
-        'number': 'text-orange-400',
-      }[token.type] || '';
-      parts.push(<span key={startKey + token.start} className={className}>{tokenText}</span>);
-      pos = token.end;
-    }
-    if (pos < text.length) {
-      parts.push(<span key={startKey + pos}>{text.slice(pos)}</span>);
-    }
-
-    if (parts.length === 0) {
-      parts.push(<span key={startKey}>{text}</span>);
-    }
-
-    return parts;
-  };
-
-  return <>{highlightLine(line)}</>;
+  return parts;
 }

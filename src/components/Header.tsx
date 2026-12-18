@@ -1,59 +1,84 @@
 import { Link, useLocation } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
 import { lessons } from '../data/lessons';
+import { ProgressRing } from './ui';
 
 interface HeaderProps {
   completedLessons: number[];
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
-export default function Header({ completedLessons }: HeaderProps) {
+const navBase =
+  'inline-flex h-8 items-center rounded-lg px-2 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]';
+const navActive = 'bg-panel-2 text-ink';
+const navIdle = 'text-muted hover:bg-panel-2/60 hover:text-ink';
+
+export default function Header({ completedLessons, theme, onToggleTheme }: HeaderProps) {
   const location = useLocation();
   const progress = Math.round((completedLessons.length / lessons.length) * 100);
+  const inLessons = location.pathname === '/' || location.pathname.startsWith('/lesson');
+  const inGame = location.pathname === '/game';
+  const inProgress = location.pathname === '/progress';
 
   return (
-    <header className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-xl font-bold shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
-              🐍
-            </div>
-            <div>
-              <h1 className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                Python с нуля
-              </h1>
-              <p className="text-xs text-gray-500 -mt-0.5">Курс программирования</p>
-            </div>
+    <header className="sticky top-0 z-50 border-b border-line bg-[var(--lab-header)] backdrop-blur-xl">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-2">
+          <Link to="/" className="flex min-w-0 items-center" aria-label="PY//GENESIS — на главную">
+            <span className="whitespace-nowrap font-display text-[15px] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-lg">
+              PY<span className="text-accent">//</span>GENESIS
+            </span>
           </Link>
 
-          <nav className="flex items-center gap-4">
+          <nav aria-label="Основная навигация" className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <Link
               to="/"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                location.pathname === '/'
-                  ? 'text-blue-400 bg-blue-400/10'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'
-              }`}
+              aria-current={inLessons ? 'page' : undefined}
+              className={`${navBase} ${inLessons ? navActive : navIdle}`}
             >
               Уроки
             </Link>
             <Link
+              to="/game"
+              aria-current={inGame ? 'page' : undefined}
+              className={`${navBase} ${inGame ? navActive : navIdle}`}
+            >
+              Игра
+            </Link>
+            <Link
               to="/progress"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                location.pathname === '/progress'
-                  ? 'text-blue-400 bg-blue-400/10'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'
-              }`}
+              aria-current={inProgress ? 'page' : undefined}
+              className={`${navBase} ${inProgress ? navActive : navIdle}`}
             >
               Прогресс
             </Link>
-            <div className="hidden sm:flex items-center gap-2 ml-2">
-              <div className="w-24 h-2 bg-gray-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500"
-                  style={{ width: `${progress}%` }}
-                />
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+              aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+              className="ml-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-panel-2 text-muted transition-colors hover:border-line-strong hover:text-ink sm:ml-1"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <div
+              className="ml-1 hidden items-center gap-3 border-l border-line pl-4 lg:flex"
+              title={`Пройдено ${completedLessons.length} из ${lessons.length} уроков`}
+            >
+              <ProgressRing
+                percent={progress}
+                size={32}
+                strokeWidth={9}
+                trackColor="var(--lab-line-strong)"
+                ariaLabel={`Пройдено ${progress}% курса`}
+              />
+              <div className="leading-none">
+                <div className="font-mono text-xs font-medium tabular-nums text-ink">{progress}%</div>
+                <div className="mt-1 text-[11px] text-faint">курс</div>
               </div>
-              <span className="text-xs text-gray-500">{progress}%</span>
             </div>
           </nav>
         </div>

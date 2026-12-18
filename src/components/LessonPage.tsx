@@ -1,400 +1,413 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getLessonById, lessons } from '../data/lessons';
+import { useEffect, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Code2,
+  ListChecks,
+  Terminal,
+} from 'lucide-react';
+import { getLessonById, lessons, referenceEntries } from '../data/lessons';
+import { pad2 } from '../lib/format';
+import { plural } from '../lib/plural';
 import CodeBlock from './CodeBlock';
-import { useState } from 'react';
+import FormattedContent from './FormattedContent';
+import PracticePanel from './PracticePanel';
+import QuizSection from './QuizSection';
 
 interface LessonPageProps {
   completedLessons: number[];
+  completedTasks: string[];
   markLessonComplete: (id: number) => void;
+  markTaskSolved: (taskId: string) => void;
 }
 
-export default function LessonPage({ completedLessons, markLessonComplete }: LessonPageProps) {
+export default function LessonPage({
+  completedLessons,
+  completedTasks,
+  markLessonComplete,
+  markTaskSolved,
+}: LessonPageProps) {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const lessonId = parseInt(id || '1');
+  const lessonId = parseInt(id || '1', 10);
   const lesson = getLessonById(lessonId);
-  const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!lesson) return;
+    if (lesson.tasks.length === 0) return;
+    if (lesson.tasks.every((task) => completedTasks.includes(task.id))) {
+      markLessonComplete(lesson.id);
+    }
+  }, [lesson, completedTasks, markLessonComplete]);
 
   if (!lesson) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold mb-4">Урок не найден</h2>
-        <Link to="/" className="text-blue-400 hover:text-blue-300">← Вернуться на главную</Link>
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+        <div className="rounded-2xl border border-line bg-panel p-8 sm:p-10">
+          <p className="font-mono text-xs text-faint">Ошибка 404</p>
+          <h2 className="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink">Урок не найден</h2>
+          <p className="mt-2 text-sm text-muted">Возможно, ссылка устарела или в номере урока опечатка.</p>
+          <Link to="/" className="btn btn-primary mt-6">
+            <ArrowLeft className="h-4 w-4" />
+            Вернуться на главную
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const currentLessonIndex = lessons.findIndex(l => l.id === lessonId);
+  const currentLessonIndex = lessons.findIndex((item) => item.id === lessonId);
   const prevLesson = currentLessonIndex > 0 ? lessons[currentLessonIndex - 1] : null;
   const nextLesson = currentLessonIndex < lessons.length - 1 ? lessons[currentLessonIndex + 1] : null;
   const isCompleted = completedLessons.includes(lessonId);
+  const solvedCount = lesson.tasks.filter((task) => completedTasks.includes(task.id)).length;
+  const module = lesson.module;
 
-  const handleQuizSubmit = () => {
-    setQuizSubmitted(true);
-  };
+  const sections: { id: string; label: string }[] = [];
+  if (lesson.content) sections.push({ id: 'theory', label: 'Теория' });
+  if (lesson.reference) sections.push({ id: 'reference', label: 'Справочник' });
+  if (lesson.codeExamples.length > 0) sections.push({ id: 'examples', label: 'Примеры кода' });
+  if (lesson.tasks.length > 0) sections.push({ id: 'practice', label: 'Практика' });
+  if (lesson.quizzes.length > 0) sections.push({ id: 'quiz', label: 'Проверь себя' });
 
-  const handleMarkComplete = () => {
-    markLessonComplete(lessonId);
-  };
+  const sectionNo = (sectionId: string) => pad2(sections.findIndex((section) => section.id === sectionId) + 1);
+  const tasksPercent = lesson.tasks.length > 0 ? Math.round((solvedCount / lesson.tasks.length) * 100) : 0;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <Link to="/" className="hover:text-gray-300 transition-colors">Главная</Link>
-        <span>/</span>
-        <span className="text-gray-400">{lesson.module}</span>
-        <span>/</span>
-        <span className="text-gray-300">{lesson.title}</span>
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          К программе курса
+        </Link>
+        <span className="font-mono text-[11px] tabular-nums text-faint">
+          Урок {pad2(currentLessonIndex + 1)} / {lessons.length}
+        </span>
       </div>
 
-      {/* Navigation arrows */}
-      <div className="flex items-center justify-between mb-6">
-        {prevLesson ? (
-          <Link
-            to={`/lesson/${prevLesson.id}`}
-            className="flex items-center gap-2 text-sm text-gray-400 hover:text-blue-400 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            {prevLesson.title}
-          </Link>
-        ) : <div />}
-        <span className="text-xs text-gray-600">Урок {lessonId} из {lessons.length}</span>
-        {nextLesson ? (
-          <Link
-            to={`/lesson/${nextLesson.id}`}
-            className="flex items-center gap-2 text-sm text-gray-400 hover:text-blue-400 transition-colors"
-          >
-            {nextLesson.title}
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
-        ) : <div />}
-      </div>
+      <header className="mb-6 overflow-hidden rounded-2xl border border-line bg-panel">
+        <div className="p-5 sm:p-8">
+          <nav aria-label="Хлебные крошки" className="mb-6 flex items-center gap-2 overflow-hidden font-mono text-[11px] text-faint">
+            <Link to="/" className="shrink-0 transition-colors hover:text-ink">
+              Главная
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate">Модуль {pad2(lesson.moduleId)}</span>
+            <span aria-hidden="true">/</span>
+            <span className="shrink-0 text-muted">Урок {pad2(lesson.id)}</span>
+          </nav>
 
-      {/* Lesson header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="px-3 py-1 bg-blue-500/20 text-blue-300 text-xs font-medium rounded-full border border-blue-500/30">
-            {lesson.module}
-          </span>
-          {isCompleted && (
-            <span className="px-3 py-1 bg-green-500/20 text-green-300 text-xs font-medium rounded-full border border-green-500/30 flex items-center gap-1">
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-              </svg>
-              Пройден
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-mono text-[11px] text-faint">
+              Модуль {lesson.moduleId} · {module}
             </span>
+            {isCompleted && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+                <CheckCircle2 className="h-4 w-4" />
+                Пройден
+              </span>
+            )}
+          </div>
+          <h1 className="font-display text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[2.5rem]">
+            {lesson.title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{lesson.description}</p>
+
+          {(lesson.tasks.length > 0 || lesson.quizzes.length > 0 || lesson.codeExamples.length > 0) && (
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-5 text-xs text-muted">
+              {lesson.tasks.length > 0 && (
+                <span className="inline-flex items-center gap-2">
+                  <Terminal className="h-4 w-4 text-faint" />
+                  Практика:{' '}
+                  <span className="font-mono font-medium tabular-nums text-ink">
+                    {solvedCount} / {lesson.tasks.length}
+                  </span>
+                </span>
+              )}
+              {lesson.quizzes.length > 0 && (
+                <span className="inline-flex items-center gap-2">
+                  <ListChecks className="h-4 w-4 text-faint" />
+                  Тестов:{' '}
+                  <span className="font-mono font-medium tabular-nums text-ink">{lesson.quizzes.length}</span>
+                </span>
+              )}
+              {lesson.codeExamples.length > 0 && (
+                <span className="inline-flex items-center gap-2">
+                  <Code2 className="h-4 w-4 text-faint" />
+                  Примеров:{' '}
+                  <span className="font-mono font-medium tabular-nums text-ink">{lesson.codeExamples.length}</span>
+                </span>
+              )}
+            </div>
           )}
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold mb-2">{lesson.title}</h1>
-        <p className="text-gray-400 text-lg">{lesson.description}</p>
-      </div>
+      </header>
 
-      {/* Lesson content */}
-      <div className="prose prose-invert max-w-none mb-10">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
-          <FormattedContent content={lesson.content} />
-        </div>
-      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_240px] xl:items-start">
+        <div className="min-w-0 space-y-8">
+          {lesson.content && (
+            <section id="theory" className="scroll-mt-24">
+              <SectionHeader number={sectionNo('theory')} title="Теория" hint="конспект урока" />
+              <div className="rounded-2xl border border-line bg-panel p-5 sm:p-7 lg:p-8">
+                <FormattedContent content={lesson.content} />
+              </div>
+            </section>
+          )}
 
-      {/* Code examples */}
-      {lesson.codeExamples.length > 0 && (
-        <div className="mb-10">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <span className="text-2xl">💻</span>
-            Примеры кода
-          </h2>
-          {lesson.codeExamples.map((example, index) => (
-            <CodeBlock
-              key={index}
-              code={example.code}
-              title={example.title}
-              explanation={example.explanation}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Quiz */}
-      {lesson.quiz && (
-        <div className="mb-10">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <span className="text-2xl">🧠</span>
-            Проверь себя
-          </h2>
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-            <p className="text-lg font-medium mb-4">{lesson.quiz.question}</p>
-            <div className="space-y-3">
-              {lesson.quiz.options.map((option, index) => {
-                let optionStyle = 'border-gray-700 hover:border-gray-600 hover:bg-gray-800/50';
-                if (quizSubmitted) {
-                  if (index === lesson.quiz!.correctAnswer) {
-                    optionStyle = 'border-green-500/50 bg-green-500/10 text-green-300';
-                  } else if (index === quizAnswer && index !== lesson.quiz!.correctAnswer) {
-                    optionStyle = 'border-red-500/50 bg-red-500/10 text-red-300';
-                  } else {
-                    optionStyle = 'border-gray-800 opacity-50';
-                  }
-                } else if (quizAnswer === index) {
-                  optionStyle = 'border-blue-500/50 bg-blue-500/10 text-blue-300';
+          {lesson.reference && (
+            <section id="reference" className="scroll-mt-24">
+              <SectionHeader
+                number={sectionNo('reference')}
+                title="Справочник"
+                right={
+                  <span className="font-mono text-[11px] tabular-nums text-faint">
+                    {referenceEntries.length}{' '}
+                    {plural(referenceEntries.length, 'запись', 'записи', 'записей')}
+                  </span>
                 }
-
-                return (
-                  <button
-                    key={index}
-                    onClick={() => !quizSubmitted && setQuizAnswer(index)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all ${optionStyle}`}
-                    disabled={quizSubmitted}
+              />
+              <div className="space-y-2">
+                {referenceEntries.map((entry, index) => (
+                  <details
+                    key={entry.name}
+                    className="group overflow-hidden rounded-xl border border-line bg-panel transition-colors open:border-line-strong"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                        quizSubmitted && index === lesson.quiz!.correctAnswer
-                          ? 'border-green-500 bg-green-500 text-white'
-                          : quizSubmitted && index === quizAnswer && index !== lesson.quiz!.correctAnswer
-                          ? 'border-red-500 bg-red-500 text-white'
-                          : quizAnswer === index
-                          ? 'border-blue-500 bg-blue-500/20 text-blue-400'
-                          : 'border-gray-600 text-gray-500'
-                      }`}>
-                        {String.fromCharCode(65 + index)}
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-panel-2/60 sm:px-5">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-panel-2 font-mono text-[11px] font-medium tabular-nums text-muted">
+                        {pad2(index + 1)}
                       </span>
-                      <span>{option}</span>
-                      {quizSubmitted && index === lesson.quiz!.correctAnswer && (
-                        <svg className="w-5 h-5 text-green-400 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
+                      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <code className="font-mono text-sm font-medium text-ink">{entry.name}</code>
+                        <span className="text-sm text-muted">{entry.description}</span>
+                      </span>
+                      <span className="hidden shrink-0 font-mono text-[11px] text-faint lg:inline">
+                        {entry.signature}
+                      </span>
+                      <ChevronDown
+                        className="h-4 w-4 shrink-0 text-faint transition-transform duration-200 group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="border-t border-line bg-panel-2/40 px-4 pb-4 pt-3.5 sm:px-5">
+                      <pre className="overflow-x-auto rounded-xl border border-code-line bg-code p-4 font-mono text-[13px] leading-6 text-[#e2ece6]">
+                        <code>{entry.code}</code>
+                      </pre>
+                      <p className="mt-2.5 text-xs text-muted">
+                        Результат:{' '}
+                        <span className="whitespace-pre-wrap font-mono text-ink">{entry.output}</span>
+                      </p>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-            
-            {!quizSubmitted ? (
-              <button
-                onClick={handleQuizSubmit}
-                disabled={quizAnswer === null}
-                className="mt-4 px-6 py-2.5 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-xl font-medium transition-colors"
-              >
-                Проверить ответ
-              </button>
-            ) : (
-              <div className={`mt-4 p-4 rounded-xl ${
-                quizAnswer === lesson.quiz.correctAnswer
-                  ? 'bg-green-500/10 border border-green-500/30 text-green-300'
-                  : 'bg-red-500/10 border border-red-500/30 text-red-300'
-              }`}>
-                {quizAnswer === lesson.quiz.correctAnswer
-                  ? '✅ Правильно! Отличная работа!'
-                  : `❌ Неправильно. Правильный ответ: ${lesson.quiz.options[lesson.quiz.correctAnswer]}`
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {lesson.codeExamples.length > 0 && (
+            <section id="examples" className="scroll-mt-24">
+              <SectionHeader
+                number={sectionNo('examples')}
+                title="Примеры кода"
+                hint="нажмите «Запустить», чтобы выполнить"
+              />
+              <div className="space-y-4">
+                {lesson.codeExamples.map((example, index) => (
+                  <CodeBlock
+                    key={`${lesson.id}-${index}`}
+                    code={example.code}
+                    title={example.title}
+                    explanation={example.explanation}
+                    output={example.output}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {lesson.tasks.length > 0 && (
+            <section id="practice" className="scroll-mt-24">
+              <SectionHeader
+                number={sectionNo('practice')}
+                title="Практика в браузере"
+                right={
+                  <span className="font-mono text-[11px] tabular-nums text-faint">
+                    {solvedCount} из {lesson.tasks.length} решено
+                  </span>
                 }
+              />
+              <PracticePanel lesson={lesson} completedTasks={completedTasks} onTaskSolved={markTaskSolved} />
+            </section>
+          )}
+
+          {lesson.quizzes.length > 0 && (
+            <section id="quiz" className="scroll-mt-24">
+              <SectionHeader
+                number={sectionNo('quiz')}
+                title="Проверь себя"
+                hint={`${lesson.quizzes.length} ${plural(lesson.quizzes.length, 'вопрос', 'вопроса', 'вопросов')}`}
+              />
+              <QuizSection quizzes={lesson.quizzes} lessonId={lesson.id} />
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                {!isCompleted ? (
+                  <button
+                    type="button"
+                    onClick={() => markLessonComplete(lessonId)}
+                    className="btn btn-primary w-full sm:w-auto"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Отметить урок пройденным
+                  </button>
+                ) : (
+                  <div className="inline-flex items-center gap-2 text-sm font-medium text-success">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Урок пройден
+                  </div>
+                )}
+              </div>
+              <p className="text-xs leading-relaxed text-faint lg:max-w-xs lg:text-right">
+                Пройденные уроки и решённые задания сохраняются локально в вашем браузере.
+              </p>
+            </div>
+
+            {(prevLesson || nextLesson) && (
+              <div className="mt-5 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+                {prevLesson ? (
+                  <Link
+                    to={`/lesson/${prevLesson.id}`}
+                    className="group flex items-center gap-3 rounded-xl border border-line bg-panel-2/50 p-3.5 transition-colors hover:border-line-strong hover:bg-panel-2"
+                  >
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors group-hover:text-ink">
+                      <ArrowLeft className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[11px] text-faint">Предыдущий урок</span>
+                      <span className="mt-0.5 block truncate text-sm font-medium text-ink" title={prevLesson.title}>
+                        {prevLesson.title}
+                      </span>
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="hidden sm:block" />
+                )}
+
+                {nextLesson && (
+                  <Link
+                    to={`/lesson/${nextLesson.id}`}
+                    className={`group flex items-center gap-3 rounded-xl border border-line bg-panel-2/50 p-3.5 text-right transition-colors hover:border-line-strong hover:bg-panel-2 sm:justify-end ${
+                      !prevLesson ? 'sm:col-start-2' : ''
+                    }`}
+                  >
+                    <span className="min-w-0 sm:order-1">
+                      <span className="block text-[11px] text-faint">Следующий урок</span>
+                      <span className="mt-0.5 block truncate text-sm font-medium text-ink" title={nextLesson.title}>
+                        {nextLesson.title}
+                      </span>
+                    </span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors group-hover:text-ink sm:order-2">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                )}
               </div>
             )}
-          </div>
+          </section>
         </div>
-      )}
 
-      {/* Mark complete & Navigation */}
-      <div className="border-t border-gray-800 pt-8 mt-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          {!isCompleted ? (
-            <button
-              onClick={handleMarkComplete}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl font-medium text-white shadow-lg shadow-green-500/20 hover:shadow-green-500/30 transition-all hover:scale-105 flex items-center justify-center gap-2"
+        <aside className="hidden xl:block">
+          <div className="sticky top-24 space-y-4">
+            <nav
+              aria-label="Разделы урока"
+              className="rounded-xl border border-line bg-panel p-4"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              Отметить урок пройденным
-            </button>
-          ) : (
-            <div className="flex items-center gap-2 text-green-400">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="font-medium">Урок пройден!</span>
-            </div>
-          )}
+              <p className="text-xs font-medium text-muted">На этом уроке</p>
+              <div className="mt-3 space-y-1">
+                {sections.map((section, index) => (
+                  <a
+                    key={section.id}
+                    href={`#${section.id}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-muted transition-colors hover:bg-panel-2 hover:text-ink"
+                  >
+                    <span className="font-mono text-[11px] tabular-nums text-faint">
+                      {pad2(index + 1)}
+                    </span>
+                    {section.label}
+                  </a>
+                ))}
+              </div>
+            </nav>
 
-          <div className="flex gap-3">
-            {prevLesson && (
-              <button
-                onClick={() => navigate(`/lesson/${prevLesson.id}`)}
-                className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm font-medium text-gray-300 transition-colors border border-gray-700"
-              >
-                ← Назад
-              </button>
-            )}
-            {nextLesson && (
-              <button
-                onClick={() => navigate(`/lesson/${nextLesson.id}`)}
-                className="px-4 py-2.5 bg-blue-500/20 hover:bg-blue-500/30 rounded-xl text-sm font-medium text-blue-300 transition-colors border border-blue-500/30"
-              >
-                Далее →
-              </button>
-            )}
+            <div className="rounded-xl border border-line bg-panel p-4">
+              <p className="text-xs font-medium text-muted">Статус урока</p>
+              {isCompleted ? (
+                <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-success">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Урок пройден
+                </p>
+              ) : (
+                <p className="mt-3 text-sm font-medium text-ink">В процессе</p>
+              )}
+              {lesson.tasks.length > 0 && (
+                <>
+                  <div className="mt-3 flex items-center justify-between text-[11px] text-muted">
+                    <span>Практика</span>
+                    <span className="font-mono tabular-nums text-ink">
+                      {solvedCount}/{lesson.tasks.length}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-panel-3">
+                    <div
+                      className="h-full rounded-full bg-accent-fill"
+                      style={{ width: `${tasksPercent}%` }}
+                    />
+                  </div>
+                </>
+              )}
+              <p className="mt-3 text-xs leading-relaxed text-faint">
+                Урок засчитывается автоматически, когда решены все задания, или отметьте его вручную внизу страницы.
+              </p>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
 }
 
-function FormattedContent({ content }: { content: string }) {
-  const lines = content.split('\n');
-  const elements: JSX.Element[] = [];
-  let inCodeBlock = false;
-  let codeContent = '';
-  let codeLanguage = '';
-
-  lines.forEach((line, index) => {
-    if (line.startsWith('```')) {
-      if (inCodeBlock) {
-        elements.push(
-          <pre key={`code-${index}`} className="bg-gray-800 rounded-xl p-4 my-3 overflow-x-auto">
-            <code className="text-sm text-gray-300 font-mono">{codeContent.trim()}</code>
-          </pre>
-        );
-        codeContent = '';
-        inCodeBlock = false;
-      } else {
-        inCodeBlock = true;
-        codeLanguage = line.slice(3);
-      }
-      return;
-    }
-
-    if (inCodeBlock) {
-      codeContent += line + '\n';
-      return;
-    }
-
-    if (line.startsWith('## ')) {
-      elements.push(
-        <h2 key={index} className="text-2xl font-bold mt-6 mb-3 text-white">
-          {line.slice(3)}
-        </h2>
-      );
-    } else if (line.startsWith('### ')) {
-      elements.push(
-        <h3 key={index} className="text-lg font-semibold mt-5 mb-2 text-gray-200">
-          {line.slice(4)}
-        </h3>
-      );
-    } else if (line.startsWith('- **')) {
-      const match = line.match(/- \*\*(.+?)\*\*\s*[—–-]\s*(.+)/);
-      if (match) {
-        elements.push(
-          <div key={index} className="flex items-start gap-2 my-1.5 ml-2">
-            <span className="text-blue-400 mt-1">•</span>
-            <span><strong className="text-gray-200">{match[1]}</strong> — {formatInline(match[2])}</span>
-          </div>
-        );
-      } else {
-        elements.push(
-          <div key={index} className="flex items-start gap-2 my-1.5 ml-2">
-            <span className="text-blue-400 mt-1">•</span>
-            <span>{formatInline(line.slice(2))}</span>
-          </div>
-        );
-      }
-    } else if (line.startsWith('- ')) {
-      elements.push(
-        <div key={index} className="flex items-start gap-2 my-1.5 ml-2">
-          <span className="text-blue-400 mt-1">•</span>
-          <span>{formatInline(line.slice(2))}</span>
-        </div>
-      );
-    } else if (/^\d+\.\s/.test(line)) {
-      const match = line.match(/^(\d+)\.\s(.+)/);
-      if (match) {
-        elements.push(
-          <div key={index} className="flex items-start gap-3 my-1.5 ml-2">
-            <span className="text-blue-400 font-bold text-sm min-w-[1.5rem] text-right">{match[1]}.</span>
-            <span>{formatInline(match[2])}</span>
-          </div>
-        );
-      }
-    } else if (line.startsWith('| ')) {
-      // Simple table rendering
-      const cells = line.split('|').filter(c => c.trim()).map(c => c.trim());
-      if (cells.some(c => c.match(/^-+$/))) return; // Skip separator
-      elements.push(
-        <div key={index} className="flex gap-4 py-1.5 border-b border-gray-800 text-sm">
-          {cells.map((cell, i) => (
-            <span key={i} className={i === 0 ? 'font-medium text-gray-300 min-w-[80px]' : 'text-gray-400 flex-1'}>
-              {formatInline(cell)}
-            </span>
-          ))}
-        </div>
-      );
-    } else if (line.trim() === '') {
-      elements.push(<div key={index} className="h-3" />);
-    } else {
-      elements.push(
-        <p key={index} className="text-gray-300 leading-relaxed my-2">
-          {formatInline(line)}
-        </p>
-      );
-    }
-  });
-
-  return <>{elements}</>;
-}
-
-function formatInline(text: string): JSX.Element {
-  const parts: JSX.Element[] = [];
-  let remaining = text;
-  let key = 0;
-
-  while (remaining.length > 0) {
-    // Bold
-    const boldMatch = remaining.match(/\*\*(.+?)\*\*/);
-    // Inline code
-    const codeMatch = remaining.match(/`([^`]+)`/);
-    // Link
-    const linkMatch = remaining.match(/\[([^\]]+)\]\(([^)]+)\)/);
-
-    const matches = [
-      boldMatch ? { type: 'bold', match: boldMatch, index: boldMatch.index! } : null,
-      codeMatch ? { type: 'code', match: codeMatch, index: codeMatch.index! } : null,
-      linkMatch ? { type: 'link', match: linkMatch, index: linkMatch.index! } : null,
-    ].filter(Boolean).sort((a, b) => a!.index - b!.index);
-
-    if (matches.length === 0) {
-      parts.push(<span key={key++}>{remaining}</span>);
-      break;
-    }
-
-    const first = matches[0]!;
-    if (first.index > 0) {
-      parts.push(<span key={key++}>{remaining.slice(0, first.index)}</span>);
-    }
-
-    if (first.type === 'bold') {
-      parts.push(<strong key={key++} className="text-gray-200 font-semibold">{first.match![1]}</strong>);
-      remaining = remaining.slice(first.index + first.match![0].length);
-    } else if (first.type === 'code') {
-      parts.push(
-        <code key={key++} className="px-1.5 py-0.5 bg-gray-800 rounded text-blue-300 text-sm font-mono">
-          {first.match![1]}
-        </code>
-      );
-      remaining = remaining.slice(first.index + first.match![0].length);
-    } else if (first.type === 'link') {
-      parts.push(
-        <a key={key++} href={first.match![2]} className="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">
-          {first.match![1]}
-        </a>
-      );
-      remaining = remaining.slice(first.index + first.match![0].length);
-    }
-  }
-
-  return <>{parts}</>;
+function SectionHeader({
+  number,
+  title,
+  hint,
+  right,
+}: {
+  number: string;
+  title: string;
+  hint?: string;
+  right?: ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-[11px] tabular-nums text-faint">{number}</span>
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em] text-ink sm:text-2xl">{title}</h2>
+      </div>
+      {right ??
+        (hint ? (
+          <span className="font-mono text-[11px] text-faint">{hint}</span>
+        ) : null)}
+    </div>
+  );
 }

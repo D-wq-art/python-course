@@ -1,177 +1,245 @@
 import { Link } from 'react-router-dom';
-import { modules, lessons } from '../data/lessons';
+import { ArrowRight, Check, ChevronRight, Lock, RotateCcw } from 'lucide-react';
+import { lessons, modules } from '../data/lessons';
+import { plural } from '../lib/plural';
+import { pad2 } from '../lib/format';
+import { ProgressRing } from './ui';
 
 interface ProgressPageProps {
   completedLessons: number[];
+  completedTasks: string[];
+  onReset: () => void;
 }
 
-export default function ProgressPage({ completedLessons }: ProgressPageProps) {
+export default function ProgressPage({ completedLessons, completedTasks, onReset }: ProgressPageProps) {
   const totalLessons = lessons.length;
   const completedCount = completedLessons.length;
   const progress = Math.round((completedCount / totalLessons) * 100);
+  const totalTasks = lessons.reduce((total, lesson) => total + lesson.tasks.length, 0);
+  const solvedTasks = completedTasks.length;
+  const taskProgress = totalTasks > 0 ? Math.round((solvedTasks / totalTasks) * 100) : 0;
+  const nextLesson = getNextLesson(completedLessons);
 
   const getMotivation = () => {
-    if (progress === 0) return { emoji: '🚀', text: 'Начните свой путь в программировании!' };
-    if (progress < 25) return { emoji: '🌱', text: 'Отличное начало! Продолжайте учиться!' };
-    if (progress < 50) return { emoji: '💪', text: 'Вы набираете обороты! Так держать!' };
-    if (progress < 75) return { emoji: '🔥', text: 'Вы уже знаете очень много! Не останавливайтесь!' };
-    if (progress < 100) return { emoji: '⭐', text: 'Почти у цели! Вы молодец!' };
-    return { emoji: '🏆', text: 'Поздравляем! Вы прошли весь курс!' };
+    if (progress === 0) return 'Начните свой путь в программировании';
+    if (progress < 25) return 'Отличное начало. Продолжайте учиться';
+    if (progress < 50) return 'Вы набираете обороты. Так держать';
+    if (progress < 75) return 'Вы уже знаете очень много. Не останавливайтесь';
+    if (progress < 100) return 'Почти у цели. Вы молодец';
+    return 'Поздравляем, вы прошли весь курс';
   };
 
   const motivation = getMotivation();
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-bold mb-8">Ваш прогресс</h1>
-
-      {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 text-center">
-          <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-1">
-            {completedCount}
-          </div>
-          <div className="text-gray-500 text-sm">Уроков пройдено</div>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink sm:text-4xl">
+            Ваш прогресс
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Данные хранятся локально в браузере — ничего не отправляется на сервер.
+          </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 text-center">
-          <div className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-1">
-            {totalLessons - completedCount}
-          </div>
-          <div className="text-gray-500 text-sm">Осталось уроков</div>
-        </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 text-center">
-          <div className="text-4xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent mb-1">
-            {progress}%
-          </div>
-          <div className="text-gray-500 text-sm">Общий прогресс</div>
-        </div>
+        <span className="inline-flex items-center gap-2 self-start text-xs text-faint sm:self-auto">
+          <Lock className="h-4 w-4" />
+          Хранится в браузере
+        </span>
       </div>
 
-      {/* Motivation */}
-      <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-gray-800 rounded-2xl p-6 mb-8 text-center">
-        <div className="text-5xl mb-3">{motivation.emoji}</div>
-        <p className="text-xl font-medium text-gray-200">{motivation.text}</p>
-        {completedCount < totalLessons && (
-          <Link
-            to={`/lesson/${getNextLesson(completedLessons)}`}
-            className="inline-block mt-4 px-6 py-2.5 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl font-medium text-white shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition-all hover:scale-105"
-          >
-            Продолжить обучение →
-          </Link>
-        )}
+      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+        <Stat
+          value={String(completedCount)}
+          label={plural(completedCount, 'урок пройден', 'урока пройдено', 'уроков пройдено')}
+        />
+        <Stat
+          value={String(solvedTasks)}
+          label={plural(solvedTasks, 'задача решена', 'задачи решено', 'задач решено')}
+        />
+        <Stat value={`${taskProgress}%`} label="практики" />
+        <Stat value={`${progress}%`} label="курса" />
       </div>
 
-      {/* Progress bar */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-8">
-        <div className="flex justify-between text-sm mb-3">
-          <span className="text-gray-400">Общий прогресс</span>
-          <span className="text-blue-400 font-medium">{completedCount} / {totalLessons}</span>
-        </div>
-        <div className="w-full h-4 bg-gray-800 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-full transition-all duration-700"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
+      <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-8">
+        <div className="grid items-center gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+          <div className="mx-auto">
+            <ProgressRing percent={progress} size={184} strokeWidth={8} ariaLabel={`Пройдено ${progress}% курса`}>
+              <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink sm:text-5xl">
+                {progress}%
+              </span>
+              <span className="mt-1 font-mono text-[11px] text-faint">курс пройден</span>
+            </ProgressRing>
+          </div>
 
-      {/* Module progress */}
-      <h2 className="text-xl font-bold mb-4">Прогресс по модулям</h2>
-      <div className="space-y-3 mb-8">
-        {modules.map((module) => {
-          const moduleLessons = lessons.filter(l => module.lessons.includes(l.id));
-          const moduleCompleted = moduleLessons.filter(l => completedLessons.includes(l.id)).length;
-          const moduleProgress = Math.round((moduleCompleted / moduleLessons.length) * 100);
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-[1.75rem]">
+              {motivation}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Пройдено {completedCount} из {totalLessons} уроков и {solvedTasks} из {totalTasks} практических заданий.
+            </p>
 
-          return (
-            <div key={module.id} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${
-                    moduleProgress === 100
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                      : 'bg-gray-800 text-gray-400 border border-gray-700'
-                  }`}>
-                    {moduleProgress === 100 ? '✓' : module.id}
+            {completedCount < totalLessons && (
+              <Link to={`/lesson/${nextLesson}`} className="btn btn-primary mt-5">
+                Продолжить обучение
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-line bg-panel-2/60 p-4">
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="font-medium text-muted">Уроки</span>
+                  <span className="font-mono font-medium tabular-nums text-ink">
+                    {completedCount} / {totalLessons}
                   </span>
-                  <div>
-                    <h3 className="font-medium text-sm">{module.title}</h3>
-                    <p className="text-xs text-gray-500">{moduleCompleted} из {moduleLessons.length} уроков</p>
-                  </div>
                 </div>
-                <span className={`text-sm font-bold ${
-                  moduleProgress === 100 ? 'text-green-400' : 'text-gray-400'
-                }`}>
-                  {moduleProgress}%
-                </span>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-3">
+                  <div className="h-full rounded-full bg-accent-fill" style={{ width: `${progress}%` }} />
+                </div>
+                <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{progress}% курса</p>
               </div>
-              <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    moduleProgress === 100
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-500'
-                      : 'bg-gradient-to-r from-blue-500 to-purple-500'
-                  }`}
-                  style={{ width: `${moduleProgress}%` }}
-                />
+
+              <div className="rounded-xl border border-line bg-panel-2/60 p-4">
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="font-medium text-muted">Практические задания</span>
+                  <span className="font-mono font-medium tabular-nums text-ink">
+                    {solvedTasks} / {totalTasks}
+                  </span>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-3">
+                  <div className="h-full rounded-full bg-accent-fill" style={{ width: `${taskProgress}%` }} />
+                </div>
+                <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{taskProgress}% практики</p>
               </div>
             </div>
-          );
-        })}
+          </div>
+        </div>
       </div>
 
-      {/* Lesson checklist */}
-      <h2 className="text-xl font-bold mb-4">Все уроки</h2>
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-        {lessons.map((lesson, index) => {
-          const isCompleted = completedLessons.includes(lesson.id);
-          return (
-            <Link
-              key={lesson.id}
-              to={`/lesson/${lesson.id}`}
-              className={`flex items-center gap-4 p-4 border-b border-gray-800 last:border-b-0 hover:bg-gray-800/50 transition-colors ${
-                isCompleted ? 'opacity-75' : ''
-              }`}
-            >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                isCompleted
-                  ? 'bg-green-500 text-white'
-                  : 'bg-gray-800 text-gray-500 border border-gray-700'
-              }`}>
-                {isCompleted ? (
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                  </svg>
-                ) : (
-                  <span className="text-xs font-bold">{lesson.id}</span>
-                )}
+      <div className="mb-8">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="font-display text-xl font-medium tracking-[-0.01em] text-ink sm:text-2xl">
+            Прогресс по модулям
+          </h2>
+          <span className="hidden font-mono text-[11px] tabular-nums text-faint sm:inline">
+            {modules.length} модулей
+          </span>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {modules.map((module) => {
+            const moduleLessons = lessons.filter((lesson) => module.lessons.includes(lesson.id));
+            const moduleCompleted = moduleLessons.filter((lesson) => completedLessons.includes(lesson.id)).length;
+            const moduleProgress =
+              moduleLessons.length > 0 ? Math.round((moduleCompleted / moduleLessons.length) * 100) : 0;
+            const done = moduleProgress === 100;
+
+            return (
+              <div key={module.id} className="rounded-2xl border border-line bg-panel p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium tabular-nums ${
+                        done
+                          ? 'border-line-strong bg-panel-3 text-ink'
+                          : 'border-line bg-panel-2 text-muted'
+                      }`}
+                    >
+                      {done ? <Check className="h-4 w-4" /> : pad2(module.id)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium leading-snug text-ink">{module.title}</h3>
+                      <p className="mt-1 font-mono text-[11px] tabular-nums text-faint">
+                        {moduleCompleted} из {moduleLessons.length}{' '}
+                        {plural(moduleLessons.length, 'урок', 'урока', 'уроков')}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
+                    {moduleProgress}%
+                  </span>
+                </div>
+                <div className="mt-4 h-1 overflow-hidden rounded-full bg-panel-3">
+                  <div
+                    className="h-full rounded-full bg-accent-fill"
+                    style={{ width: `${moduleProgress}%` }}
+                  />
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className={`font-medium text-sm truncate ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-200'}`}>
-                  {lesson.title}
-                </p>
-                <p className="text-xs text-gray-600">{lesson.module}</p>
-              </div>
-              <svg className="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Reset progress */}
-      {completedCount > 0 && (
-        <div className="mt-8 text-center">
+      <div className="mb-8">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="font-display text-xl font-medium tracking-[-0.01em] text-ink sm:text-2xl">
+            Все уроки
+          </h2>
+          <span className="font-mono text-[11px] tabular-nums text-faint">
+            <span className="text-ink">{completedCount}</span> / {totalLessons} пройдено
+          </span>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+          {lessons.map((lesson, lessonIndex) => {
+            const isCompleted = completedLessons.includes(lesson.id);
+            const solved = lesson.tasks.filter((task) => completedTasks.includes(task.id)).length;
+
+            return (
+              <Link
+                key={lesson.id}
+                to={`/lesson/${lesson.id}`}
+                className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-panel-2 sm:gap-4 sm:px-5 ${
+                  lessonIndex > 0 ? 'border-t border-line' : ''
+                }`}
+              >
+                <span
+                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium tabular-nums ${
+                    isCompleted
+                      ? 'border-line-strong bg-panel-3 text-ink'
+                      : 'border-line bg-panel-2 text-faint'
+                  }`}
+                >
+                  {isCompleted ? <Check className="h-4 w-4" /> : pad2(lesson.id)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate text-sm font-medium ${isCompleted ? 'text-muted' : 'text-ink'}`}>
+                    {lesson.title}
+                  </span>
+                  <span className="mt-0.5 block truncate font-mono text-[11px] tabular-nums text-faint">
+                    {lesson.module}
+                    {lesson.tasks.length > 0 ? ` · практика ${solved}/${lesson.tasks.length}` : ''}
+                  </span>
+                </span>
+                <span className="hidden shrink-0 text-[11px] text-faint sm:inline">
+                  {isCompleted ? 'пройден' : 'в процессе'}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {(completedCount > 0 || solvedTasks > 0) && (
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+          <div>
+            <p className="text-sm font-medium text-ink">Начать курс заново?</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              Сброс удалит отметки о пройденных уроках и решённых заданиях на этом устройстве.
+            </p>
+          </div>
           <button
+            type="button"
             onClick={() => {
-              if (confirm('Вы уверены, что хотите сбросить весь прогресс?')) {
-                localStorage.removeItem('python-course-progress');
-                window.location.reload();
-              }
+              if (confirm('Вы уверены, что хотите сбросить весь прогресс?')) onReset();
             }}
-            className="px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors"
+            className="btn btn-sm shrink-0 border border-danger/35 bg-transparent text-danger hover:border-danger/60"
           >
+            <RotateCcw className="h-4 w-4" />
             Сбросить прогресс
           </button>
         </div>
@@ -180,8 +248,19 @@ export default function ProgressPage({ completedLessons }: ProgressPageProps) {
   );
 }
 
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="bg-panel px-5 py-6 sm:px-6">
+      <div className="font-display text-3xl font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-4xl">
+        {value}
+      </div>
+      <div className="mt-3 text-xs font-medium leading-snug text-muted sm:text-sm">{label}</div>
+    </div>
+  );
+}
+
 function getNextLesson(completedLessons: number[]): number {
-  if (completedLessons.length === 0) return 1;
-  const next = lessons.find(l => !completedLessons.includes(l.id));
-  return next ? next.id : 1;
+  if (completedLessons.length === 0) return lessons[0].id;
+  const next = lessons.find((lesson) => !completedLessons.includes(lesson.id));
+  return (next || lessons[0]).id;
 }
