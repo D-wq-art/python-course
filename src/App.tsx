@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import HomePage from './components/HomePage';
@@ -20,6 +20,18 @@ function ScrollToTop() {
   return null;
 }
 
+function PageTransition({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+
+  return (
+    <main className="flex-1">
+      <div key={pathname} className="page-enter">
+        {children}
+      </div>
+    </main>
+  );
+}
+
 function SiteFooter() {
   const { pathname } = useLocation();
 
@@ -38,7 +50,7 @@ function SiteFooter() {
             <p className="mt-1 text-xs text-muted">Теория, практика и тесты в одном курсе</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted">
-            <span>Pyodide · Python в браузере</span>
+            <span>Python в браузере</span>
             <span className="hidden sm:inline">
               {lessons.length} уроков · {modules.length} модулей
             </span>
@@ -100,7 +112,7 @@ function App() {
           theme={theme}
           onToggleTheme={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
         />
-        <main className="flex-1">
+        <PageTransition>
           <Routes>
             <Route path="/" element={<HomePage completedLessons={completedLessons} />} />
             <Route
@@ -126,7 +138,7 @@ function App() {
             />
             <Route path="/game" element={<GamePage />} />
           </Routes>
-        </main>
+        </PageTransition>
         <SiteFooter />
       </div>
     </Router>

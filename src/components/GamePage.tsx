@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bug, CheckCircle2, Gamepad2, RotateCcw, XCircle } from 'lucide-react';
 import { gameQuestions } from '../data/lessons';
-import { ProgressRing, WindowDots } from './ui';
+import { CountUp, ProgressRing, WindowDots } from './ui';
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -60,11 +60,11 @@ export default function GamePage() {
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+        <div className="feedback-in overflow-hidden rounded-2xl border border-line bg-panel">
           <div className="flex flex-col items-center gap-7 p-6 text-center sm:p-10">
             <ProgressRing percent={percent} size={168} strokeWidth={8} ariaLabel={`Результат игры: ${percent}%`}>
               <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink sm:text-5xl">
-                {percent}%
+                <CountUp value={percent} suffix="%" />
               </span>
               <span className="mt-1 font-mono text-[11px] text-faint">точность</span>
             </ProgressRing>
@@ -108,7 +108,7 @@ export default function GamePage() {
         <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-line bg-panel px-4 py-3 text-sm sm:self-auto">
           <Bug className="h-4 w-4 text-muted" />
           <span className="text-muted">Счёт</span>
-          <span className="font-mono font-medium tabular-nums text-ink">{score}</span>
+          <span key={score} className="score-bump font-mono font-medium tabular-nums text-ink">{score}</span>
         </div>
       </div>
 
@@ -122,14 +122,14 @@ export default function GamePage() {
             ошибки в коде — обычное дело
           </span>
         </div>
-        <div className="h-1 bg-panel-3">
+        <div className="h-1 overflow-hidden bg-panel-3">
           <div
-            className="h-full rounded-r-full bg-accent-fill"
-            style={{ width: `${((index + (checked ? 1 : 0)) / questions.length) * 100}%` }}
+            className="progress-fill"
+            style={{ '--value': ((index + (checked ? 1 : 0)) / questions.length) * 100 } as CSSProperties}
           />
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div key={index} className="question-enter p-5 sm:p-7">
           <div className="mb-5 overflow-hidden rounded-2xl border border-code-line bg-code">
             <div className="flex items-center justify-between gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
               <div className="flex min-w-0 items-center gap-3">
@@ -139,7 +139,7 @@ export default function GamePage() {
                 </span>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#f08a8a]">
-                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                <span className="bug-pulse h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
                 найти баг
               </span>
             </div>
@@ -198,7 +198,7 @@ export default function GamePage() {
           ) : (
             <div className="mt-5 space-y-3" aria-live="polite">
               <div
-                className={`rounded-xl border p-4 text-sm ${
+                className={`feedback-in rounded-xl border p-4 text-sm ${
                   answer === question.correctAnswer ? 'border-success/40' : 'border-danger/40'
                 }`}
               >
@@ -208,9 +208,9 @@ export default function GamePage() {
                   }`}
                 >
                   {answer === question.correctAnswer ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <CheckCircle2 className="pop-in mt-0.5 h-4 w-4 shrink-0 origin-center" />
                   ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <XCircle className="pop-in mt-0.5 h-4 w-4 shrink-0 origin-center" />
                   )}
                   <span>
                     {answer === question.correctAnswer

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import CodeBlock from './CodeBlock';
 import FormattedContent from './FormattedContent';
 import PracticePanel from './PracticePanel';
 import QuizSection from './QuizSection';
+import { Reveal } from './ui';
 
 interface LessonPageProps {
   completedLessons: number[];
@@ -77,7 +78,10 @@ export default function LessonPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="reading-progress" aria-hidden="true">
+        <span />
+      </div>
+      <div className="enter-up mb-4 flex items-center justify-between gap-3">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
@@ -90,7 +94,10 @@ export default function LessonPage({
         </span>
       </div>
 
-      <header className="mb-6 overflow-hidden rounded-2xl border border-line bg-panel">
+      <header
+        className="enter-up panel-wash mb-6 overflow-hidden rounded-2xl border border-line bg-panel"
+        style={{ '--enter-delay': '60ms' } as CSSProperties}
+      >
         <div className="p-5 sm:p-8">
           <nav aria-label="Хлебные крошки" className="mb-6 flex items-center gap-2 overflow-hidden font-mono text-[11px] text-faint">
             <Link to="/" className="shrink-0 transition-colors hover:text-ink">
@@ -99,7 +106,7 @@ export default function LessonPage({
             <span aria-hidden="true">/</span>
             <span className="truncate">Модуль {pad2(lesson.moduleId)}</span>
             <span aria-hidden="true">/</span>
-            <span className="shrink-0 text-muted">Урок {pad2(lesson.id)}</span>
+            <span className="shrink-0 text-muted">Урок {pad2(currentLessonIndex + 1)}</span>
           </nav>
 
           <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -151,15 +158,18 @@ export default function LessonPage({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_240px] xl:items-start">
         <div className="min-w-0 space-y-8">
           {lesson.content && (
-            <section id="theory" className="scroll-mt-24">
-              <SectionHeader number={sectionNo('theory')} title="Теория" hint="конспект урока" />
-              <div className="rounded-2xl border border-line bg-panel p-5 sm:p-7 lg:p-8">
-                <FormattedContent content={lesson.content} />
-              </div>
-            </section>
+            <Reveal>
+              <section id="theory" className="scroll-mt-24">
+                <SectionHeader number={sectionNo('theory')} title="Теория" hint="конспект урока" />
+                <div className="rounded-2xl border border-line bg-panel p-5 sm:p-7 lg:p-8">
+                  <FormattedContent content={lesson.content} />
+                </div>
+              </section>
+            </Reveal>
           )}
 
           {lesson.reference && (
+            <Reveal>
             <section id="reference" className="scroll-mt-24">
               <SectionHeader
                 number={sectionNo('reference')}
@@ -206,55 +216,63 @@ export default function LessonPage({
                 ))}
               </div>
             </section>
+            </Reveal>
           )}
 
           {lesson.codeExamples.length > 0 && (
-            <section id="examples" className="scroll-mt-24">
-              <SectionHeader
-                number={sectionNo('examples')}
-                title="Примеры кода"
-                hint="нажмите «Запустить», чтобы выполнить"
-              />
-              <div className="space-y-4">
-                {lesson.codeExamples.map((example, index) => (
-                  <CodeBlock
-                    key={`${lesson.id}-${index}`}
-                    code={example.code}
-                    title={example.title}
-                    explanation={example.explanation}
-                    output={example.output}
-                  />
-                ))}
-              </div>
-            </section>
+            <Reveal>
+              <section id="examples" className="scroll-mt-24">
+                <SectionHeader
+                  number={sectionNo('examples')}
+                  title="Примеры кода"
+                  hint="нажмите «Запустить», чтобы выполнить"
+                />
+                <div className="space-y-4">
+                  {lesson.codeExamples.map((example, index) => (
+                    <CodeBlock
+                      key={`${lesson.id}-${index}`}
+                      code={example.code}
+                      title={example.title}
+                      explanation={example.explanation}
+                      output={example.output}
+                    />
+                  ))}
+                </div>
+              </section>
+            </Reveal>
           )}
 
           {lesson.tasks.length > 0 && (
-            <section id="practice" className="scroll-mt-24">
-              <SectionHeader
-                number={sectionNo('practice')}
-                title="Практика в браузере"
-                right={
-                  <span className="font-mono text-[11px] tabular-nums text-faint">
-                    {solvedCount} из {lesson.tasks.length} решено
-                  </span>
-                }
-              />
-              <PracticePanel lesson={lesson} completedTasks={completedTasks} onTaskSolved={markTaskSolved} />
-            </section>
+            <Reveal>
+              <section id="practice" className="scroll-mt-24">
+                <SectionHeader
+                  number={sectionNo('practice')}
+                  title="Практика в браузере"
+                  right={
+                    <span className="font-mono text-[11px] tabular-nums text-faint">
+                      {solvedCount} из {lesson.tasks.length} решено
+                    </span>
+                  }
+                />
+                <PracticePanel lesson={lesson} completedTasks={completedTasks} onTaskSolved={markTaskSolved} />
+              </section>
+            </Reveal>
           )}
 
           {lesson.quizzes.length > 0 && (
-            <section id="quiz" className="scroll-mt-24">
-              <SectionHeader
-                number={sectionNo('quiz')}
-                title="Проверь себя"
-                hint={`${lesson.quizzes.length} ${plural(lesson.quizzes.length, 'вопрос', 'вопроса', 'вопросов')}`}
-              />
-              <QuizSection quizzes={lesson.quizzes} lessonId={lesson.id} />
-            </section>
+            <Reveal>
+              <section id="quiz" className="scroll-mt-24">
+                <SectionHeader
+                  number={sectionNo('quiz')}
+                  title="Проверь себя"
+                  hint={`${lesson.quizzes.length} ${plural(lesson.quizzes.length, 'вопрос', 'вопроса', 'вопросов')}`}
+                />
+                <QuizSection quizzes={lesson.quizzes} lessonId={lesson.id} />
+              </section>
+            </Reveal>
           )}
 
+          <Reveal>
           <section className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -268,7 +286,7 @@ export default function LessonPage({
                     Отметить урок пройденным
                   </button>
                 ) : (
-                  <div className="inline-flex items-center gap-2 text-sm font-medium text-success">
+                  <div className="pop-in inline-flex items-center gap-2 text-sm font-medium text-success">
                     <CheckCircle2 className="h-4 w-4" />
                     Урок пройден
                   </div>
@@ -287,7 +305,7 @@ export default function LessonPage({
                     className="group flex items-center gap-3 rounded-xl border border-line bg-panel-2/50 p-3.5 transition-colors hover:border-line-strong hover:bg-panel-2"
                   >
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors group-hover:text-ink">
-                      <ArrowLeft className="h-4 w-4" />
+                      <ArrowLeft className="h-4 w-4 transition-colors duration-200 group-hover:text-accent" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[11px] text-faint">Предыдущий урок</span>
@@ -314,13 +332,14 @@ export default function LessonPage({
                       </span>
                     </span>
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors group-hover:text-ink sm:order-2">
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4 transition-colors duration-200 group-hover:text-accent" />
                     </span>
                   </Link>
                 )}
               </div>
             )}
           </section>
+          </Reveal>
         </div>
 
         <aside className="hidden xl:block">
@@ -337,7 +356,7 @@ export default function LessonPage({
                     href={`#${section.id}`}
                     onClick={(event) => {
                       event.preventDefault();
-                      document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' });
+                      document.getElementById(section.id)?.scrollIntoView();
                     }}
                     className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-muted transition-colors hover:bg-panel-2 hover:text-ink"
                   >
@@ -353,7 +372,7 @@ export default function LessonPage({
             <div className="rounded-xl border border-line bg-panel p-4">
               <p className="text-xs font-medium text-muted">Статус урока</p>
               {isCompleted ? (
-                <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-success">
+                <p className="pop-in mt-3 inline-flex items-center gap-2 text-sm font-medium text-success">
                   <CheckCircle2 className="h-4 w-4" />
                   Урок пройден
                 </p>
@@ -369,10 +388,7 @@ export default function LessonPage({
                     </span>
                   </div>
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-panel-3">
-                    <div
-                      className="h-full rounded-full bg-accent-fill"
-                      style={{ width: `${tasksPercent}%` }}
-                    />
+                    <div className="progress-fill" style={{ '--value': tasksPercent } as CSSProperties} />
                   </div>
                 </>
               )}
@@ -401,7 +417,7 @@ function SectionHeader({
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-[11px] tabular-nums text-faint">{number}</span>
+        <span className="font-mono text-[11px] tabular-nums text-accent">{number}</span>
         <h2 className="font-display text-xl font-medium tracking-[-0.01em] text-ink sm:text-2xl">{title}</h2>
       </div>
       {right ??

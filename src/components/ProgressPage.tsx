@@ -1,9 +1,10 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronRight, Lock, RotateCcw } from 'lucide-react';
-import { lessons, modules } from '../data/lessons';
+import { getLessonNumber, lessons, modules } from '../data/lessons';
 import { plural } from '../lib/plural';
 import { pad2 } from '../lib/format';
-import { ProgressRing } from './ui';
+import { CountUp, ProgressRing, Reveal } from './ui';
 
 interface ProgressPageProps {
   completedLessons: number[];
@@ -33,7 +34,7 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="enter-up mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink sm:text-4xl">
             Ваш прогресс
@@ -48,25 +49,30 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
         </span>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
-        <Stat
-          value={String(completedCount)}
-          label={plural(completedCount, 'урок пройден', 'урока пройдено', 'уроков пройдено')}
-        />
-        <Stat
-          value={String(solvedTasks)}
-          label={plural(solvedTasks, 'задача решена', 'задачи решено', 'задач решено')}
-        />
-        <Stat value={`${taskProgress}%`} label="практики" />
-        <Stat value={`${progress}%`} label="курса" />
-      </div>
+      <Reveal className="mb-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+          <Stat
+            value={completedCount}
+            label={plural(completedCount, 'урок пройден', 'урока пройдено', 'уроков пройдено')}
+          />
+          <Stat
+            value={solvedTasks}
+            label={plural(solvedTasks, 'задача решена', 'задачи решено', 'задач решено')}
+          />
+          <Stat value={taskProgress} suffix="%" label="практики" />
+          <Stat value={progress} suffix="%" label="курса" />
+        </div>
+      </Reveal>
 
-      <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-8">
+      <div
+        className="enter-up panel-wash mb-8 overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-8"
+        style={{ '--enter-delay': '80ms' } as CSSProperties}
+      >
         <div className="grid items-center gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
           <div className="mx-auto">
             <ProgressRing percent={progress} size={184} strokeWidth={8} ariaLabel={`Пройдено ${progress}% курса`}>
               <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink sm:text-5xl">
-                {progress}%
+                <CountUp value={progress} suffix="%" />
               </span>
               <span className="mt-1 font-mono text-[11px] text-faint">курс пройден</span>
             </ProgressRing>
@@ -96,7 +102,7 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
                   </span>
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-3">
-                  <div className="h-full rounded-full bg-accent-fill" style={{ width: `${progress}%` }} />
+                  <div className="progress-fill" style={{ '--value': progress } as CSSProperties} />
                 </div>
                 <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{progress}% курса</p>
               </div>
@@ -109,7 +115,7 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
                   </span>
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-3">
-                  <div className="h-full rounded-full bg-accent-fill" style={{ width: `${taskProgress}%` }} />
+                  <div className="progress-fill" style={{ '--value': taskProgress } as CSSProperties} />
                 </div>
                 <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{taskProgress}% практики</p>
               </div>
@@ -128,8 +134,9 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
-          {modules.map((module) => {
+        <Reveal>
+          <div className="grid gap-3 md:grid-cols-2">
+            {modules.map((module) => {
             const moduleLessons = lessons.filter((lesson) => module.lessons.includes(lesson.id));
             const moduleCompleted = moduleLessons.filter((lesson) => completedLessons.includes(lesson.id)).length;
             const moduleProgress =
@@ -141,10 +148,9 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <span
+                      data-hue={done ? undefined : ((module.id - 1) % 4) + 1}
                       className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium tabular-nums ${
-                        done
-                          ? 'border-line-strong bg-panel-3 text-ink'
-                          : 'border-line bg-panel-2 text-muted'
+                        done ? 'border-success/40 bg-success/10 text-success' : 'hue-tile'
                       }`}
                     >
                       {done ? <Check className="h-4 w-4" /> : pad2(module.id)}
@@ -162,15 +168,13 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
                   </span>
                 </div>
                 <div className="mt-4 h-1 overflow-hidden rounded-full bg-panel-3">
-                  <div
-                    className="h-full rounded-full bg-accent-fill"
-                    style={{ width: `${moduleProgress}%` }}
-                  />
+                  <div className="progress-fill" style={{ '--value': moduleProgress } as CSSProperties} />
                 </div>
               </div>
             );
           })}
-        </div>
+          </div>
+        </Reveal>
       </div>
 
       <div className="mb-8">
@@ -183,6 +187,7 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
           </span>
         </div>
 
+        <Reveal>
         <div className="overflow-hidden rounded-2xl border border-line bg-panel">
           {lessons.map((lesson, lessonIndex) => {
             const isCompleted = completedLessons.includes(lesson.id);
@@ -192,18 +197,18 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
               <Link
                 key={lesson.id}
                 to={`/lesson/${lesson.id}`}
-                className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-panel-2 sm:gap-4 sm:px-5 ${
+                className={`group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-panel-2 sm:gap-4 sm:px-5 ${
                   lessonIndex > 0 ? 'border-t border-line' : ''
                 }`}
               >
                 <span
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium tabular-nums ${
                     isCompleted
-                      ? 'border-line-strong bg-panel-3 text-ink'
+                      ? 'border-success/40 bg-success/10 text-success'
                       : 'border-line bg-panel-2 text-faint'
                   }`}
                 >
-                  {isCompleted ? <Check className="h-4 w-4" /> : pad2(lesson.id)}
+                  {isCompleted ? <Check className="h-4 w-4" /> : pad2(getLessonNumber(lesson.id))}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-sm font-medium ${isCompleted ? 'text-muted' : 'text-ink'}`}>
@@ -217,14 +222,19 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
                 <span className="hidden shrink-0 text-[11px] text-faint sm:inline">
                   {isCompleted ? 'пройден' : 'в процессе'}
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-faint transition-colors duration-200 group-hover:text-accent"
+                  aria-hidden="true"
+                />
               </Link>
             );
           })}
         </div>
+        </Reveal>
       </div>
 
       {(completedCount > 0 || solvedTasks > 0) && (
+        <Reveal>
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line px-4 py-4 sm:flex-row sm:items-center sm:px-5">
           <div>
             <p className="text-sm font-medium text-ink">Начать курс заново?</p>
@@ -243,16 +253,17 @@ export default function ProgressPage({ completedLessons, completedTasks, onReset
             Сбросить прогресс
           </button>
         </div>
+        </Reveal>
       )}
     </div>
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, suffix = '', label }: { value: number; suffix?: string; label: string }) {
   return (
     <div className="bg-panel px-5 py-6 sm:px-6">
       <div className="font-display text-3xl font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-4xl">
-        {value}
+        <CountUp value={value} suffix={suffix} />
       </div>
       <div className="mt-3 text-xs font-medium leading-snug text-muted sm:text-sm">{label}</div>
     </div>

@@ -1,4 +1,5 @@
 const PYODIDE_VERSION = '0.28.0';
+// shortcut: Pyodide loads from public CDNs without SRI (importScripts has no integrity option); self-host when a strict supply-chain boundary is required.
 const CDNS = [
   `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,
   `https://unpkg.com/pyodide@${PYODIDE_VERSION}/full/`,
@@ -246,7 +247,7 @@ self.onmessage = async function (event) {
       }
     }
     if (!loaded) {
-      self.postMessage({ type: 'fatal', message: String((lastError && lastError.message) || lastError || 'Pyodide недоступен') });
+      self.postMessage({ type: 'fatal', message: String((lastError && lastError.message) || lastError || 'Не удалось загрузить интерпретатор Python') });
       return;
     }
     self.pyodide.runPython(${JSON.stringify(HELPERS_PY)});

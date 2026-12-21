@@ -104,17 +104,19 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
             aria-label={copied ? 'Код скопирован' : 'Скопировать код'}
             className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-code-line bg-code px-2.5 text-xs font-medium text-[#b8cabf] transition-colors hover:border-[#3a4a42] hover:text-[#eef1ef] sm:px-3"
           >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4 text-[#86cf95]" />
-                <span className="hidden sm:inline">Готово</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                <span className="hidden sm:inline">Копировать</span>
-              </>
-            )}
+            <span key={copied ? 'copied' : 'copy'} className="pop-in inline-flex items-center gap-1.5">
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-[#86cf95]" />
+                  <span className="hidden sm:inline">Готово</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  <span className="hidden sm:inline">Копировать</span>
+                </>
+              )}
+            </span>
           </button>
         </div>
       </div>
@@ -191,17 +193,17 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
           </div>
 
           {busy ? (
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-[#9db2a5]">
+            <p className="feedback-in flex items-start gap-2 text-xs leading-relaxed text-[#9db2a5]">
               <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
               Первый запуск загружает интерпретатор Python — это может занять несколько секунд.
             </p>
           ) : crash ? (
-            <p className="break-words rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#f0c9c9]">
+            <p className="feedback-in break-words rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#f0c9c9]">
               {crash}
             </p>
           ) : result ? (
             <>
-              <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[#e7f0ea]">
+              <pre className="feedback-in max-h-72 overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[#e7f0ea]">
                 {result.out && <span>{result.out}</span>}
                 {result.err && <span className="text-[#f08a8a]">{result.err}</span>}
                 {!result.out && !result.err && (
@@ -215,7 +217,7 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
                 )}
               </pre>
               {friendly && (
-                <div className="mt-2.5 rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 text-xs leading-relaxed text-[#e7d0d0]">
+                <div className="feedback-in mt-2.5 rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 text-xs leading-relaxed text-[#e7d0d0]">
                   <span className="font-medium text-[#f08a8a]">
                     {friendly.type}
                     {friendly.line ? ` · строка ${friendly.line}` : ''}.

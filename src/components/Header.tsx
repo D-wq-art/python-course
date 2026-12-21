@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 const navBase =
-  'inline-flex h-8 items-center rounded-lg px-2 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]';
+  'nav-link inline-flex h-8 items-center rounded-lg px-2 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]';
 const navActive = 'bg-panel-2 text-ink';
 const navIdle = 'text-muted hover:bg-panel-2/60 hover:text-ink';
 
@@ -22,7 +22,7 @@ export default function Header({ completedLessons, theme, onToggleTheme }: Heade
   const inProgress = location.pathname === '/progress';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-[var(--lab-header)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-line bg-[var(--lab-header)]">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-2">
           <Link to="/" className="flex min-w-0 items-center" aria-label="PY//GENESIS — на главную">
@@ -61,7 +61,9 @@ export default function Header({ completedLessons, theme, onToggleTheme }: Heade
               aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
               className="ml-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-panel-2 text-muted transition-colors hover:border-line-strong hover:text-ink sm:ml-1"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span key={theme} className="theme-icon inline-flex">
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </span>
             </button>
 
             <div

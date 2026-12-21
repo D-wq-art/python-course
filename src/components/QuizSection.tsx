@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowRight, CheckCircle2, ListChecks, RotateCcw, XCircle } from 'lucide-react';
 import type { LessonQuiz } from '../data/lessons';
-import { ProgressRing } from './ui';
+import { CountUp, ProgressRing } from './ui';
 
 interface QuizSectionProps {
   quizzes: LessonQuiz[];
@@ -76,10 +76,10 @@ export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
           : 'Стоит повторить теорию и попробовать снова';
 
     return (
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+      <div className="feedback-in overflow-hidden rounded-2xl border border-line bg-panel">
         <div className="flex flex-col items-center gap-7 p-6 text-center sm:flex-row sm:gap-8 sm:p-8 sm:text-left lg:p-10">
           <ProgressRing percent={percent} size={152} strokeWidth={8} ariaLabel={`Результат теста: ${percent}%`}>
-            <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink">{percent}%</span>
+            <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.02em] text-ink"><CountUp value={percent} suffix="%" /></span>
             <span className="mt-1 font-mono text-[11px] text-faint">результат</span>
           </ProgressRing>
           <div className="min-w-0 flex-1">
@@ -109,17 +109,17 @@ export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
           Вопрос {index + 1} <span className="text-faint">/ {quizzes.length}</span>
         </span>
         <span className="font-mono text-[11px] tabular-nums text-faint">
-          Верно: <span className="font-medium text-ink">{correctCount}</span>
+          Верно: <span key={correctCount} className="score-bump font-medium text-ink">{correctCount}</span>
         </span>
       </div>
-      <div className="h-1 bg-panel-3">
+      <div className="h-1 overflow-hidden bg-panel-3">
         <div
-          className="h-full rounded-r-full bg-accent-fill"
-          style={{ width: `${((index + (submitted ? 1 : 0)) / quizzes.length) * 100}%` }}
+          className="progress-fill"
+          style={{ '--value': ((index + (submitted ? 1 : 0)) / quizzes.length) * 100 } as CSSProperties}
         />
       </div>
 
-      <div className="p-5 sm:p-7">
+      <div key={index} className="question-enter p-5 sm:p-7">
         <p className="mb-4 font-display text-lg font-medium leading-snug text-ink sm:text-xl">
           {quiz.question}
         </p>
@@ -210,15 +210,15 @@ export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
         ) : (
           <div className="mt-5 space-y-3" aria-live="polite">
             <div
-              className={`rounded-xl border p-4 text-sm ${
+              className={`feedback-in rounded-xl border p-4 text-sm ${
                 isCorrect ? 'border-success/40' : 'border-danger/40'
               }`}
             >
               <p className={`flex items-start gap-2 font-medium ${isCorrect ? 'text-success' : 'text-danger'}`}>
                 {isCorrect ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <CheckCircle2 className="pop-in mt-0.5 h-4 w-4 shrink-0 origin-center" />
                 ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <XCircle className="pop-in mt-0.5 h-4 w-4 shrink-0 origin-center" />
                 )}
                 <span>{isCorrect ? 'Правильно' : `Правильный ответ: ${correctLabel}`}</span>
               </p>

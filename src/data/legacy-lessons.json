@@ -67,7 +67,7 @@
       "title": "Что такое Python?",
       "module": "Основы Python",
       "description": "Знакомство с языком программирования Python",
-      "content": "## Что такое Python?\n\nPython — это высокоуровневый язык программирования, который был создан Гвидо ван Россумом и впервые выпущен в 1991 году.\n\n### Почему Python?\n\n- **Простой синтаксис** — код на Python читается почти как английский текст\n- **Универсальность** — от веб-разработки до искусственного интеллекта\n- **Огромное сообщество** — миллионы разработчиков по всему миру\n- **Богатая библиотека** — тысячи готовых решений для любых задач\n\n### Где применяется Python?\n\n1. 🌐 Веб-разработка (Django, Flask)\n2. 🤖 Машинное обучение и AI (TensorFlow, PyTorch)\n3. 📊 Анализ данных (Pandas, NumPy)\n4. 🎮 Разработка игр (Pygame)\n5. 🔧 Автоматизация задач\n6. 🕷️ Веб-скрапинг (BeautifulSoup, Scrapy)\n\nPython идеально подходит для начинающих, потому что позволяет сосредоточиться на логике программирования, а не на сложном синтаксисе.",
+      "content": "## Краткая история Python\n\nPython появился в конце 1989 года: голландский программист Гвидо ван Россум начал работать над новым языком во время рождественских каникул. За основу он взял идеи учебного языка ABC, над которым работал ранее, но хотел сделать язык более практичным и открытым для расширений. Название Python придумали в честь комедийного шоу «Летающий цирк Монти Пайтона» (Monty Python's Flying Circus), а не в честь змеи.\n\nПервая версия — Python 0.9.0 — вышла в феврале 1991 года. В 2000 году появился Python 2.0, в 2001-м была основана организация Python Software Foundation, а в 2008 году вышел Python 3.0 с обновлённым синтаксисом и более строгой работой со строками. Сегодня Python — один из самых популярных языков программирования в мире, и его развивает большое международное сообщество.\n\n## Что такое Python?\n\nPython — это высокоуровневый язык программирования с простым и читаемым синтаксисом. На нём пишут от небольших скриптов до больших веб-приложений, систем анализа данных и машинного обучения.\n\n### Почему Python?\n\n- **Простой синтаксис** — код на Python читается почти как английский текст\n- **Универсальность** — от веб-разработки до искусственного интеллекта\n- **Огромное сообщество** — миллионы разработчиков по всему миру\n- **Богатая библиотека** — тысячи готовых решений для любых задач\n\n### Где применяется Python?\n\n1. 🌐 Веб-разработка\n2. 🤖 Машинное обучение и AI\n3. 📊 Анализ данных\n4. 🎮 Разработка игр\n5. 🔧 Автоматизация задач\n6. 🕷️ Веб-скрапинг\n\nPython идеально подходит для начинающих, потому что позволяет сосредоточиться на логике программирования, а не на сложном синтаксисе.",
       "codeExamples": [
         {
           "title": "Ваша первая программа на Python",
@@ -91,7 +91,7 @@
       "title": "Установка Python",
       "module": "Основы Python",
       "description": "Как установить Python и настроить среду разработки",
-      "content": "## Установка Python\n\n### Шаг 1: Скачайте Python\n\nПерейдите на официальный сайт [python.org](https://python.org) и скачайте последнюю версию Python.\n\n### Шаг 2: Установка\n\n**Для Windows:**\n- Запустите установщик\n- ✅ Обязательно отметьте \"Add Python to PATH\"\n- Нажмите \"Install Now\"\n\n**Для macOS:**\n- Скачайте установщик для macOS\n- Или используйте Homebrew: `brew install python`\n\n**Для Linux:**\n- Python обычно уже установлен\n- Если нет: `sudo apt install python3`\n\n### Шаг 3: Проверка установки\n\nОткройте терминал (командную строку) и введите:\n\n### Шаг 4: Выбор редактора кода\n\nРекомендуемые редакторы:\n- **VS Code** — бесплатный, мощный, с отличной поддержкой Python\n- **PyCharm** — специализированная IDE для Python\n- **Thonny** — идеален для начинающих",
+      "content": "## Установка Python\n\n### Шаг 1: Скачайте Python\n\nПерейдите на официальный сайт [python.org](https://python.org) и скачайте последнюю версию Python.\n\n### Шаг 2: Установка\n\n**Для Windows:**\n- Запустите установщик\n- ✅ Обязательно отметьте \"Add Python to PATH\"\n- Нажмите \"Install Now\"\n\n**Для macOS:**\n- Скачайте установщик для macOS\n- Или используйте Homebrew: `brew install python`\n\n**Для Linux:**\n- Python обычно уже установлен\n- Если нет: `sudo apt install python3`\n\n### Шаг 3: Проверка установки\n\nОткройте терминал (командную строку) и введите:\n\n### Шаг 4: Выбор редактора кода\n\nРекомендуемые редакторы:\n- **VS Code** — бесплатный, мощный, с отличной поддержкой Python\n- **PyCharm** — специализированная IDE для Python\n- **Thonny** — идеален для начинающих\n\n## Курс завершён — что дальше?\n\nТы добрался до конца курса: от первой строки `print(\"Привет, мир!\")` до собственных классов, работы с файлами и стандартными библиотеками. Теперь у тебя есть база, чтобы двигаться дальше самостоятельно.\n\nВот несколько идей, куда направить энергию:\n\n- **Сделай свой проект.** Напиши то, что пригодится тебе или друзьям: трекер привычек, заметки, калькулятор расходов или небольшую игру на Pygame.\n- **Освой Git и GitHub.** Научись сохранять историю изменений и публиковать код — это первый шаг к работе в команде.\n- **Выбери направление.** Веб-разработка (Flask, Django), анализ данных (pandas, NumPy), автоматизация, машинное обучение или игры — попробуй разное и найди то, что цепляет.\n- **Решай задачи.** Codewars, LeetCode и собственные эксперименты помогают закрепить синтаксис и увидеть разные подходы к решению.\n- **Читай чужой код.** Разбирай открытые проекты на GitHub и смело задавай вопросы сообществу.\n\nОшибки помогают заметить, где можно стать сильнее, — не бойся их. Установи Python на компьютер, открой редактор и напиши свою следующую программу. Удачи — и до встречи в мире Python!",
       "codeExamples": [
         {
           "title": "Проверка версии Python",
@@ -120,7 +120,7 @@
       "title": "Первая программа",
       "module": "Основы Python",
       "description": "Создаём и запускаем свою первую программу",
-      "content": "## Ваша первая программа\n\nДавайте создадим полноценную программу!\n\n### Создание файла\n\n1. Откройте ваш редактор кода\n2. Создайте новый файл с расширением `.py`\n3. Например: `hello.py`\n\n### Написание кода\n\nВ Python файлы с кодом имеют расширение `.py`. Это указывает системе, что файл содержит код на Python.\n\n### Запуск программы\n\n**Из терминала:**\n```\npython hello.py\n```\n\n**В VS Code:** нажмите кнопку ▶️ (Play) в правом верхнем углу\n\n### Комментарии\n\nКомментарии — это заметки в коде, которые Python игнорирует. Они помогают понять код.\n\n- `# ` — однострочный комментарий\n- Многострочные комментарии используют `\"\"\"текст\"\"\"`",
+      "content": "## Первая программа\n\nДавайте создадим полноценную программу! В этом курсе код пишется и запускается прямо в браузере: нажмите «Запустить» под примером — и сразу увидите результат.\n\n### Комментарии\n\nКомментарии — это заметки в коде, которые Python игнорирует. Они помогают понять код.\n\n- `# ` — однострочный комментарий\n- Многострочные комментарии используют `\"\"\"текст\"\"\"`",
       "codeExamples": [
         {
           "title": "Программа приветствия",
@@ -182,8 +182,8 @@
       "codeExamples": [
         {
           "title": "Работа с типами данных",
-          "code": "# Целые числа (int)\nage = 25\nprint(type(age))       # <class 'int'>\nprint(age + 5)         # 30\n\n# Дробные числа (float)\nprice = 19.99\nprint(type(price))     # <class 'float'>\nprint(price * 2)       # 39.98\n\n# Строки (str)\nname = \"Python\"\nprint(type(name))      # <class 'str'>\nprint(name * 3)        # PythonPythonPython\nprint(len(name))       # 6\n\n# Логический тип (bool)\nis_active = True\nprint(type(is_active)) # <class 'bool'>\nprint(not is_active)   # False",
-          "explanation": "Каждое значение в Python имеет тип. Тип определяет, какие операции можно выполнять с данными."
+          "code": "# Целые числа (int)\nage = 25\nprint(type(age).__name__)  # int\nprint(age + 5)             # 30\n\n# Дробные числа (float)\nprice = 19.99\nprint(type(price).__name__)  # float\nprint(price * 2)             # 39.98\n\n# Строки (str)\nname = \"Python\"\nprint(type(name).__name__)  # str\nprint(name * 3)             # PythonPythonPython\nprint(len(name))            # 6\n\n# Логический тип (bool)\nis_active = True\nprint(type(is_active).__name__)  # bool\nprint(not is_active)             # False",
+          "explanation": "Каждое значение в Python имеет тип. Выражение type(x).__name__ возвращает название типа строкой: int, float, str или bool."
         },
         {
           "title": "Преобразование типов",
@@ -212,12 +212,12 @@
         {
           "title": "Основы работы со строками",
           "code": "# Создание строк\ngreeting = \"Привет\"\nname = 'Мир'\n\n# Конкатенация (сложение)\nmessage = greeting + \", \" + name + \"!\"\nprint(message)  # Привет, Мир!\n\n# Повторение\nline = \"-\" * 20\nprint(line)  # --------------------\n\n# Индексация (нумерация с 0!)\nword = \"Python\"\nprint(word[0])   # P (первый символ)\nprint(word[-1])  # n (последний символ)\nprint(word[2])   # t (третий символ)\n\n# Срезы\nprint(word[0:3])   # Pyt (с 0 по 2)\nprint(word[2:])    # thon (с 2 до конца)\nprint(word[:4])    # Pyth (с начала до 3)",
-          "explanation": "Строки индексируются с нуля. Отрицательные индексы считают с конца."
+          "explanation": "Строки соединяют через +, повторяют через *, а индексы и срезы достают символы по номеру: с нуля или с конца, если индекс отрицательный."
         },
         {
           "title": "Методы строк и форматирование",
           "code": "# Методы строк\ntext = \"  Hello, World!  \"\n\nprint(text.strip())       # \"Hello, World!\" (убрать пробелы)\nprint(text.upper())       # \"  HELLO, WORLD!  \"\nprint(text.lower())       # \"  hello, world!  \"\nprint(text.replace(\"World\", \"Python\"))\nprint(text.strip().split(\",\"))  # ['Hello', ' World!']\n\n# F-строки (форматирование) — лучший способ!\nname = \"Алиса\"\nage = 25\nprint(f\"Меня зовут {name}, мне {age} лет\")\nprint(f\"Через 5 лет мне будет {age + 5}\")\nprint(f\"{'Python':*^20}\")  # *******Python********",
-          "explanation": "F-строки (f\"...\") — современный и удобный способ вставлять переменные в текст."
+          "explanation": "strip(), upper(), lower(), replace() и split() меняют строку, а f-строки подставляют значения и форматируют вывод."
         }
       ],
       "quiz": {
@@ -241,12 +241,12 @@
         {
           "title": "Простые условия",
           "code": "# if — если условие истинно\nage = 18\n\nif age >= 18:\n    print(\"Вы совершеннолетний\")\n\n# if/else — если/иначе\ntemperature = 15\n\nif temperature > 20:\n    print(\"Тепло! ☀️\")\nelse:\n    print(\"Холодно! 🧥\")\n\n# if/elif/else — множественные условия\nscore = 85\n\nif score >= 90:\n    print(\"Оценка: Отлично! 🌟\")\nelif score >= 70:\n    print(\"Оценка: Хорошо! 👍\")\nelif score >= 50:\n    print(\"Оценка: Удовлетворительно\")\nelse:\n    print(\"Оценка: Нужно подтянуть 📚\")",
-          "explanation": "Блоки кода в Python выделяются отступами (обычно 4 пробела). Это обязательное правило!"
+          "explanation": "if выполняет блок при истинном условии, elif проверяет следующее условие, а else срабатывает, когда ни одно из них не подошло."
         },
         {
           "title": "Сложные условия",
           "code": "# Логические операторы\nage = 25\nhas_license = True\n\n# and — оба условия должны быть True\nif age >= 18 and has_license:\n    print(\"Можете водить машину 🚗\")\n\n# or — хотя бы одно условие True\nday = \"Saturday\"\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"Выходной! 🎉\")\n\n# not — инверсия\nis_raining = False\nif not is_raining:\n    print(\"Можно гулять! 🌤️\")\n\n# Вложенные условия\nnum = 15\nif num > 0:\n    if num % 2 == 0:\n        print(\"Положительное чётное\")\n    else:\n        print(\"Положительное нечётное\")\nelse:\n    print(\"Неположительное\")",
-          "explanation": "Комбинируя условия с помощью and, or, not можно создавать сложную логику."
+          "explanation": "and требует, чтобы оба условия были истинны, or — хотя бы одно, not инвертирует; в конце вложенный if проверяет знак числа, а затем его чётность."
         }
       ],
       "quiz": {
@@ -275,7 +275,7 @@
         {
           "title": "break, continue и бесконечные циклы",
           "code": "# break — выход из цикла\nwhile True:\n    answer = input(\"Введите 'quit' для выхода: \")\n    if answer == \"quit\":\n        break\n    print(f\"Вы ввели: {answer}\")\n\n# continue — пропуск итерации\nnum = 0\nwhile num < 10:\n    num += 1\n    if num % 2 == 0:\n        continue  # Пропустить чётные\n    print(num, end=\" \")  # 1 3 5 7 9\n\n# Практический пример: угадай число\nimport random\nsecret = random.randint(1, 10)\nattempts = 0\n\nwhile True:\n    guess = int(input(\"Угадайте число (1-10): \"))\n    attempts += 1\n    if guess == secret:\n        print(f\"Верно! Попыток: {attempts}\")\n        break\n    elif guess < secret:\n        print(\"Больше!\")\n    else:\n        print(\"Меньше!\")",
-          "explanation": "break немедленно завершает цикл, continue пропускает оставшийся код и переходит к следующей итерации."
+          "explanation": "break немедленно завершает цикл, continue пропускает оставшийся код и переходит к следующей итерации; в конце while True и break помогают угадывать число."
         }
       ],
       "quiz": {
@@ -331,9 +331,9 @@
           "explanation": "def — ключевое слово для создания функции. return возвращает значение из функции."
         },
         {
-          "title": "Практические примеры функций",
+          "title": "Проверка возраста, min_max и калькулятор",
           "code": "# Функция проверки возраста\ndef check_age(age):\n    if age < 0:\n        return \"Некорректный возраст\"\n    elif age < 18:\n        return \"Несовершеннолетний\"\n    else:\n        return \"Совершеннолетний\"\n\nprint(check_age(25))  # Совершеннолетний\n\n# Функция с несколькими возвращаемыми значениями\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\nminimum, maximum = min_max([3, 1, 7, 2, 9])\nprint(f\"Мин: {minimum}, Макс: {maximum}\")\n\n# Функция-калькулятор\ndef calculate(a, b, operation=\"+\"):\n    if operation == \"+\":\n        return a + b\n    elif operation == \"-\":\n        return a - b\n    elif operation == \"*\":\n        return a * b\n    elif operation == \"/\":\n        return a / b if b != 0 else \"Деление на 0!\"\n\nprint(calculate(10, 3))      # 13\nprint(calculate(10, 3, \"*\")) # 30",
-          "explanation": "Функции могут возвращать несколько значений и иметь параметры по умолчанию."
+          "explanation": "check_age() возвращает одну из трёх строк, min_max() — два значения сразу, а calculate() выбирает операцию по параметру operation со значением по умолчанию."
         }
       ],
       "quiz": {
@@ -355,9 +355,9 @@
       "content": "## Аргументы функций\n\nPython предоставляет гибкие способы передачи аргументов в функции.\n\n### Виды аргументов\n\n1. **Позиционные** — передаются по порядку\n2. **Именованные** — передаются по имени\n3. **По умолчанию** — имеют значение по умолчанию\n4. **Произвольное количество** — *args и **kwargs",
       "codeExamples": [
         {
-          "title": "Именованные аргументы и *args",
+          "title": "Именованные аргументы, *args и **kwargs",
           "code": "# Именованные аргументы (keyword arguments)\ndef create_profile(name, age, city=\"Неизвестно\"):\n    print(f\"Имя: {name}\")\n    print(f\"Возраст: {age}\")\n    print(f\"Город: {city}\")\n\n# Передаём по имени (порядок не важен)\ncreate_profile(age=25, name=\"Алиса\", city=\"Москва\")\n\n# *args — произвольное количество позиционных аргументов\ndef sum_all(*args):\n    total = 0\n    for num in args:\n        total += num\n    return total\n\nprint(sum_all(1, 2, 3))       # 6\nprint(sum_all(10, 20, 30, 40)) # 100\n\n# **kwargs — произвольное количество именованных аргументов\ndef print_info(**kwargs):\n    for key, value in kwargs.items():\n        print(f\"{key}: {value}\")\n\nprint_info(name=\"Алиса\", age=25, job=\"Python Developer\")",
-          "explanation": "*args собирает позиционные аргументы в кортеж, **kwargs — именованные в словарь."
+          "explanation": "create_profile() принимает именованные аргументы и значение по умолчанию, *args собирает позиционные аргументы в кортеж, а **kwargs — именованные в словарь."
         }
       ],
       "quiz": {
@@ -405,12 +405,12 @@
         {
           "title": "Создание и операции со списками",
           "code": "# Создание списков\nfruits = [\"яблоко\", \"банан\", \"вишня\"]\nnumbers = [1, 2, 3, 4, 5]\nmixed = [1, \"hello\", True, 3.14]\nempty = []\n\n# Доступ к элементам\nprint(fruits[0])   # яблоко\nprint(fruits[-1])  # вишня\n\n# Изменение элементов\nfruits[1] = \"апельсин\"\nprint(fruits)  # ['яблоко', 'апельсин', 'вишня']\n\n# Добавление элементов\nfruits.append(\"манго\")        # В конец\nfruits.insert(1, \"груша\")     # На позицию 1\nfruits.extend([\"киви\", \"персик\"])  # Несколько в конец\n\n# Удаление\nfruits.remove(\"вишня\")    # По значению\npopped = fruits.pop()     # Последний элемент\ndel fruits[0]             # По индексу\n\n# Полезные методы\nnumbers = [3, 1, 4, 1, 5, 9, 2, 6]\nnumbers.sort()            # Сортировка\nnumbers.reverse()         # Реверс\nprint(len(numbers))       # Длина\nprint(numbers.count(1))   # Количество 1\nprint(5 in numbers)       # Проверка наличия",
-          "explanation": "Списки — самая универсальная структура данных. append() добавляет в конец, pop() удаляет последний."
+          "explanation": "Список создают в квадратных скобках, меняют по индексу, дополняют через append(), insert() и extend(), удаляют через remove(), pop() и del, а sort(), reverse() и count() помогают с порядком и подсчётом."
         },
         {
           "title": "Срезы и списковые включения",
           "code": "# Срезы списков\nnums = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\nprint(nums[2:5])    # [2, 3, 4]\nprint(nums[:3])     # [0, 1, 2]\nprint(nums[7:])     # [7, 8, 9]\nprint(nums[::2])    # [0, 2, 4, 6, 8] (каждый второй)\nprint(nums[::-1])   # [9, 8, ..., 0] (реверс)\n\n# List comprehension — списковые включения\n# Создать список квадратов\nsquares = [x**2 for x in range(10)]\nprint(squares)  # [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]\n\n# С условием\nevens = [x for x in range(20) if x % 2 == 0]\nprint(evens)  # [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]\n\n# Вложенные списки (матрица)\nmatrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nprint(matrix[1][2])  # 6 (вторая строка, третий столбец)",
-          "explanation": "List comprehension — элегантный способ создания списков. Срезы позволяют получать подсписки."
+          "explanation": "Срезы nums[2:5], nums[::2] и nums[::-1] дают часть списка, comprehension собирает квадраты и чётные числа, а matrix[1][2] читает элемент вложенного списка."
         }
       ],
       "quiz": {
@@ -434,12 +434,12 @@
         {
           "title": "Основы работы со словарями",
           "code": "# Создание словаря\nperson = {\n    \"name\": \"Алиса\",\n    \"age\": 25,\n    \"city\": \"Москва\",\n    \"hobbies\": [\"чтение\", \"программирование\"]\n}\n\n# Доступ к значениям\nprint(person[\"name\"])       # Алиса\nprint(person.get(\"age\"))    # 25\nprint(person.get(\"job\", \"Не указано\"))  # Не указано\n\n# Добавление и изменение\nperson[\"email\"] = \"alice@mail.ru\"  # Добавить\nperson[\"age\"] = 26                  # Изменить\n\n# Удаление\ndel person[\"city\"]\nremoved = person.pop(\"email\")\n\n# Перебор словаря\nfor key in person:\n    print(f\"{key}: {person[key]}\")\n\n# Или более элегантно:\nfor key, value in person.items():\n    print(f\"{key}: {value}\")\n\n# Полезные методы\nprint(person.keys())    # Все ключи\nprint(person.values())  # Все значения\nprint(person.items())   # Все пары",
-          "explanation": "Словари — мощный инструмент для хранения связанных данных. get() безопаснее [] — не вызывает ошибку при отсутствии ключа."
+          "explanation": "Словарь хранит пары ключ-значение: значения читают по ключу и через get(), добавляют и удаляют через del и pop(), а items() перебирает все пары."
         },
         {
           "title": "Dict comprehension и вложенные словари",
           "code": "# Dict comprehension\nsquares = {x: x**2 for x in range(6)}\nprint(squares)  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25}\n\n# С условием\neven_squares = {x: x**2 for x in range(10) if x % 2 == 0}\nprint(even_squares)  # {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}\n\n# Вложенные словари\nstudents = {\n    \"Алиса\": {\"age\": 20, \"grade\": \"A\"},\n    \"Боб\": {\"age\": 22, \"grade\": \"B\"},\n    \"Чарли\": {\"age\": 21, \"grade\": \"A\"}\n}\n\nfor name, info in students.items():\n    print(f\"{name}: возраст {info['age']}, оценка {info['grade']}\")\n\n# Подсчёт элементов\ntext = \"hello world\"\nchar_count = {}\nfor char in text:\n    char_count[char] = char_count.get(char, 0) + 1\nprint(char_count)\n# {'h': 1, 'e': 1, 'l': 3, 'o': 2, ' ': 1, 'w': 1, 'r': 1, 'd': 1}",
-          "explanation": "Dict comprehension создаёт словари в одну строку. Вложенные словари позволяют хранить сложные структуры."
+          "explanation": "Dict comprehension собирает словарь в одну строку, вложенные словари хранят анкеты студентов, а цикл в конце считает, сколько раз встречается каждый символ."
         }
       ],
       "quiz": {
@@ -495,9 +495,9 @@
           "explanation": "Всегда используйте with для работы с файлами — это гарантирует закрытие файла даже при ошибке."
         },
         {
-          "title": "Практические примеры",
+          "title": "Подсчёт слов, запись списка и CSV",
           "code": "# Подсчёт строк и слов в файле\ndef count_words(filename):\n    with open(filename, \"r\", encoding=\"utf-8\") as f:\n        text = f.read()\n    words = text.split()\n    lines = text.split(\"\\n\")\n    return len(lines), len(words)\n\nlines, words = count_words(\"hello.txt\")\nprint(f\"Строк: {lines}, Слов: {words}\")\n\n# Запись списка в файл\nnames = [\"Алиса\", \"Боб\", \"Чарли\"]\nwith open(\"names.txt\", \"w\", encoding=\"utf-8\") as f:\n    for name in names:\n        f.write(f\"{name}\\n\")\n\n# Чтение и обработка\nwith open(\"names.txt\", \"r\", encoding=\"utf-8\") as f:\n    names = [line.strip() for line in f]\nprint(names)  # ['Алиса', 'Боб', 'Чарли']\n\n# Работа с CSV (простой вариант)\nimport csv\n\n# Запись CSV\nwith open(\"data.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"Имя\", \"Возраст\", \"Город\"])\n    writer.writerow([\"Алиса\", 25, \"Москва\"])\n    writer.writerow([\"Боб\", 30, \"СПб\"])",
-          "explanation": "Модуль csv упрощает работу с табличными данными. strip() удаляет лишние пробелы и переносы строк."
+          "explanation": "count_words() считает строки и слова в hello.txt, затем список имён записывается в names.txt и читается обратно, а модуль csv записывает таблицу в data.csv."
         }
       ],
       "quiz": {
@@ -515,18 +515,18 @@
       "id": 17,
       "title": "Модули и импорты",
       "module": "Работа с файлами и модулями",
-      "description": "Организация кода и использование библиотек",
-      "content": "## Модули и импорты\n\nМодуль — это файл с Python-кодом, который можно импортировать и использовать в других программах.\n\n### Зачем нужны модули?\n\n- Организация кода в логические блоки\n- Повторное использование кода\n- Использование сторонних библиотек\n- Стандартная библиотека Python содержит сотни модулей!",
+      "description": "Организация кода и импорт стандартных модулей",
+      "content": "## Модули и импорты\n\nМодуль — это готовый Python-код, который можно подключить к своей программе и использовать его функции и данные.\n\n### Зачем нужны модули?\n\n- Организация кода в логические блоки\n- Повторное использование кода\n- Доступ к стандартной библиотеке Python — сотням готовых модулей\n\nВсе модули стандартной библиотеки уже доступны в этом курсе прямо в браузере.",
       "codeExamples": [
         {
           "title": "Импорт модулей",
           "code": "# Способ 1: импортировать весь модуль\nimport math\nprint(math.pi)        # 3.14159...\nprint(math.sqrt(16))  # 4.0\n\n# Способ 2: импортировать конкретные функции\nfrom math import sqrt, pi\nprint(sqrt(25))  # 5.0\nprint(pi)        # 3.14159...\n\n# Способ 3: импортировать с псевдонимом\nimport datetime as dt\nnow = dt.datetime.now()\nprint(now)\n\n# Способ 4: импортировать всё (не рекомендуется)\nfrom math import *\n\n# Полезные стандартные модули\nimport random\nprint(random.randint(1, 100))    # Случайное число\nprint(random.choice([\"a\", \"b\", \"c\"]))  # Случайный элемент\n\nimport os\nprint(os.getcwd())  # Текущая директория\nprint(os.listdir()) # Файлы в директории\n\nimport json\ndata = {\"name\": \"Алиса\", \"age\": 25}\njson_string = json.dumps(data, ensure_ascii=False)\nprint(json_string)  # {\"name\": \"Алиса\", \"age\": 25}",
-          "explanation": "import — основа организации кода. Стандартная библиотека Python содержит модули для любых задач."
+          "explanation": "import подключает модуль целиком, from … import — отдельные имена, а as задаёт псевдоним; пример показывает math, datetime, random, os и json."
         },
         {
-          "title": "Создание своего модуля",
-          "code": "# Файл: myutils.py\ndef greet(name):\n    return f\"Привет, {name}!\"\n\ndef calculate_bmi(weight, height):\n    \"\"\"Рассчитывает индекс массы тела\"\"\"\n    return weight / (height ** 2)\n\nPI = 3.14159\n\n# Файл: main.py (использование модуля)\nimport myutils\n\nprint(myutils.greet(\"Алиса\"))\nbmi = myutils.calculate_bmi(70, 1.75)\nprint(f\"Ваш BMI: {bmi:.1f}\")\n\n# Установка сторонних пакетов\n# В терминале: pip install requests\n\n# Использование стороннего модуля\nimport requests\nresponse = requests.get(\"https://api.github.com\")\nprint(response.status_code)  # 200\nprint(response.json())       # Данные в формате JSON",
-          "explanation": "Любой .py файл — это модуль. pip — менеджер пакетов для установки сторонних библиотек."
+          "title": "Импорт отдельных функций из random",
+          "code": "# Импортируем только нужные функции из модуля random\nfrom random import randint, choice\n\n# Теперь имя модуля указывать не нужно\nprint(\"Кубик:\", randint(1, 6))\nprint(\"Ход:\", choice([\"камень\", \"ножницы\", \"бумага\"]))",
+          "explanation": "Конструкция from модуль import … подключает только выбранные функции — обращаться к ним можно без имени модуля."
         }
       ],
       "quiz": {
@@ -553,9 +553,9 @@
           "explanation": "try — пробует выполнить код, except — обрабатывает ошибку, else — если ошибок нет, finally — всегда выполняется."
         },
         {
-          "title": "Практические примеры",
+          "title": "safe_int(), валидация возраста и своё исключение",
           "code": "# Безопасное преобразование\ndef safe_int(value, default=0):\n    try:\n        return int(value)\n    except (ValueError, TypeError):\n        return default\n\nprint(safe_int(\"42\"))    # 42\nprint(safe_int(\"abc\"))   # 0\nprint(safe_int(None))    # 0\n\n# Валидация ввода пользователя\ndef get_age():\n    while True:\n        try:\n            age = int(input(\"Введите возраст: \"))\n            if age < 0 or age > 150:\n                print(\"Возраст должен быть от 0 до 150\")\n                continue\n            return age\n        except ValueError:\n            print(\"Пожалуйста, введите число\")\n\n# Создание собственных исключений\nclass InsufficientFundsError(Exception):\n    def __init__(self, balance, amount):\n        self.balance = balance\n        self.amount = amount\n        super().__init__(\n            f\"Недостаточно средств! Баланс: {balance}, Запрос: {amount}\"\n        )\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientFundsError(balance, amount)\n    return balance - amount\n\ntry:\n    new_balance = withdraw(100, 150)\nexcept InsufficientFundsError as e:\n    print(f\"Ошибка: {e}\")",
-          "explanation": "Собственные исключения делают код понятнее. raise — выбрасывает исключение вручную."
+          "explanation": "safe_int() возвращает значение по умолчанию при ValueError и TypeError, get_age() повторяет ввод до корректного числа, а withdraw() выбрасывает InsufficientFundsError через raise."
         }
       ],
       "quiz": {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   Check,
   CheckCheck,
@@ -204,14 +204,14 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         </div>
       </div>
 
-      <div className="p-4 sm:p-6">
+      <div key={activeTask.id} className="question-enter p-4 sm:p-6">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] tabular-nums text-faint">
               Задание {activeIndex + 1} / {lesson.tasks.length}
             </span>
             {solved && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
+              <span className="pop-in inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" />
                 решено
               </span>
@@ -260,7 +260,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               {showInput ? 'Скрыть входные данные' : 'Показать входные данные (stdin)'}
             </button>
             {showInput && (
-              <div className="mt-2 overflow-hidden rounded-xl border border-code-line bg-code transition-colors focus-within:border-[#c8f25c]/50">
+              <div className="feedback-in mt-2 overflow-hidden rounded-xl border border-code-line bg-code transition-colors focus-within:border-[#c8f25c]/50">
                 <div className="border-b border-code-line bg-code-2 px-4 py-2 font-mono text-[11px] text-[#8fa398]">
                   stdin
                 </div>
@@ -315,7 +315,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               {showSolution ? 'Скрыть решение' : 'Показать решение'}
             </button>
             {showSolution && (
-              <div className="mt-3 overflow-hidden rounded-xl border border-code-line bg-code">
+              <div className="feedback-in mt-3 overflow-hidden rounded-xl border border-code-line bg-code">
                 <div className="flex items-center justify-between gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
                   <span className="font-mono text-[11px] text-[#8fa398]">
                     решение · {activeTask.id}.py
@@ -330,27 +330,27 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         )}
 
         {busy && (
-          <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-faint">
+          <p className="feedback-in mt-4 flex items-start gap-2 text-xs leading-relaxed text-faint">
             <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
             Первый запуск загружает интерпретатор Python — это может занять несколько секунд.
           </p>
         )}
 
         {result?.type === 'crash' && (
-          <div className="mt-4 rounded-xl border border-danger/35 px-4 py-3.5 text-sm text-danger">
+          <div className="feedback-in mt-4 rounded-xl border border-danger/35 px-4 py-3.5 text-sm text-danger">
             {result.message}
           </div>
         )}
 
         {result?.type === 'run' && (
-          <div className="mt-4 space-y-3">
+          <div className="feedback-in mt-4 space-y-3">
             <ConsoleBlock run={result.data} />
             {explain(result.data)}
           </div>
         )}
 
         {result?.type === 'guided' && (
-          <div className="mt-4 space-y-3">
+          <div className="feedback-in mt-4 space-y-3">
             <div
               className={`rounded-xl border p-4 text-sm ${
                 result.failures.length === 0 ? 'border-success/35 text-success' : 'border-danger/35 text-danger'
@@ -378,7 +378,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         )}
 
         {result?.type === 'check' && result.data.kind === 'ast' && (
-          <div className="mt-4 rounded-xl border border-warn/35 p-4 text-sm">
+          <div className="feedback-in mt-4 rounded-xl border border-warn/35 p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-warn">
               <ListChecks className="h-4 w-4 shrink-0" />
               Нужно изменить структуру решения:
@@ -395,7 +395,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         )}
 
         {result?.type === 'check' && result.data.kind === 'check' && (
-          <div className="mt-4 space-y-3">
+          <div className="feedback-in mt-4 space-y-3">
             <div
               className={`rounded-xl border p-4 text-sm ${
                 result.data.allOk ? 'border-success/35 text-success' : 'border-danger/35 text-danger'
@@ -403,9 +403,9 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
             >
               <p className="flex items-center gap-2 font-medium">
                 {result.data.allOk ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <CheckCircle2 className="pop-in h-4 w-4 shrink-0 origin-center" />
                 ) : (
-                  <XCircle className="h-4 w-4 shrink-0" />
+                  <XCircle className="pop-in h-4 w-4 shrink-0 origin-center" />
                 )}
                 {result.data.allOk ? 'Все тесты пройдены — задание засчитано' : 'Пока не все тесты пройдены'}
               </p>
@@ -415,9 +415,10 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               {result.data.rows.map((row, index) => (
                 <div
                   key={index}
-                  className={`rounded-xl border p-3.5 sm:p-4 ${
+                  className={`feedback-in rounded-xl border p-3.5 sm:p-4 ${
                     row.ok ? 'border-success/30' : 'border-danger/30'
                   }`}
+                  style={{ animationDelay: `${Math.min(index * 45, 225)}ms` }}
                 >
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className={row.ok ? 'text-success' : 'text-danger'}>

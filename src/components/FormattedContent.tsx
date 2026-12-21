@@ -8,6 +8,24 @@ interface FormattedContentProps {
 const codeBlockClass =
   'my-4 overflow-x-auto rounded-xl border border-code-line bg-code p-4 font-mono text-[13px] leading-6 text-[#e2ece6]';
 
+function isTableLine(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.startsWith('|') && trimmed.endsWith('|');
+}
+
+function parseTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function isTableSeparator(cells: string[]): boolean {
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
 export default function FormattedContent({ content, compact = false }: FormattedContentProps) {
   const lines = content.split('\n');
   const elements: ReactNode[] = [];
@@ -22,7 +40,8 @@ export default function FormattedContent({ content, compact = false }: Formatted
 
   const bulletSpacing = compact ? 'my-1' : 'my-2';
 
-  lines.forEach((line) => {
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex];
     if (line.startsWith('```')) {
       if (inCodeBlock) {
         push(
@@ -35,12 +54,12 @@ export default function FormattedContent({ content, compact = false }: Formatted
       } else {
         inCodeBlock = true;
       }
-      return;
+      continue;
     }
 
     if (inCodeBlock) {
       codeContent += `${line}\n`;
-      return;
+      continue;
     }
 
     if (line.startsWith('#### ')) {
@@ -97,28 +116,59 @@ export default function FormattedContent({ content, compact = false }: Formatted
           <span className="leading-relaxed text-muted">{inline(match?.[2] || line)}</span>
         </div>,
       );
-    } else if (line.startsWith('| ')) {
-      const cells = line
-        .split('|')
-        .filter((cell) => cell.trim())
-        .map((cell) => cell.trim());
-      if (cells.some((cell) => /^-+$/.test(cell))) return;
-      push(
-        <div key={blockIndex} className="flex gap-4 border-b border-line py-2.5 text-sm last:border-b-0">
-          {cells.map((cell, index) => (
-            <span
-              key={index}
-              className={
-                index === 0
-                  ? 'min-w-[90px] font-mono text-[13px] font-medium text-ink'
-                  : 'flex-1 leading-relaxed text-muted'
-              }
-            >
-              {inline(cell)}
-            </span>
-          ))}
-        </div>,
-      );
+    } else if (isTableLine(line)) {
+      const tableLines: string[] = [];
+      while (lineIndex < lines.length && isTableLine(lines[lineIndex])) {
+        tableLines.push(lines[lineIndex]);
+        lineIndex += 1;
+      }
+      lineIndex -= 1;
+
+      const rows = tableLines
+        .map(parseTableRow)
+        .filter((cells) => !isTableSeparator(cells));
+
+      if (rows.length > 0) {
+        const [header, ...body] = rows;
+        push(
+          <div key={blockIndex} className="my-4 overflow-x-auto rounded-xl border border-line">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-panel-2/60">
+                  {header.map((cell, index) => (
+                    <th
+                      key={index}
+                      className="px-4 py-2.5 font-display text-[13px] font-semibold text-ink"
+                    >
+                      {inline(cell)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {body.length > 0 && (
+                <tbody>
+                  {body.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="border-b border-line last:border-b-0">
+                      {row.map((cell, cellIndex) => (
+                        <td
+                          key={cellIndex}
+                          className={
+                            cellIndex === 0
+                              ? 'px-4 py-2.5 align-top font-mono text-[13px] font-medium text-ink'
+                              : 'px-4 py-2.5 align-top leading-relaxed text-muted'
+                          }
+                        >
+                          {inline(cell)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              )}
+            </table>
+          </div>,
+        );
+      }
     } else if (line.startsWith('> ')) {
       push(
         <blockquote
@@ -144,7 +194,7 @@ export default function FormattedContent({ content, compact = false }: Formatted
         </p>,
       );
     }
-  });
+  }
 
   if (inCodeBlock && codeContent.trim()) {
     push(
@@ -155,6 +205,15 @@ export default function FormattedContent({ content, compact = false }: Formatted
   }
 
   return <>{elements}</>;
+}
+
+function safeHref(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 function inline(text: string): ReactNode {
@@ -201,16 +260,21 @@ function inline(text: string): ReactNode {
         </code>,
       );
     } else {
+      const href = safeHref(first.match[2]);
       parts.push(
-        <a
-          key={key++}
-          href={first.match[2]}
-          className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {first.match[1]}
-        </a>,
+        href ? (
+          <a
+            key={key++}
+            href={href}
+            className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {first.match[1]}
+          </a>
+        ) : (
+          <span key={key++}>{first.match[1]}</span>
+        ),
       );
     }
     remaining = remaining.slice(first.index + first.match[0].length);
