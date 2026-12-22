@@ -450,6 +450,10 @@ html.light {
     animation: feedback-in 280ms var(--lab-ease) both;
   }
 
+  .loading-bar {
+    animation: loading-slide 1.25s var(--lab-ease) infinite;
+  }
+
   .pop-in {
     animation: pop-in 320ms var(--lab-ease) both;
   }
@@ -652,6 +656,15 @@ html.light {
   }
 }
 
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(210%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -691,5 +704,84 @@ html.light {
 
   .live-dot::after {
     display: none;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  body.printing-certificate {
+    background: #ffffff !important;
+  }
+
+  /* Оставляем в потоке только сертификат и его предков: скрытые через
+     visibility элементы продолжали бы занимать место и добавлять пустые страницы. */
+  body.printing-certificate #root *:not(:has(#certificate)):not(#certificate):not(#certificate *) {
+    display: none !important;
+  }
+
+  body.printing-certificate #root,
+  body.printing-certificate #root * {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body.printing-certificate #root *:has(#certificate) {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  body.printing-certificate .page-enter,
+  body.printing-certificate #certificate .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  body.printing-certificate #certificate {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.printing-certificate #certificate .certificate-print-hide {
+    display: none !important;
+  }
+
+  body.printing-certificate #certificate > .reveal > div {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  body.printing-certificate #certificate .certificate-card {
+    margin: 0 !important;
+    border: 2px solid #1d211d !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-certificate #certificate .certificate-card * {
+    color: #1d211d !important;
+  }
+
+  body.printing-certificate #certificate .certificate-card .text-accent {
+    color: #46660f !important;
+  }
+
+  body.printing-certificate #certificate .certificate-card .text-muted,
+  body.printing-certificate #certificate .certificate-card .text-faint {
+    color: #4f574f !important;
+  }
+
+  body.printing-certificate #certificate .certificate-card .certificate-deco {
+    border-color: #b9b4a6 !important;
   }
 }

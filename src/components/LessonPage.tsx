@@ -12,6 +12,8 @@ import {
 import { getLessonById, lessons, referenceEntries } from '../data/lessons';
 import { pad2 } from '../lib/format';
 import { plural } from '../lib/plural';
+import type { MistakeEntry } from '../lib/progress';
+import { usePageTitle } from '../lib/usePageTitle';
 import CodeBlock from './CodeBlock';
 import FormattedContent from './FormattedContent';
 import PracticePanel from './PracticePanel';
@@ -23,6 +25,8 @@ interface LessonPageProps {
   completedTasks: string[];
   markLessonComplete: (id: number) => void;
   markTaskSolved: (taskId: string) => void;
+  onMistake: (mistake: MistakeEntry) => void;
+  onResolved: (mistakeId: string) => void;
 }
 
 export default function LessonPage({
@@ -30,10 +34,13 @@ export default function LessonPage({
   completedTasks,
   markLessonComplete,
   markTaskSolved,
+  onMistake,
+  onResolved,
 }: LessonPageProps) {
   const { id } = useParams<{ id: string }>();
   const lessonId = parseInt(id || '1', 10);
   const lesson = getLessonById(lessonId);
+  usePageTitle(lesson ? lesson.title : 'Урок не найден');
 
   useEffect(() => {
     if (!lesson) return;
@@ -113,6 +120,11 @@ export default function LessonPage({
             <span className="font-mono text-[11px] text-faint">
               Модуль {lesson.moduleId} · {module}
             </span>
+            {lesson.reference && (
+              <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 font-mono text-[10px] text-muted">
+                справочник
+              </span>
+            )}
             {isCompleted && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" />
@@ -267,7 +279,7 @@ export default function LessonPage({
                   title="Проверь себя"
                   hint={`${lesson.quizzes.length} ${plural(lesson.quizzes.length, 'вопрос', 'вопроса', 'вопросов')}`}
                 />
-                <QuizSection quizzes={lesson.quizzes} lessonId={lesson.id} />
+                <QuizSection quizzes={lesson.quizzes} lessonId={lesson.id} onMistake={onMistake} onResolved={onResolved} />
               </section>
             </Reveal>
           )}

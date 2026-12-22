@@ -5,10 +5,41 @@ export const TASK_PROGRESS_KEY = 'python-course-tasks-v1';
 export const LEGACY_LESSON_KEY = 'python-course-progress';
 export const LEGACY_TASK_KEY = 'pyc-completed';
 export const LEGACY_PRACTICE_KEY = 'pygen_v3';
+export const MISTAKES_KEY = 'python-course-mistakes-v1';
+export const CERTIFICATE_NAME_KEY = 'python-course-certificate-name';
 
 export interface ProgressState {
   lessons: number[];
   tasks: string[];
+}
+
+export type MistakeSource = 'quiz' | 'game';
+
+export interface MistakeEntry {
+  id: string;
+  source: MistakeSource;
+  lessonId?: number;
+  question: string;
+  code?: string;
+  options?: string[];
+  correctAnswer?: number;
+  correctLabel: string;
+  userAnswer: string;
+  explanation?: string;
+  createdAt: number;
+}
+
+export interface ProgressSnapshot extends ProgressState {
+  mistakes: MistakeEntry[];
+  certificateName: string;
+}
+
+export function quizMistakeId(lessonId: number, question: string, code = ''): string {
+  return `quiz|${lessonId}|${question}|${code}`;
+}
+
+export function gameMistakeId(question: string, code = ''): string {
+  return `game|${question}|${code}`;
 }
 
 const lessonByLegacyId = new Map<number, number>(
@@ -127,6 +158,8 @@ export function clearProgress() {
     LEGACY_LESSON_KEY,
     LEGACY_TASK_KEY,
     LEGACY_PRACTICE_KEY,
+    MISTAKES_KEY,
+    CERTIFICATE_NAME_KEY,
   ]) {
     try {
       localStorage.removeItem(key);
@@ -134,4 +167,114 @@ export function clearProgress() {
       // Ignore unavailable storage.
     }
   }
+}
+
+function sanitizeMistake(value: unknown, validLessonIds: Set<number>): MistakeEntry | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.id !== 'string' || !raw.id || typeof raw.question !== 'string' || typeof raw.correctLabel !== 'string') {
+    return null;
+  }
+  const entry: MistakeEntry = {
+    id: raw.id,
+    source: raw.source === 'game' ? 'game' : 'quiz',
+    question: raw.question,
+    correctLabel: raw.correctLabel,
+    userAnswer: typeof raw.userAnswer === 'string' ? raw.userAnswer : '',
+    createdAt: typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
+  };
+  if (typeof raw.lessonId === 'number' && validLessonIds.has(raw.lessonId)) entry.lessonId = raw.lessonId;
+  if (typeof raw.code === 'string' && raw.code) entry.code = raw.code;
+  if (Array.isArray(raw.options)) {
+    const options = raw.options.filter((option): option is string => typeof option === 'string');
+    if (options.length > 0) entry.options = options;
+  }
+  if (typeof raw.correctAnswer === 'number' && Number.isInteger(raw.correctAnswer)) {
+    entry.correctAnswer = raw.correctAnswer;
+  }
+  if (typeof raw.explanation === 'string' && raw.explanation) entry.explanation = raw.explanation;
+  return entry;
+}
+
+function sanitizeMistakes(value: unknown): MistakeEntry[] {
+  if (!Array.isArray(value)) return [];
+  const validLessonIds = new Set(lessons.map((lesson) => lesson.id));
+  const result: MistakeEntry[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    const entry = sanitizeMistake(item, validLessonIds);
+    if (!entry || seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    result.push(entry);
+    if (result.length >= 100) break;
+  }
+  return result;
+}
+
+export function loadMistakes(): MistakeEntry[] {
+  return sanitizeMistakes(readJson<unknown>(MISTAKES_KEY));
+}
+
+export function saveMistakes(mistakes: MistakeEntry[]) {
+  try {
+    localStorage.setItem(MISTAKES_KEY, JSON.stringify(mistakes.slice(0, 100)));
+  } catch {
+    // Ignore unavailable storage.
+  }
+}
+
+export function loadCertificateName(): string {
+  try {
+    return (localStorage.getItem(CERTIFICATE_NAME_KEY) || '').trim().slice(0, 80);
+  } catch {
+    return '';
+  }
+}
+
+export function saveCertificateName(name: string) {
+  try {
+    const trimmed = name.trim().slice(0, 80);
+    if (trimmed) localStorage.setItem(CERTIFICATE_NAME_KEY, trimmed);
+    else localStorage.removeItem(CERTIFICATE_NAME_KEY);
+  } catch {
+    // Ignore unavailable storage.
+  }
+}
+
+export function exportProgress(snapshot: ProgressSnapshot): string {
+  return JSON.stringify(
+    {
+      app: 'py-genesis',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      lessons: snapshot.lessons,
+      tasks: snapshot.tasks,
+      mistakes: snapshot.mistakes,
+      certificateName: snapshot.certificateName,
+    },
+    null,
+    2,
+  );
+}
+
+export function parseProgressImport(text: string): ProgressSnapshot {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Не удалось прочитать файл: это не JSON.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Неверный формат файла прогресса.');
+  }
+  const data = parsed as Record<string, unknown>;
+  if (!Array.isArray(data.lessons) || !Array.isArray(data.tasks)) {
+    throw new Error('В файле нет списков пройденных уроков и решённых заданий.');
+  }
+  return {
+    lessons: uniqueNumbers(data.lessons.filter((value): value is number => typeof value === 'number')),
+    tasks: uniqueStrings(data.tasks.filter((value): value is string => typeof value === 'string')),
+    mistakes: sanitizeMistakes(data.mistakes),
+    certificateName: typeof data.certificateName === 'string' ? data.certificateName.trim().slice(0, 80) : '',
+  };
 }

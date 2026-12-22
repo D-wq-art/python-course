@@ -1,6 +1,7 @@
 import { useId, useState, type ReactElement } from 'react';
 import { Check, Copy, Lightbulb, Loader2, Play, Terminal } from 'lucide-react';
 import { explainError, runPython, type RunResult } from '../lib/pythonRunner';
+import { pyodideStageLabel, usePyodideStage } from '../lib/usePyodideStage';
 import { WindowDots } from './ui';
 
 interface CodeBlockProps {
@@ -37,6 +38,7 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
   const [crash, setCrash] = useState<string | null>(null);
+  const pythonStage = usePyodideStage();
   const stdinId = useId();
   const hasInput = INPUT_PATTERN.test(code);
 
@@ -193,10 +195,17 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
           </div>
 
           {busy ? (
-            <p className="feedback-in flex items-start gap-2 text-xs leading-relaxed text-[#9db2a5]">
-              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
-              Первый запуск загружает интерпретатор Python — это может занять несколько секунд.
-            </p>
+            <div className="feedback-in space-y-2">
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-[#9db2a5]">
+                <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+                {pyodideStageLabel(pythonStage, busy)}
+              </p>
+              {pythonStage !== 'ready' && (
+                <div className="h-1 overflow-hidden rounded-full bg-[#24312b]" role="progressbar" aria-label="Загрузка интерпретатора Python">
+                  <div className="loading-bar h-full w-1/2 rounded-full bg-[#c8f25c]" />
+                </div>
+              )}
+            </div>
           ) : crash ? (
             <p className="feedback-in break-words rounded-xl border border-[#f08a8a]/30 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#f0c9c9]">
               {crash}

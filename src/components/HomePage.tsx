@@ -5,14 +5,18 @@ import {
   CheckCircle2,
   ChevronRight,
   Gamepad2,
+  HelpCircle,
   Layers,
   Play,
   Search,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { courseStats, gameQuestions, getLessonNumber, lessons, modules } from '../data/lessons';
+import { faqItems } from '../data/faq';
 import { plural } from '../lib/plural';
 import { pad2 } from '../lib/format';
+import { usePageTitle } from '../lib/usePageTitle';
 import { CountUp, Reveal, WindowDots } from './ui';
 
 interface HomePageProps {
@@ -29,6 +33,7 @@ function enterDelay(ms: number): CSSProperties {
 }
 
 export default function HomePage({ completedLessons }: HomePageProps) {
+  usePageTitle();
   const [query, setQuery] = useState('');
   const [activeModule, setActiveModule] = useState<number | null>(null);
   const totalLessons = lessons.length;
@@ -82,6 +87,16 @@ export default function HomePage({ completedLessons }: HomePageProps) {
               установки.
             </p>
 
+            <p
+              className="enter-up mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 text-xs leading-relaxed text-muted"
+              style={enterDelay(140)}
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span className="font-medium text-ink">Бесплатно, без регистрации</span>
+              <span aria-hidden="true" className="text-faint">·</span>
+              <span>прогресс хранится только в вашем браузере</span>
+            </p>
+
             <div className="enter-up mt-8 flex flex-wrap items-center gap-3" style={enterDelay(180)}>
               <Link to={`/lesson/${nextLesson}`} className="btn btn-primary group h-11 px-5">
                 <Play className="h-4 w-4 fill-current" />
@@ -98,7 +113,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
             </div>
 
             <ul className="enter-up mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-[13px] text-muted" style={enterDelay(240)}>
-              {['Python в браузере', 'Автопроверка кода', 'Прогресс в браузере'].map((item) => (
+              {['Python в браузере', 'Автопроверка кода', 'Работа над ошибками', 'Сертификат после курса'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
                   {item}
@@ -313,12 +328,19 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                               {isCompleted ? <Check className="h-4 w-4" /> : pad2(getLessonNumber(lesson.id))}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span
-                                className={`block truncate text-sm font-medium sm:text-[15px] ${
-                                  isCompleted ? 'text-muted' : 'text-ink'
-                                }`}
-                              >
-                                {lesson.title}
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span
+                                  className={`truncate text-sm font-medium sm:text-[15px] ${
+                                    isCompleted ? 'text-muted' : 'text-ink'
+                                  }`}
+                                >
+                                  {lesson.title}
+                                </span>
+                                {lesson.reference && (
+                                  <span className="shrink-0 rounded-md border border-line bg-panel-2 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+                                    справочник
+                                  </span>
+                                )}
                               </span>
                               <span className="mt-0.5 block truncate text-xs text-faint">{lesson.description}</span>
                             </span>
@@ -425,6 +447,40 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                 </div>
               </div>
             </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+        <Reveal>
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] text-faint">FAQ</p>
+              <h2 className="mt-1 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+                Частые вопросы
+              </h2>
+            </div>
+            <Link
+              to="/faq"
+              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted transition-colors hover:text-ink sm:self-auto"
+            >
+              <HelpCircle className="h-4 w-4 text-faint" aria-hidden="true" />
+              Все вопросы и ответы
+            </Link>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {faqItems.slice(0, 6).map((item) => (
+              <details key={item.question} className="group h-fit rounded-2xl border border-line bg-panel px-5 py-4 open:bg-panel-2/40">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-left text-sm font-medium text-ink sm:text-[15px]">
+                  {item.question}
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px] border-b-2 border-r-2 border-faint transition-transform group-open:rotate-[225deg]"
+                  />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{item.answer}</p>
+              </details>
+            ))}
           </div>
         </Reveal>
       </section>

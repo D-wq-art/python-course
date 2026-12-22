@@ -2,6 +2,8 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bug, CheckCircle2, Gamepad2, RotateCcw, XCircle } from 'lucide-react';
 import { gameQuestions } from '../data/lessons';
+import { gameMistakeId, type MistakeEntry } from '../lib/progress';
+import { usePageTitle } from '../lib/usePageTitle';
 import { CountUp, ProgressRing, WindowDots } from './ui';
 
 function shuffle<T>(items: T[]): T[] {
@@ -13,7 +15,13 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-export default function GamePage() {
+interface GamePageProps {
+  onMistake?: (mistake: MistakeEntry) => void;
+  onResolved?: (mistakeId: string) => void;
+}
+
+export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) {
+  usePageTitle('Игра «Найди ошибку»');
   const [round, setRound] = useState(0);
   const questions = useMemo(() => shuffle(gameQuestions), [round]);
   const [index, setIndex] = useState(0);
@@ -27,7 +35,24 @@ export default function GamePage() {
   const check = () => {
     if (answer === null || checked) return;
     setChecked(true);
-    if (answer === question.correctAnswer) setScore((value) => value + 1);
+    const mistakeId = gameMistakeId(question.question, question.code);
+    if (answer === question.correctAnswer) {
+      setScore((value) => value + 1);
+      onResolved?.(mistakeId);
+    } else {
+      onMistake?.({
+        id: mistakeId,
+        source: 'game',
+        question: question.question,
+        code: question.code,
+        options: question.options,
+        correctAnswer: question.correctAnswer,
+        correctLabel: question.options[question.correctAnswer],
+        userAnswer: question.options[answer],
+        explanation: question.explanation,
+        createdAt: Date.now(),
+      });
+    }
   };
 
   const next = () => {
@@ -83,6 +108,11 @@ export default function GamePage() {
                 <RotateCcw className="h-4 w-4" />
                 Играть снова
               </button>
+              {percent < 100 && (
+                <Link to="/mistakes" className="btn btn-secondary">
+                  Работа над ошибками
+                </Link>
+              )}
               <Link to="/" className="btn btn-secondary">
                 <ArrowLeft className="h-4 w-4" />
                 К урокам

@@ -1,14 +1,18 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ListChecks, RotateCcw, XCircle } from 'lucide-react';
 import type { LessonQuiz } from '../data/lessons';
+import { quizMistakeId, type MistakeEntry } from '../lib/progress';
 import { CountUp, ProgressRing } from './ui';
 
 interface QuizSectionProps {
   quizzes: LessonQuiz[];
   lessonId: number;
+  onMistake?: (mistake: MistakeEntry) => void;
+  onResolved?: (mistakeId: string) => void;
 }
 
-export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
+export default function QuizSection({ quizzes, lessonId, onMistake, onResolved }: QuizSectionProps) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const [textAnswer, setTextAnswer] = useState('');
@@ -43,7 +47,25 @@ export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
     }
     setSubmitted(true);
     const correct = isInput ? matchesAnswer(textAnswer, quiz.answers || []) : answer === quiz.correctAnswer;
-    if (correct) setCorrectCount((value) => value + 1);
+    const mistakeId = quizMistakeId(lessonId, quiz.question, quiz.code || '');
+    if (correct) {
+      setCorrectCount((value) => value + 1);
+      onResolved?.(mistakeId);
+    } else {
+      onMistake?.({
+        id: mistakeId,
+        source: 'quiz',
+        lessonId,
+        question: quiz.question,
+        correctLabel,
+        userAnswer: isInput ? textAnswer.trim() : quiz.options[answer ?? 0] || '',
+        createdAt: Date.now(),
+        ...(quiz.code ? { code: quiz.code } : {}),
+        ...(quiz.options.length > 0 ? { options: quiz.options } : {}),
+        ...(isInput ? {} : { correctAnswer: quiz.correctAnswer }),
+        ...(quiz.explanation ? { explanation: quiz.explanation } : {}),
+      });
+    }
   };
 
   const next = () => {
@@ -91,10 +113,17 @@ export default function QuizSection({ quizzes, lessonId }: QuizSectionProps) {
               <span className="font-medium tabular-nums text-ink">{correctCount}</span> из {quizzes.length}
             </p>
             <p className="mt-1 text-sm text-muted">{message}</p>
-            <button type="button" onClick={restart} className="btn btn-primary mt-5">
-              <RotateCcw className="h-4 w-4" />
-              Пройти ещё раз
-            </button>
+            <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
+              <button type="button" onClick={restart} className="btn btn-primary">
+                <RotateCcw className="h-4 w-4" />
+                Пройти ещё раз
+              </button>
+              {percent < 100 && (
+                <Link to="/mistakes" className="btn btn-secondary">
+                  Работа над ошибками
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>

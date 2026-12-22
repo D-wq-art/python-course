@@ -573,7 +573,7 @@ function hl(src){var out='',last=0,m;PY_RE.lastIndex=0;while((m=PY_RE.exec(src))
 
 /* ================= примеры ================= */
 var CODES={
-p1:{f:'01_print.py',c:'print("Привет, мир!")\nprint("2 + 2 =", 2 + 2)\nprint("2025", "01", "15", sep="-")\nprint("без переноса", end=" -> ")\nprint("продолжение")',o:'Привет, мир!\n2 + 2 = 4\n2025-01-15\nбез переноса -> продолжение'},
+p1:{f:'01_print.py',c:'print("Привет, мир!")\nprint("2 + 2 =", 2 + 2)\nprint("2026", "01", "15", sep="-")\nprint("без переноса", end=" -> ")\nprint("продолжение")',o:'Привет, мир!\n2 + 2 = 4\n2026-01-15\nбез переноса -> продолжение'},
 p2:{f:'01_кавычки.py',c:'print(\'Он сказал: "привет"\')\nprint("Экранирование: \\"так\\"")\nprint("строка 1\\nстрока 2")\nprint("имя:\\tАня")',o:'Он сказал: "привет"\nЭкранирование: "так"\nстрока 1\nстрока 2\nимя:	Аня'},
 var1:{f:'02_переменные.py',c:'name = "Аня"\nscore = 90\nscore += 5\nprint(name, score)\n\nlevel, speed = 3, 60\nlevel, speed = speed, level\nprint(level, speed)',o:'Аня 95\n60 3'},
 var2:{f:'02_del.py',c:'PI = 3.14159   # константа — ЗАГЛАВНЫМИ\n\nx = 10\nprint("x =", x)\ndel x\n# print(x)     # NameError: x удалён!',o:'x = 10'},
@@ -588,7 +588,7 @@ ma2:{f:'07_float.py',c:'print(0.1 + 0.2)              # 0.30000000000000004\npri
 s1:{f:'08_строки.py',c:'s = "программирование"\nprint(s[0], s[6], s[-1])\nprint(s[0:7], "|", s[7:])\nprint(s[::-1])\n\nname, age = "Аня", 17\nprint(f"{name}: {age} лет")\nprint(f"{3 / 4:.2f}")',o:'п м е\nпрограм | мирование\nеинавориммаргорп\nАня: 17 лет\n0.75'},
 ln:{f:'08_len.py',c:'print(len("питон"))   # 5\nprint(len(""))        # 0 — пустая строка',o:'5\n0'},
 in2:{f:'08_два_числа.py',c:'a, b = input("Два числа: ").split()\na, b = int(a), int(b)\nprint("сумма:", a + b)',o:'Два числа: 5 7\nсумма: 12'},
-sm:{f:'09_методы.py',c:'print("  hi  ".strip().upper())\nprint("a-b-c".split("-"))\nprint("-".join(["2025","01","15"]))\nprint("7".zfill(3), "42".zfill(3))\nprint("123".isdigit(), "a1".isdigit())\nprint("doc.pdf".endswith(".pdf"))\nprint("banan".center(11, "*"))',o:'HI\n[\'a\', \'b\', \'c\']\n2025-01-15\n007 042\nTrue False\nTrue\n***banan***'},
+sm:{f:'09_методы.py',c:'print("  hi  ".strip().upper())\nprint("a-b-c".split("-"))\nprint("-".join(["2026","01","15"]))\nprint("7".zfill(3), "42".zfill(3))\nprint("123".isdigit(), "a1".isdigit())\nprint("doc.pdf".endswith(".pdf"))\nprint("banan".center(11, "*"))',o:'HI\n[\'a\', \'b\', \'c\']\n2026-01-15\n007 042\nTrue False\nTrue\n***banan***'},
 c1:{f:'10_условия.py',c:'temp = 15\nif temp > 25:\n    print("Жарко")\nelif temp > 10:\n    print("Нормально")\nelse:\n    print("Холодно")\nprint(temp == 15, temp != 20)',o:'Нормально\nTrue True'},
 c2:{f:'10_вложенные.py',c:'age, score = 25, 85\nif age >= 18:\n    if score >= 80:\n        print("Допущен")\n    else:\n        print("Мало баллов")\nif 0 <= score <= 100:\n    print("Оценка корректна")',o:'Допущен\nОценка корректна'},
 l1:{f:'11_in.py',c:'print("кот" in "котик")     # True\nprint("о" in "кот")         # True\nprint("x" not in "кот")     # True — буквы x нет',o:'True\nTrue\nTrue'},
@@ -630,7 +630,7 @@ var CH=[
 {id:'types',n:'03',lvl:1,t:'Типы данных',sig:'int · float · str · bool',
  note:'У каждого значения есть <b>тип</b>. Узнать тип можно встроенной командой <span class="mono">type()</span> — разберём её в следующей теме.',
  margin:'Команда <span class="mono">int(3.9)</span> не округляет, а отбрасывает дробную часть.',
- blocks:[{h:'Четыре главных типа'},{t:[['Тип','Что хранит','Примеры'],['int','целые числа','42 · -7'],['float','дробные','3.14 · 2e3'],['str','текст в кавычках','"питон"'],['bool','логическое','True · False']]},{c:'t1'},{h:'Преобразование типов'},{p:'Складывать строку с числом нельзя — будет <b>TypeError</b>. Сначала приведите значение к нужному типу встроенными командами <code>int()</code>, <code>float()</code>, <code>str()</code>:'},{c:'t2'}],
+ blocks:[{h:'Четыре главных типа'},{t:[['Тип','Что хранит','Примеры'],['int','целые числа','42 · -7'],['float','дробные','3.14 · 2e3'],['str','текст в кавычках','"питон"'],['bool','логическое','True · False']]},{c:'t1'},{h:'Преобразование типов'},{c:'t2'}],
  task:{b:'Превратите строку "7" в число и прибавьте 3. Выведите результат.',s:'# подсказка: int(...)\n',sol:'print(int("7") + 3)   # 10'},
  quiz:[{q:'Что выведет код?',code:'print(int("3") + int("4"))',opts:['34','7','ошибка','"34"'],a:1,hint:'int() превращает строку в число.',why:'«3» + «4» без int дало бы «34» (склейка). С int — числа: 7.'},{q:'Что вернёт int(3.9)?',type:'input',ans:'3',hint:'int() не округляет…',why:'int(3.9) отбрасывает дробную часть → 3. Округление — тема 07.'}]},
 {id:'introspect',n:'04',lvl:1,t:'type() · id() · None',sig:'встроенные команды-инспекторы',

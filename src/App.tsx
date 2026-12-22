@@ -1,12 +1,26 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import HomePage from './components/HomePage';
-import LessonPage from './components/LessonPage';
-import ProgressPage from './components/ProgressPage';
-import GamePage from './components/GamePage';
-import { lessons, modules } from './data/lessons';
-import { clearProgress, loadProgress, saveProgress } from './lib/progress';
+import SiteFooter from './components/SiteFooter';
+
+const LessonPage = lazy(() => import('./components/LessonPage'));
+const ProgressPage = lazy(() => import('./components/ProgressPage'));
+const GamePage = lazy(() => import('./components/GamePage'));
+const MistakesPage = lazy(() => import('./components/MistakesPage'));
+const FaqPage = lazy(() => import('./components/FaqPage'));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
+import {
+  clearProgress,
+  loadCertificateName,
+  loadMistakes,
+  loadProgress,
+  saveCertificateName,
+  saveMistakes,
+  saveProgress,
+  type MistakeEntry,
+  type ProgressSnapshot,
+} from './lib/progress';
 
 type Theme = 'dark' | 'light';
 
@@ -32,39 +46,11 @@ function PageTransition({ children }: { children: ReactNode }) {
   );
 }
 
-function SiteFooter() {
-  const { pathname } = useLocation();
-
-  if (pathname !== '/progress') {
-    return null;
-  }
-
-  return (
-    <footer className="mt-16 border-t border-line">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="font-display text-sm font-semibold tracking-[-0.01em] text-ink">
-              PY<span className="text-accent">//</span>GENESIS
-            </p>
-            <p className="mt-1 text-xs text-muted">Теория, практика и тесты в одном курсе</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted">
-            <span>Python в браузере</span>
-            <span className="hidden sm:inline">
-              {lessons.length} уроков · {modules.length} модулей
-            </span>
-            <span>© 2026 PY//GENESIS</span>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 function App() {
   const [completedLessons, setCompletedLessons] = useState<number[]>(() => loadProgress().lessons);
   const [completedTasks, setCompletedTasks] = useState<string[]>(() => loadProgress().tasks);
+  const [mistakes, setMistakes] = useState<MistakeEntry[]>(() => loadMistakes());
+  const [certificateName, setCertificateName] = useState<string>(() => loadCertificateName());
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       const saved = localStorage.getItem('python-course-theme');
@@ -78,6 +64,14 @@ function App() {
   useEffect(() => {
     saveProgress({ lessons: completedLessons, tasks: completedTasks });
   }, [completedLessons, completedTasks]);
+
+  useEffect(() => {
+    saveMistakes(mistakes);
+  }, [mistakes]);
+
+  useEffect(() => {
+    saveCertificateName(certificateName);
+  }, [certificateName]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
@@ -97,10 +91,34 @@ function App() {
     setCompletedTasks((previous) => (previous.includes(taskId) ? previous : [...previous, taskId]));
   }, []);
 
+  const addMistake = useCallback((mistake: MistakeEntry) => {
+    setMistakes((previous) => [mistake, ...previous.filter((item) => item.id !== mistake.id)].slice(0, 100));
+  }, []);
+
+  const resolveMistake = useCallback((mistakeId: string) => {
+    setMistakes((previous) => (previous.some((item) => item.id === mistakeId) ? previous.filter((item) => item.id !== mistakeId) : previous));
+  }, []);
+
+  const clearMistakes = useCallback(() => {
+    setMistakes([]);
+  }, []);
+
   const resetProgress = useCallback(() => {
     setCompletedLessons([]);
     setCompletedTasks([]);
+    setMistakes([]);
+    setCertificateName('');
     clearProgress();
+  }, []);
+
+  const importProgress = useCallback((snapshot: ProgressSnapshot) => {
+    setCompletedLessons(snapshot.lessons);
+    setCompletedTasks(snapshot.tasks);
+    setMistakes(snapshot.mistakes);
+    setCertificateName(snapshot.certificateName);
+    saveProgress({ lessons: snapshot.lessons, tasks: snapshot.tasks });
+    saveMistakes(snapshot.mistakes);
+    saveCertificateName(snapshot.certificateName);
   }, []);
 
   return (
@@ -113,8 +131,18 @@ function App() {
           onToggleTheme={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
         />
         <PageTransition>
-          <Routes>
-            <Route path="/" element={<HomePage completedLessons={completedLessons} />} />
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className="mx-auto flex max-w-3xl items-center justify-center px-4 py-24 text-sm text-muted"
+              >
+                Загрузка…
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<HomePage completedLessons={completedLessons} />} />
             <Route
               path="/lesson/:id"
               element={
@@ -123,6 +151,8 @@ function App() {
                   completedTasks={completedTasks}
                   markLessonComplete={markLessonComplete}
                   markTaskSolved={markTaskSolved}
+                  onMistake={addMistake}
+                  onResolved={resolveMistake}
                 />
               }
             />
@@ -132,12 +162,23 @@ function App() {
                 <ProgressPage
                   completedLessons={completedLessons}
                   completedTasks={completedTasks}
+                  mistakes={mistakes}
+                  certificateName={certificateName}
                   onReset={resetProgress}
+                  onImport={importProgress}
+                  onCertificateNameChange={setCertificateName}
                 />
               }
             />
-            <Route path="/game" element={<GamePage />} />
-          </Routes>
+            <Route path="/game" element={<GamePage onMistake={addMistake} onResolved={resolveMistake} />} />
+            <Route
+              path="/mistakes"
+              element={<MistakesPage mistakes={mistakes} onResolved={resolveMistake} onClear={clearMistakes} />}
+            />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </PageTransition>
         <SiteFooter />
       </div>

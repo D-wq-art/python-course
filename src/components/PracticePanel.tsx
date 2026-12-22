@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  Lightbulb,
   ListChecks,
   Loader2,
   Play,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { Lesson, LessonTask } from '../data/lessons';
 import { checkPython, explainError, runPython, type CheckResult, type RunResult } from '../lib/pythonRunner';
+import { pyodideStageLabel, usePyodideStage } from '../lib/usePyodideStage';
 import CodeEditor from './CodeEditor';
 import FormattedContent from './FormattedContent';
 
@@ -38,15 +40,20 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PanelResult | null>(null);
+  const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const [solutionUnlocked, setSolutionUnlocked] = useState(false);
   const [showInput, setShowInput] = useState(false);
+  const pythonStage = usePyodideStage();
 
   useEffect(() => {
     setActiveId(lesson.tasks[0]?.id || '');
     setDrafts({});
     setInputs({});
     setResult(null);
+    setShowHint(false);
     setShowSolution(false);
+    setSolutionUnlocked(false);
     setShowInput(false);
   }, [lesson.id]);
 
@@ -76,7 +83,9 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
   const switchTask = (task: LessonTask) => {
     setActiveId(task.id);
     setResult(null);
+    setShowHint(false);
     setShowSolution(false);
+    setSolutionUnlocked(false);
     setShowInput(false);
   };
 
@@ -107,8 +116,10 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
     try {
       const data = await runPython(code, stdin);
       setResult({ type: 'run', data });
+      if (data.status !== 'ok') setSolutionUnlocked(true);
     } catch (error) {
       setResult({ type: 'crash', message: error instanceof Error ? error.message : 'Не удалось запустить Python' });
+      setSolutionUnlocked(true);
     } finally {
       setBusy(false);
     }
@@ -126,7 +137,11 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
       if (hasTests) {
         const data = await checkPython(code, activeTask.tests, activeTask.syntax);
         setResult({ type: 'check', data });
-        if (data.kind === 'check' && data.allOk) onTaskSolved(activeTask.id);
+        if (data.kind === 'check' && data.allOk) {
+          onTaskSolved(activeTask.id);
+        } else {
+          setSolutionUnlocked(true);
+        }
       } else {
         const data = await runPython(code, stdin);
         const failures: string[] = [];
@@ -144,9 +159,11 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         }
         setResult({ type: 'guided', data, failures });
         if (failures.length === 0) onTaskSolved(activeTask.id);
+        else setSolutionUnlocked(true);
       }
     } catch (error) {
       setResult({ type: 'crash', message: error instanceof Error ? error.message : 'Не удалось запустить Python' });
+      setSolutionUnlocked(true);
     } finally {
       setBusy(false);
     }
@@ -297,13 +314,33 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               <RotateCcw className="h-4 w-4" />
               Сбросить код
             </button>
+            {activeTask.hint && (
+              <button
+                type="button"
+                onClick={() => setShowHint((value) => !value)}
+                aria-expanded={showHint}
+                className="btn btn-ghost btn-sm"
+              >
+                <Lightbulb className="h-4 w-4" />
+                {showHint ? 'Скрыть подсказку' : 'Подсказка'}
+              </button>
+            )}
           </div>
           <span className="hidden font-mono text-[11px] text-faint lg:ml-auto lg:inline">
             Ctrl + Enter — проверить
           </span>
         </div>
 
-        {activeTask.solution && (
+        {showHint && activeTask.hint && (
+          <div className="feedback-in mt-4 flex items-start gap-2.5 rounded-xl border border-line bg-panel-2/70 px-4 py-3 text-sm leading-relaxed text-muted">
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <p>
+              <span className="font-medium text-ink">Подсказка.</span> {activeTask.hint}
+            </p>
+          </div>
+        )}
+
+        {activeTask.solution && solutionUnlocked && (
           <div className="mt-4 border-t border-line pt-4">
             <button
               type="button"
@@ -329,11 +366,25 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
           </div>
         )}
 
-        {busy && (
-          <p className="feedback-in mt-4 flex items-start gap-2 text-xs leading-relaxed text-faint">
-            <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
-            Первый запуск загружает интерпретатор Python — это может занять несколько секунд.
+        {activeTask.solution && !solutionUnlocked && !solved && (
+          <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-faint">
+            Решение откроется после первой неудачной попытки. Сначала попробуйте сами — или откройте подсказку.
           </p>
+        )}
+
+        <div aria-live="polite">
+        {busy && (
+          <div className="feedback-in mt-4 space-y-2">
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-faint">
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+              {pyodideStageLabel(pythonStage, busy)}
+            </p>
+            {pythonStage !== 'ready' && (
+              <div className="h-1 overflow-hidden rounded-full bg-panel-3" role="progressbar" aria-label="Загрузка интерпретатора Python">
+                <div className="loading-bar h-full w-1/2 rounded-full bg-accent" />
+              </div>
+            )}
+          </div>
         )}
 
         {result?.type === 'crash' && (
@@ -407,7 +458,11 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
                 ) : (
                   <XCircle className="pop-in h-4 w-4 shrink-0 origin-center" />
                 )}
-                {result.data.allOk ? 'Все тесты пройдены — задание засчитано' : 'Пока не все тесты пройдены'}
+                {result.data.allOk
+                  ? result.data.rows.length > 0 && result.data.rows.every((row) => row.label === 'запуск программы')
+                    ? 'Проверки пройдены — задание засчитано'
+                    : 'Все тесты пройдены — задание засчитано'
+                  : 'Пока не все тесты пройдены'}
               </p>
             </div>
 
@@ -453,6 +508,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

@@ -206,7 +206,7 @@ const moduleDefinitions = [
   { id: 5, title: 'Коллекции', description: 'Списки, кортежи, словари, множества и генераторы' },
   { id: 6, title: 'Функции и рекурсия', description: 'Функции, аргументы, lambda, рекурсия и справочник Python' },
   { id: 7, title: 'Файлы, модули и ошибки', description: 'Файлы, импорты и надёжная обработка исключений' },
-  { id: 8, title: 'Объектно ориентированное программирование', description: 'Классы, объекты, наследование и магические методы' },
+  { id: 8, title: 'Объектно-ориентированное программирование', description: 'Классы, объекты, наследование и магические методы' },
   { id: 9, title: 'Стандартная библиотека и проект', description: 'Готовые модули Python, ограничения языка, итоговая задача и установка среды' },
 ];
 
@@ -246,7 +246,7 @@ const topics = [
   ['raise', 'Собственные исключения', 7, 'raise, свои классы ошибок, валидация и осмысленные сообщения', { aliases: ['m7l3'] }],
   ['classes', 'Классы и объекты', 8, 'Создание классов, __init__, self, атрибуты и методы', { aliases: ['m8l1'] }],
   ['inheritance', 'Наследование', 8, 'Дочерние классы, super, переопределение методов и полиморфизм', { aliases: ['m8l2'] }],
-  ['dunder', 'Магические методы', 8, 'str, repr, len, add и моделирование поведения объектов', { aliases: ['m8l3'] }],
+  ['dunder', 'Магические методы', 8, '__str__, __repr__, __len__, __add__ и моделирование поведения объектов', { aliases: ['m8l3'] }],
   ['mathlib', 'Библиотеки math и random', 9, 'sqrt, ceil, floor, генерация случайных чисел и практические задачи', { aliases: ['m9l1'] }],
   ['datetime', 'Библиотека datetime', 9, 'Текущая дата и время, timedelta и форматирование', { aliases: ['m9l2'] }],
   ['functools', 'Библиотека functools', 9, 'partial, reduce, cache и инструменты для функций', { aliases: ['m9l3'] }],
@@ -359,7 +359,7 @@ const eighteenExampleMeta = {
 // Повторы, которые не нужны в уроке: тот же код уже показан в другом примере
 // или относится к соседней теме.
 const omittedExamples = {
-  print: ['practice:m1l1', 'static:m1l1', 'final:m1l1'],
+  print: ['practice:m1l1', 'static:m1l1', 'final:m1l1', 'eighteen:p1', 'eighteen:p2'],
   strings: ['final:m2l1'],
   cond: ['final:m3l1'],
   logicops: ['practice:m2l3', 'static:m2l3'],
@@ -504,17 +504,540 @@ function examplesFor(topic) {
   return result;
 }
 
+const guidedMeta = {
+  'm4l3-0': {
+    hint: 'for i in range(1, 11): если i == 5 — continue, иначе print(i)',
+    solution: `for i in range(1, 11):
+    if i == 5:
+        continue
+    print(i)`,
+    tests: [{ stdin: '', expected: '1\n2\n3\n4\n6\n7\n8\n9\n10' }],
+  },
+  'm4l3-1': {
+    instruction: 'Считывай числа по одному до нуля (break). Печатай только положительные (отрицательные пропускай через continue), каждое с новой строки.',
+    hint: 'while True, break при n == 0 и continue при n < 0',
+    solution: `while True:
+    n = int(input())
+    if n == 0:
+        break
+    if n < 0:
+        continue
+    print(n)`,
+    tests: [
+      { stdin: '5\n-3\n2\n0\n', expected: '5\n2' },
+      { stdin: '-1\n4\n0\n', expected: '4' },
+      { stdin: '0\n', expected: '' },
+    ],
+  },
+  'm4l3-2': {
+    instruction: 'Выведи числа от 1 до 10 включительно, но после вывода 7 прерви цикл (break).',
+    hint: 'for i in range(1, 11): print(i); if i == 7: break',
+    solution: `for i in range(1, 11):
+    print(i)
+    if i == 7:
+        break`,
+    tests: [{ stdin: '', expected: '1\n2\n3\n4\n5\n6\n7' }],
+  },
+  'm6l4-0': {
+    hint: 'len(set(nums))',
+    solution: `nums = [1, 2, 2, 3, 3, 3]
+print(len(set(nums)))`,
+    tests: [{ stdin: '', expected: '3' }],
+  },
+  'm6l4-1': {
+    hint: 'Пересечение множеств — оператор &',
+    solution: `a = {1, 2, 3, 4}
+b = {3, 4, 5, 6}
+print(a & b)`,
+    tests: [{ stdin: '', expected: '{3, 4}' }],
+  },
+  'm6l4-2': {
+    hint: 'Множество хранит только уникальные элементы',
+    solution: `s = set()
+s.add(5)
+s.add(5)
+s.add(5)
+print(len(s))`,
+    tests: [{ stdin: '', expected: '1' }],
+  },
+  'm5l3-0': {
+    hint: 's == s[::-1]',
+    solution: `def is_palindrome(s):
+    return s == s[::-1]
+
+print(is_palindrome("казак"))
+print(is_palindrome("неон"))`,
+    tests: [
+      { calls: [['is_palindrome', ['казак']], ['is_palindrome', ['шалаш']], ['is_palindrome', ['неон']], ['is_palindrome', ['']]], expected: [true, true, false, true] },
+      { stdin: '', expected: 'True\nFalse' },
+    ],
+  },
+  'm5l3-1': {
+    hint: 'sum(1 for ch in s if ch in "аео")',
+    solution: `def count_vowels(s):
+    return sum(1 for ch in s if ch in "аео")
+
+print(count_vowels("мама"))`,
+    tests: [
+      { calls: [['count_vowels', ['мама']], ['count_vowels', ['молоко']], ['count_vowels', ['аео']], ['count_vowels', ['']]], expected: [2, 3, 3, 0] },
+      { stdin: '', expected: '2' },
+    ],
+  },
+  'm5l4-0': {
+    hint: 'База: if n == 0: return 0; шаг: n + sum_to(n - 1)',
+    solution: `def sum_to(n):
+    if n == 0:
+        return 0
+    return n + sum_to(n - 1)
+
+print(sum_to(5))`,
+    syntax: [
+      { need: 'def', msg: 'Опишите функцию sum_to через def.' },
+      { need: 'recursion:sum_to', msg: 'Функция sum_to должна вызывать саму себя.' },
+    ],
+    tests: [
+      { calls: [['sum_to', [0]], ['sum_to', [1]], ['sum_to', [5]], ['sum_to', [10]]], expected: [0, 1, 15, 55] },
+      { stdin: '', expected: '15' },
+    ],
+  },
+  'm5l4-1': {
+    hint: 'В базовом случае n == 0 печатаем «Старт!», иначе n и вызываем countdown(n - 1)',
+    solution: `def countdown(n):
+    if n == 0:
+        print("Старт!")
+    else:
+        print(n)
+        countdown(n - 1)
+
+countdown(3)`,
+    syntax: [
+      { need: 'def', msg: 'Опишите функцию countdown через def.' },
+      { need: 'recursion:countdown', msg: 'Функция countdown должна вызывать саму себя.' },
+    ],
+    tests: [{ stdin: '', expected: '3\n2\n1\nСтарт!' }],
+  },
+  'm5l4-2': {
+    hint: 'Если n < 10 — вернуть 1, иначе 1 + digits(n // 10)',
+    solution: `def digits(n):
+    if n < 10:
+        return 1
+    return 1 + digits(n // 10)
+
+print(digits(2026))`,
+    syntax: [
+      { need: 'def', msg: 'Опишите функцию digits через def.' },
+      { need: 'recursion:digits', msg: 'Функция digits должна вызывать саму себя.' },
+    ],
+    tests: [
+      { calls: [['digits', [0]], ['digits', [7]], ['digits', [42]], ['digits', [2026]]], expected: [1, 1, 2, 4] },
+      { stdin: '', expected: '4' },
+    ],
+  },
+  'm7l1-0': {
+    hint: 'with open("test.txt", "w", encoding="utf-8") as f: f.write("python")',
+    solution: `with open("test.txt", "w", encoding="utf-8") as f:
+    f.write("python")
+
+with open("test.txt", "r", encoding="utf-8") as f:
+    print(f.read())`,
+    tests: [{ stdin: '', expected: 'python' }],
+  },
+  'm7l1-1': {
+    hint: 'Запишите числа циклом: f.write(f"{i}\\n"), затем print(f.readline().strip())',
+    solution: `with open("nums.txt", "w", encoding="utf-8") as f:
+    for i in range(1, 6):
+        f.write(f"{i}\\n")
+
+with open("nums.txt", "r", encoding="utf-8") as f:
+    print(f.readline().strip())`,
+    tests: [{ stdin: '', expected: '1' }],
+  },
+  'm7l1-2': {
+    hint: 'Режим "a" дописывает текст в конец файла',
+    solution: `with open("log.txt", "w", encoding="utf-8") as f:
+    f.write("start")
+
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write(" end")
+
+with open("log.txt", "r", encoding="utf-8") as f:
+    print(f.read())`,
+    tests: [{ stdin: '', expected: 'start end' }],
+  },
+  'm7l3-0': {
+    hint: 'raise ValueError("отрицательное"), затем try/except ValueError и print(e)',
+    solution: `def check_pos(n):
+    if n < 0:
+        raise ValueError("отрицательное")
+    return n
+
+try:
+    check_pos(-3)
+except ValueError as e:
+    print(e)`,
+    syntax: [{ need: 'try', msg: 'Оберните вызов check_pos(-3) в try/except.' }],
+    tests: [
+      { calls: [['check_pos', [5]], ['check_pos', [0]]], expected: [5, 0] },
+      { stdin: '', expected: 'отрицательное' },
+    ],
+  },
+  'm7l3-1': {
+    hint: 'class NotPositiveError(Exception): pass; в функции — raise NotPositiveError()',
+    solution: `class NotPositiveError(Exception):
+    pass
+
+def validate(n):
+    if n <= 0:
+        raise NotPositiveError("число должно быть положительным")
+
+try:
+    validate(-1)
+except NotPositiveError:
+    print("поймано")`,
+    syntax: [{ need: 'try', msg: 'Оберните вызов функции в try/except.' }],
+    tests: [{ stdin: '', expected: 'поймано' }],
+  },
+  'm8l1-0': {
+    hint: 'В bark() верните f"{self.name} говорит гав!"',
+    solution: `class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def bark(self):
+        return f"{self.name} говорит гав!"
+
+dog = Dog("Рекс")
+print(dog.bark())`,
+    tests: [{ stdin: '', expected: 'Рекс говорит гав!' }],
+  },
+  'm8l1-1': {
+    hint: 'Метод sum() возвращает self.x + self.y',
+    solution: `class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def sum(self):
+        return self.x + self.y
+
+point = Point(3, 4)
+print(point.sum())`,
+    tests: [{ stdin: '', expected: '7' }],
+  },
+  'm8l1-2': {
+    hint: 'В inc() увеличьте self.count на 1, в value() верните self.count',
+    solution: `class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def inc(self):
+        self.count += 1
+
+    def value(self):
+        return self.count
+
+counter = Counter()
+counter.inc()
+counter.inc()
+counter.inc()
+print(counter.value())`,
+    tests: [{ stdin: '', expected: '3' }],
+  },
+  'm8l2-0': {
+    hint: 'class Circle(Shape): area() возвращает 3 * self.r * self.r',
+    solution: `class Shape:
+    def area(self):
+        return 0
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.r = r
+
+    def area(self):
+        return 3 * self.r * self.r
+
+circle = Circle(2)
+print(circle.area())`,
+    tests: [{ stdin: '', expected: '12' }],
+  },
+  'm8l2-1': {
+    hint: 'Student вызывает super().__init__(name) и переопределяет info()',
+    solution: `class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def info(self):
+        return f"имя: {self.name}"
+
+class Student(Person):
+    def __init__(self, name, grade):
+        super().__init__(name)
+        self.grade = grade
+
+    def info(self):
+        return f"имя: {self.name}, класс: {self.grade}"
+
+print(Student("Аня", 9).info())`,
+    tests: [{ stdin: '', expected: 'имя: Аня, класс: 9' }],
+  },
+  'm8l2-2': {
+    instruction: 'Создай родительский класс Vehicle(name), дочерний Car(name, doors), вызывающий super().__init__(name). Добавь метод info() у Car, возвращающий строку вида «tesla — 4 двери» (f"{name} — {doors} двери"). Создай Car("tesla", 4) и выведи info().',
+    hint: 'super().__init__(name) сохранит name, а в info() верните f"{self.name} — {self.doors} двери"',
+    solution: `class Vehicle:
+    def __init__(self, name):
+        self.name = name
+
+class Car(Vehicle):
+    def __init__(self, name, doors):
+        super().__init__(name)
+        self.doors = doors
+
+    def info(self):
+        return f"{self.name} — {self.doors} двери"
+
+print(Car("tesla", 4).info())`,
+    tests: [{ stdin: '', expected: 'tesla — 4 двери' }],
+  },
+  'm8l3-0': {
+    hint: 'def __str__(self): return f"Box {self.name}: {self.size}"',
+    solution: `class Box:
+    def __init__(self, name, size):
+        self.name = name
+        self.size = size
+
+    def __str__(self):
+        return f"Box {self.name}: {self.size}"
+
+print(Box("A", 5))`,
+    tests: [{ stdin: '', expected: 'Box A: 5' }],
+  },
+  'm8l3-1': {
+    hint: 'def __len__(self): return len(self.members)',
+    solution: `class Team:
+    def __init__(self, members):
+        self.members = members
+
+    def __len__(self):
+        return len(self.members)
+
+team = Team(["Аня", "Борис", "Вика"])
+print(len(team))`,
+    tests: [{ stdin: '', expected: '3' }],
+  },
+  'm8l3-2': {
+    hint: '__add__ возвращает новый Money(self.amount + other.amount), __str__ — str(self.amount)',
+    solution: `class Money:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def __add__(self, other):
+        return Money(self.amount + other.amount)
+
+    def __str__(self):
+        return str(self.amount)
+
+total = Money(100) + Money(200)
+print(total)`,
+    tests: [{ stdin: '', expected: '300' }],
+  },
+  'm9l1-0': {
+    hint: 'import math; print(math.sqrt(81))',
+    solution: `import math
+
+print(math.sqrt(81))`,
+    syntax: [
+      { need: 'import:math', msg: 'Импортируйте модуль math.' },
+      { need: 'call:sqrt', msg: 'Используйте math.sqrt(81).' },
+      { need: 'call:print', msg: 'Выведите результат через print().' },
+    ],
+    tests: [{ stdin: '', expected: '9.0' }],
+  },
+  'm9l1-1': {
+    hint: 'print(random.randint(1, 10))',
+    solution: `import random
+
+print(random.randint(1, 10))`,
+    tests: [],
+  },
+  'm9l1-2': {
+    hint: 'print(random.choice(["a", "b", "c", "d"]))',
+    solution: `import random
+
+items = ["a", "b", "c", "d"]
+print(random.choice(items))`,
+    tests: [],
+  },
+  'm9l2-0': {
+    hint: 'from datetime import datetime; print(datetime.now().year)',
+    solution: `from datetime import datetime
+
+print(datetime.now().year)`,
+    tests: [],
+  },
+  'm9l2-1': {
+    hint: 'datetime.now() + timedelta(days=10), затем напечатайте .day',
+    solution: `from datetime import datetime, timedelta
+
+future = datetime.now() + timedelta(days=10)
+print(future.day)`,
+    tests: [],
+  },
+  'm9l2-2': {
+    hint: 'datetime.now().strftime("%Y-%m")',
+    solution: `from datetime import datetime
+
+print(datetime.now().strftime("%Y-%m"))`,
+    tests: [],
+  },
+  'm9l3-0': {
+    hint: 'functools.reduce(lambda a, b: a * b, [1, 2, 3, 4, 5])',
+    solution: `import functools
+
+print(functools.reduce(lambda a, b: a * b, [1, 2, 3, 4, 5]))`,
+    syntax: [
+      { need: 'import:functools', msg: 'Импортируйте functools.' },
+      { need: 'call:reduce', msg: 'Используйте functools.reduce(...).' },
+      { need: 'lambda', msg: 'Передайте lambda в reduce(...).' },
+    ],
+    tests: [{ stdin: '', expected: '120' }],
+  },
+  'm9l3-1': {
+    hint: 'double = functools.partial(mul, 2)',
+    solution: `import functools
+
+def mul(a, b):
+    return a * b
+
+double = functools.partial(mul, 2)
+print(double(21))`,
+    syntax: [
+      { need: 'import:functools', msg: 'Импортируйте functools.' },
+      { need: 'call:partial', msg: 'Создайте функцию через functools.partial(...).' },
+    ],
+    tests: [
+      { calls: [['mul', [3, 4]]], expected: [12] },
+      { calls: [['double', [21]]], expected: [42] },
+      { stdin: '', expected: '42' },
+    ],
+  },
+  'm9l3-2': {
+    hint: 'Поставьте @functools.cache над fib(n) и выведите fib(50)',
+    solution: `import functools
+
+@functools.cache
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50))`,
+    syntax: [
+      { need: 'import:functools', msg: 'Импортируйте functools.' },
+      { need: 'def', msg: 'Опишите функцию fib через def.' },
+    ],
+    tests: [
+      { calls: [['fib', [0]], ['fib', [1]], ['fib', [10]], ['fib', [50]]], expected: [0, 1, 55, 12586269025] },
+      { stdin: '', expected: '12586269025' },
+    ],
+  },
+  'm9l4-0': {
+    hint: 'print(Decimal("0.1") + Decimal("0.2"))',
+    solution: `from decimal import Decimal
+
+print(Decimal("0.1") + Decimal("0.2"))`,
+    syntax: [
+      { need: 'import:decimal', msg: 'Импортируйте Decimal из модуля decimal.' },
+      { need: 'call:Decimal', msg: 'Используйте Decimal("0.1") и Decimal("0.2").' },
+      { need: 'call:print', msg: 'Выведите сумму через print().' },
+    ],
+    tests: [{ stdin: '', expected: '0.3' }],
+  },
+  'm9l4-1': {
+    hint: 'except RecursionError: print("лимит"), затем sys.setrecursionlimit(10000)',
+    solution: `import sys
+
+def depth(n):
+    if n == 0:
+        return 1
+    return 1 + depth(n - 1)
+
+try:
+    depth(2000)
+except RecursionError:
+    print("лимит")
+
+sys.setrecursionlimit(10000)
+print(depth(2000))`,
+    syntax: [
+      { need: 'def', msg: 'Опишите функцию depth через def.' },
+      { need: 'recursion:depth', msg: 'Функция depth должна вызывать саму себя.' },
+      { need: 'try', msg: 'Поймайте RecursionError в try/except.' },
+      { need: 'import:sys', msg: 'Импортируйте модуль sys.' },
+      { need: 'call:setrecursionlimit', msg: 'Увеличьте лимит через sys.setrecursionlimit(10000).' },
+      { need: 'call:print', msg: 'Выведите результаты через print().' },
+    ],
+    tests: [{ stdin: '', expected: 'лимит\n2001' }],
+  },
+  'm9l4-2': {
+    hint: 'sys.set_int_max_str_digits(100000), затем print(len(str(2 ** 20000)))',
+    solution: `import sys
+
+sys.set_int_max_str_digits(100000)
+print(len(str(2 ** 20000)))`,
+    syntax: [
+      { need: 'import:sys', msg: 'Импортируйте модуль sys.' },
+      { need: 'call:set_int_max_str_digits', msg: 'Примените sys.set_int_max_str_digits(100000).' },
+      { need: 'call:print', msg: 'Выведите количество цифр через print().' },
+    ],
+    tests: [{ stdin: '', expected: '6021' }],
+  },
+  'm9q-0': {
+    hint: 'avg(): sum(self.marks) / len(self.marks), вывод f"{student.name}: {avg:.2f}"',
+    solution: `class Student:
+    def __init__(self, name):
+        self.name = name
+        self.marks = []
+
+    def add_mark(self, n):
+        self.marks.append(n)
+
+    def avg(self):
+        return sum(self.marks) / len(self.marks)
+
+students = [Student("Аня"), Student("Борис"), Student("Вика")]
+for student, marks in zip(students, [[5, 5, 4, 4], [3, 4, 5], [5, 5, 5, 5, 5]]):
+    for mark in marks:
+        student.add_mark(mark)
+
+lines = [f"{student.name}: {student.avg():.2f}" for student in students]
+for line in lines:
+    print(line)
+
+with open("report.txt", "w", encoding="utf-8") as file:
+    file.write("\\n".join(lines) + "\\n")
+
+print("записано")`,
+    tests: [{ stdin: '', expected: 'Аня: 4.50\nБорис: 4.00\nВика: 5.00\nзаписано' }],
+  },
+};
+
 function guidedTaskFromPractice(alias, task, index, title) {
+  const key = `${alias}-${index}`;
   const syntax = {
     'm9l1-1': [
       { need: 'import:random', msg: 'Импортируйте random: import random' },
-      { need: 'call:random.randint', msg: 'Вызовите random.randint(1, 10)' },
+      { need: 'call:randint', msg: 'Вызовите random.randint(1, 10)' },
       { need: 'call:print', msg: 'Выведите результат через print()' },
     ],
     'm9l1-2': [
       { need: 'import:random', msg: 'Импортируйте random: import random' },
-      { need: 'call:random.choice', msg: 'Вызовите random.choice(...)' },
+      { need: 'call:choice', msg: 'Вызовите random.choice(...)' },
       { need: 'call:print', msg: 'Выведите результат через print()' },
+    ],
+    'm9l2-0': [
+      { need: 'import:datetime', msg: 'Импортируйте datetime: from datetime import datetime' },
+      { need: 'call:now', msg: 'Получите текущую дату через datetime.now()' },
+      { need: 'call:print', msg: 'Выведите год через print()' },
     ],
     'm9l2-1': [
       { need: 'import:datetime', msg: 'Импортируйте datetime: from datetime import datetime, timedelta' },
@@ -523,23 +1046,42 @@ function guidedTaskFromPractice(alias, task, index, title) {
     ],
     'm9l2-2': [
       { need: 'import:datetime', msg: 'Импортируйте datetime: from datetime import datetime' },
-      { need: 'call:datetime.now', msg: 'Получите текущую дату через datetime.now()' },
+      { need: 'call:now', msg: 'Получите текущую дату через datetime.now()' },
       { need: 'call:strftime', msg: 'Отформатируйте дату через strftime("%Y-%m")' },
       { need: 'call:print', msg: 'Выведите результат через print()' },
     ],
-  }[`${alias}-${index}`] || [];
+  }[key] || [];
+  const meta = guidedMeta[key] || {};
 
   return {
     id: `${alias}-guided-${index + 1}`,
     title: title || `Практика ${index + 1}`,
-    instruction: plainText(task.g || ''),
+    instruction: meta.instruction || plainText(task.g || ''),
     starter: task.s || '# Напиши код здесь\n',
     input: task.i || '',
-    tests: [],
-    syntax,
-    solution: '',
+    tests: meta.tests || [],
+    syntax: meta.syntax ?? syntax,
+    solution: meta.solution || '',
+    ...(meta.hint ? { hint: meta.hint } : {}),
     checks: { contains: task.c?.has || [], notContains: task.c?.no || [] },
   };
+}
+
+function extractStarterHint(starter) {
+  const hints = [];
+  const kept = [];
+  for (const line of String(starter || '').split('\n')) {
+    const match = line.match(/^\s*#\s*(?:слабая\s+)?подсказка:\s*(.+?)\s*$/i);
+    if (match) {
+      hints.push(match[1]);
+    } else {
+      kept.push(line);
+    }
+  }
+  let cleaned = kept.join('\n').replace(/\n{3,}/g, '\n\n');
+  if (!cleaned.trim()) cleaned = '# Напиши код здесь\n';
+  else if (!cleaned.endsWith('\n')) cleaned += '\n';
+  return { starter: cleaned, hint: hints.join(' ') };
 }
 
 const taskOverrides = {
@@ -560,7 +1102,7 @@ function tasksFor(topic) {
       const fixture = fullTests[task.id];
       if (!fixture) continue;
       const override = taskOverrides[task.id] || {};
-      tasks.push({
+      const created = {
         id: task.id || `${alias}-task-${index + 1}`,
         title: task.title || `Задача ${index + 1}`,
         instruction: plainText(task.text || ''),
@@ -571,6 +1113,13 @@ function tasksFor(topic) {
         solution: fixture.sol || '',
         checks: undefined,
         ...override,
+      };
+      const extracted = extractStarterHint(created.starter);
+      const hint = created.hint || extracted.hint;
+      tasks.push({
+        ...created,
+        starter: extracted.starter,
+        ...(hint ? { hint } : {}),
       });
     }
   }
@@ -665,9 +1214,10 @@ function quizzesFor(topic) {
     for (const item of eighteen?.quiz || []) candidates.push(quiz(item));
   }
 
-  return uniqueBy(candidates.filter(Boolean), (item) => (
+  const normalized = uniqueBy(candidates.filter(Boolean), (item) => (
     `${comparable(item.question)}|${(item.code || '').replace(/\s+/g, ' ').trim()}`
   )).slice(0, 16).map((item) => normalizeQuizForTopic(topic, item));
+  return normalized.map((item, index) => shuffleChoice(item, `${topic[0]}|${index}|${item.question}|${item.code || ''}`));
 }
 
 function comparable(value) {
@@ -767,13 +1317,64 @@ const modules = moduleDefinitions.map((module) => ({
   lessons: lessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => lesson.id),
 }));
 
-const game = readLiteral(sources.practice, 'const GAME').map((item) => ({
-  code: item.code,
-  question: item.q,
-  options: item.o,
-  correctAnswer: item.c,
-  explanation: item.w,
-}));
+function hashString(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state += 0x6D2B79F5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithSeed(items, seed) {
+  const result = [...items];
+  const random = seededRandom(seed);
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+function shuffleChoice(item, seedKey) {
+  if (!item || item.type !== 'choice') return item;
+  const order = shuffleWithSeed(item.options.map((_, index) => index), hashString(seedKey));
+  return {
+    ...item,
+    options: order.map((index) => item.options[index]),
+    correctAnswer: order.indexOf(item.correctAnswer),
+  };
+}
+
+const game = readLiteral(sources.practice, 'const GAME').map((item, index) => {
+  const target = index % item.o.length;
+  const otherIndexes = shuffleWithSeed(
+    item.o.map((_, optionIndex) => optionIndex).filter((optionIndex) => optionIndex !== item.c),
+    hashString(`game|${index}|${item.code}|${item.q}`),
+  );
+  let cursor = 0;
+  const options = item.o.map((_, position) => (
+    position === target ? item.o[item.c] : item.o[otherIndexes[cursor++]]
+  ));
+  return {
+    code: item.code,
+    question: item.q,
+    options,
+    correctAnswer: target,
+    explanation: item.w,
+  };
+});
 
 const referenceEntries = readLiteral(sources.full, 'var FNS=').map((item) => ({
   name: item.n,
@@ -789,7 +1390,7 @@ const output = [
   'export interface LessonExample { title: string; code: string; explanation: string; output?: string; }',
   "export interface LessonQuiz { type: 'choice' | 'input'; question: string; code?: string; options: string[]; correctAnswer: number; answers?: string[]; explanation: string; }",
   'export interface TaskTest { stdin?: string; expected?: string | unknown[]; calls?: unknown[][]; }',
-  'export interface LessonTask { id: string; title: string; instruction: string; starter: string; input: string; tests: TaskTest[]; syntax: { need: string; msg: string }[]; checks?: { contains: string[]; notContains: string[] }; solution: string; }',
+  'export interface LessonTask { id: string; title: string; instruction: string; starter: string; input: string; tests: TaskTest[]; syntax: { need: string; msg: string }[]; checks?: { contains: string[]; notContains: string[] }; solution: string; hint?: string; }',
   'export interface Lesson { id: number; sourceId: string; sourceIds: string[]; legacyId: number; title: string; module: string; moduleId: number; description: string; content: string; codeExamples: LessonExample[]; quiz?: LessonQuiz; quizzes: LessonQuiz[]; tasks: LessonTask[]; reference: boolean; }',
   'export interface CourseModule { id: number; title: string; description: string; lessons: number[]; }',
   'export interface GameQuestion { code: string; question: string; options: string[]; correctAnswer: number; explanation: string; }',

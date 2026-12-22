@@ -605,7 +605,7 @@ try{if(localStorage.getItem('pyc-theme')==='light')document.documentElement.clas
 var PYODIDE_VERSION='0.28.0';
 var LV={1:'Уровень 1 · Первые шаги',2:'Уровень 2 · Основы программирования',3:'Уровень 3 · Уверенная база'};
 var CODES={
-p1:{f:'01_print.py',c:'print("Привет, мир!")\nprint("2 + 2 =", 2 + 2)\nprint("2025", "01", "15", sep="-")\nprint("без переноса", end=" -> ")\nprint("продолжение")',o:'Привет, мир!\n2 + 2 = 4\n2025-01-15\nбез переноса -> продолжение'},
+p1:{f:'01_print.py',c:'print("Привет, мир!")\nprint("2 + 2 =", 2 + 2)\nprint("2026", "01", "15", sep="-")\nprint("без переноса", end=" -> ")\nprint("продолжение")',o:'Привет, мир!\n2 + 2 = 4\n2026-01-15\nбез переноса -> продолжение'},
 p2:{f:'01_кавычки.py',c:'print(\'Он сказал: "привет"\')\nprint("Экранирование: \\"так\\"")\nprint("строка 1\\nстрока 2")\nprint("имя:\\tАня")',o:'Он сказал: "привет"\nЭкранирование: "так"\nстрока 1\nстрока 2\nимя:\tАня'},
 var1:{f:'02_переменные.py',c:'name = "Аня"\nscore = 90\nscore += 5\nprint(name, score)\n\nlevel, speed = 3, 60\nlevel, speed = speed, level\nprint(level, speed)',o:'Аня 95\n60 3'},
 var2:{f:'02_del.py',c:'PI = 3.14159   # константа — ЗАГЛАВНЫМИ\n\nx = 10\nprint("x =", x)\ndel x\n# print(x)     # NameError: x удалён!',o:'x = 10'},
@@ -622,7 +622,7 @@ mm2:{f:'08_from_import.py',c:'from math import sqrt\n\nprint(sqrt(25))',o:'5.0'}
 s1:{f:'09_строки.py',c:'s = "программирование"\nprint(s[0], s[6], s[-1])\nprint(s[0:7], "|", s[7:])\nprint(s[::-1])\n\nname, age = "Аня", 17\nprint(f"{name}: {age} лет")\nprint(f"{3 / 4:.2f}")',o:'п м е\nпрограм | мирование\nеинавориммаргорп\nАня: 17 лет\n0.75'},
 ln:{f:'09_len.py',c:'print(len("питон"))   # 5\nprint(len(""))        # 0 — пустая строка',o:'5\n0'},
 in2:{f:'09_два_числа.py',c:'a, b = input("Два числа: ").split()\na, b = int(a), int(b)\nprint("сумма:", a + b)',stdin:'5 7',o:'Два числа: сумма: 12',note:'ввод: 5 7 в одной строке'},
-sm:{f:'10_методы.py',c:'print("  hi  ".strip().upper())\nprint("a-b-c".split("-"))\nprint("-".join(["2025","01","15"]))\nprint("7".zfill(3), "42".zfill(3))\nprint("123".isdigit(), "a1".isdigit())\nprint("doc.pdf".endswith(".pdf"))\nprint("banan".center(11, "*"))',o:'HI\n[\'a\', \'b\', \'c\']\n2025-01-15\n007 042\nTrue False\nTrue\n***banan***'},
+sm:{f:'10_методы.py',c:'print("  hi  ".strip().upper())\nprint("a-b-c".split("-"))\nprint("-".join(["2026","01","15"]))\nprint("7".zfill(3), "42".zfill(3))\nprint("123".isdigit(), "a1".isdigit())\nprint("doc.pdf".endswith(".pdf"))\nprint("banan".center(11, "*"))',o:'HI\n[\'a\', \'b\', \'c\']\n2026-01-15\n007 042\nTrue False\nTrue\n***banan***'},
 c1:{f:'11_условия.py',c:'temp = 15\nif temp > 25:\n    print("Жарко")\nelif temp > 10:\n    print("Нормально")\nelse:\n    print("Холодно")\nprint(temp == 15, temp != 20)',o:'Нормально\nTrue True'},
 c2:{f:'11_вложенные.py',c:'age, score = 25, 85\nif age >= 18:\n    if score >= 80:\n        print("Допущен")\n    else:\n        print("Мало баллов")\nif 0 <= score <= 100:\n    print("Оценка корректна")',o:'Допущен\nОценка корректна'},
 l1:{f:'12_in.py',c:'print("кот" in "котик")     # True\nprint("о" in "кот")         # True\nprint("x" not in "кот")     # True — буквы x нет',o:'True\nTrue\nTrue'},
@@ -654,13 +654,13 @@ tx2:{f:'21_camelcase.py',c:'snake = "get_user_name"\nparts = snake.split("_")\nc
 
 var CH=[
 {id:'print',lvl:1,t:'Первая программа',sig:'print() · комментарии',
- note:'<b>print()</b> печатает всё, что передали в скобках. Несколько значений через запятую — через пробел. Комментарии после <span class="mono">#</span> игнорируются.',
+ note:'<b>print()</b> печатает всё, что передали в скобках. Несколько значений через запятую — через пробел.',
  margin:'<span class="mono">sep</span> — разделитель, <span class="mono">end</span> — конец строки.',
  theory:'<h3 class="block-t">Печатаем</h3><p>Внутри print можно передать текст и выражения — Python сначала <b>посчитает</b>, потом напечатает. Это главный инструмент отладки: сомневаетесь — печатайте.</p><h3 class="block-t">Кавычки и спецсимволы</h3><p>Кавычки одинарные и двойные равнозначны. <b>Escape-последовательности</b>: <code>\\n</code> — перенос, <code>\\t</code> — табуляция, <code>\\"</code> — кавычка внутри строки.</p>',
  ex:[['p1','Первые команды'],['p2','Кавычки и спецсимволы']],
  tasks:[
   {id:'print-t1',title:'Приветственная карточка',text:'Выведите две строки: «Привет, Python!» и «2 + 2 = 4» (сумму посчитайте выражением). Точный вывод: две строки.','s':'# ваш код здесь\n'},
-  {id:'print-t2',title:'Дата через sep',text:'Выведите «2025-01-15» одной командой print: числа «2025», «01», «15» передайте отдельными аргументами и соедините параметром sep. Точный вывод: одна строка.','s':'# подсказка: print("2025", "01", "15", sep=?)\n'},
+  {id:'print-t2',title:'Дата через sep',text:'Выведите «2026-01-15» одной командой print: числа «2026», «01», «15» передайте отдельными аргументами и соедините параметром sep. Точный вывод: одна строка.','s':'# подсказка: print("2026", "01", "15", sep=?)\n'},
   {id:'print-t3',title:'Без подсказок',text:'Выведите одну строку «Оценка: 5», где 5 получено выражением 2 + 3, а не готовой цифрой.','s':'\n'}],
  quiz:[
   {type:'choice',q:'Что выведет код?',code:'print("x", "y", sep="*")',opts:['x y','x*y','xy','x, y'],a:'x*y',hint:'sep — разделитель вместо пробела.',why:'Аргументы «x» и «y» склеились через звёздочку.'},
@@ -686,9 +686,9 @@ var CH=[
   {type:'choice',q:'Что выведет код?',code:'x = "5"\nprint(x + 1)',opts:['6','51','ошибку TypeError','5'],a:'ошибку TypeError',why:'Строку нельзя складывать с числом — TypeError.'}]},
 
 {id:'types',lvl:1,t:'Типы данных',sig:'int · float · str · bool',
- note:'У каждого значения есть <b>тип</b>. Узнать тип можно командой <span class="mono">type()</span> — подробнее в следующей теме.',
+ note:'У каждого значения есть <b>тип</b>. Узнать тип можно командой <span class="mono">type()</span>.',
  margin:'<span class="mono">int(3.9)</span> не округляет, а отбрасывает дробную часть.',
- theory:'<h3 class="block-t">Четыре главных типа</h3><div class="tbl-wrap"><table><tr><th>Тип</th><th>Что хранит</th><th>Примеры</th></tr><tr><td>int</td><td>целые числа</td><td>42 · -7</td></tr><tr><td>float</td><td>дробные</td><td>3.14 · 2e3</td></tr><tr><td>str</td><td>текст в кавычках</td><td>"питон"</td></tr><tr><td>bool</td><td>логическое</td><td>True · False</td></tr></table></div><h3 class="block-t">Преобразование типов</h3><p>Складывать строку с числом нельзя — будет <b>TypeError</b>. Сначала приведите значение к нужному типу: <code>int()</code>, <code>float()</code>, <code>str()</code>:</p>',
+ theory:'<h3 class="block-t">Преобразование типов</h3><p>Складывать строку с числом нельзя — будет <b>TypeError</b>. Сначала приведите значение к нужному типу: <code>int()</code>, <code>float()</code>, <code>str()</code> или <code>bool()</code>.</p><p><code>input()</code> всегда возвращает строку, поэтому введённое число перед арифметикой превращают в <code>int()</code> или <code>float()</code>.</p>',
  ex:[['t1','Четыре главных типа'],['t2','Преобразование типов']],
  tasks:[
   {id:'types-t1',title:'Строка в число',text:'Превратите строку "7" в число и прибавьте 3. Точный вывод: одно число «10».','s':'# подсказка: int(...)\n'},
@@ -696,7 +696,7 @@ var CH=[
   {id:'types-t3',title:'Число и строка',text:'Считайте целое число и выведите две строки: само число с восклицательным знаком («7!») и результат умножения числа на 2. Пример: ввод 7 → «7!», затем «14».','s':'\n'}],
  quiz:[
   {type:'choice',q:'Что выведет код?',code:'print(int("3") + int("4"))',opts:['34','7','ошибка','"34"'],a:'7',hint:'int() превращает строку в число.',why:'Без int «3» + «4» дало бы «34» (склейка). С int — числа: 7.'},
-  {type:'input',q:'Что вернёт int(3.9)?',ans:['3'],hint:'int() не округляет…',why:'int(3.9) отбрасывает дробную часть → 3. Округление — тема 07.'},
+  {type:'input',q:'Что вернёт int(3.9)?',ans:['3'],hint:'int() не округляет…',why:'int(3.9) отбрасывает дробную часть → 3. Для округления используют round(): round(3.9) вернёт 4.'},
   {type:'choice',q:'Какой тип у значения len("питон")?',opts:['str','int','float','bool'],a:'int',why:'len() возвращает количество символов — целое число.'},
   {type:'input',q:'Что выведет код?',code:'print("3" * 3)',ans:['333'],why:'Строка, умноженная на 3, повторяется трижды.'},
   {type:'choice',q:'Какой тип у значения True?',opts:['bool','str','int','NoneType'],a:'bool',why:'True и False — значения типа bool.'}]},
@@ -777,7 +777,7 @@ var CH=[
  quiz:[
   {type:'choice',q:'Что напечатает код?',code:'import math\nprint(math.sqrt(25))',opts:['5','5.0','25','ошибку'],a:'5.0',why:'sqrt возвращает float.'},
   {type:'input',q:'Что выведет код?',code:'import math\nprint(math.floor(7.8))',ans:['7'],why:'floor — округление вниз.'},
-  {type:'choice',q:'Как получить число π из модуля math?',opts:['math.pi','math.PI','pi()','math.pi()'],a:'math.pi',why:'pi — константа модуля, без скобок.'},
+  {type:'choice',q:'Как получить число π из модуля math?',opts:['math.pi','math.PI','pi','math.pi()'],a:'math.pi',why:'pi — константа модуля, без скобок. Запись math.pi() пытается вызвать число, а pi и math.PI не определены.'},
   {type:'input',q:'Что выведет код?',code:'import math\nprint(math.ceil(-2.1))',ans:['-2'],why:'ceil округляет вверх: до -2.'},
   {type:'choice',q:'Зачем нужна строка import math?',opts:['чтобы подключить модуль и получить доступ к его командам','чтобы ускорить программу','чтобы вывести текст','чтобы объявить переменную'],a:'чтобы подключить модуль и получить доступ к его командам',why:'Без import имена модуля недоступны.'}]},
 
@@ -809,7 +809,7 @@ var CH=[
  quiz:[
   {type:'choice',q:'Что выведет код?',code:'print("7".zfill(3))',opts:['700','007','7','ошибку'],a:'007',hint:'zfill добивает нулями… слева.',why:'zfill(3) дополняет строку нулями СЛЕВА до 3 символов.'},
   {type:'input',q:'Что вернёт "a,b,c".split(",")?',ans:["['a', 'b', 'c']","['a','b','c']",'["a", "b", "c"]'],hint:'Список из трёх строк.',why:'split режет по разделителю → список из трёх строк.'},
-  {type:'choice',q:'Что выведет код?',code:'print("  а б  ".strip())',opts:['аб','а б','  а б  ','а б  '],a:'а б',why:'strip() убирает пробелы только по краям.'},
+  {type:'choice',q:'Что выведет код?',code:'print("  а б  ".strip())',opts:['аб','а б','а  б','  а б  '],a:'а б',why:'strip() убирает пробелы только по краям, внутренний пробел между буквами остаётся.'},
   {type:'choice',q:'Что делает s.replace("а", "о")?',opts:['меняет все «а» на «о», возвращая новую строку','меняет строку на месте','меняет только первую «а»','удаляет «а»'],a:'меняет все «а» на «о», возвращая новую строку',why:'Сама строка не меняется — возвращается новая.'},
   {type:'input',q:'Что выведет код?',code:'print("123".isdigit())',ans:['True'],why:'Все символы — цифры, метод вернёт True.'}]},
 
@@ -964,7 +964,7 @@ var CH=[
  ex:[['d2','*args и **kwargs']],
  tasks:[
   {id:'funcsarg-t1',title:'Степень с запасом',text:'Напишите функцию power(base, exp=2), возвращающую base в степени exp. Печатать не нужно — тесты вызовут power(3), power(2, 10), power(5, 3).','s':'def power(base, exp):\n    # подсказка: у exp должно быть значение по умолчанию 2\n    pass\n'},
-  {id:'funcsarg-t2',title:'Наибольший из всех',text:'Напишите функцию biggest(first, *rest), возвращающую наибольшее среди first и всех rest. Печатать не нужно — тесты вызовут её с разным числом аргументов.','s':'def biggest(first, *rest):\n    pass\n# слабая подсказка: rest — кортеж; подойдёт max(first, *rest)\n'},
+  {id:'funcsarg-t2',title:'Наибольший из всех',text:'Напишите функцию biggest(first, *rest), возвращающую наибольшее среди first и всех rest. Печатать не нужно — тесты вызовут её с разным числом аргументов.','s':'def biggest(first, *rest):\n    pass\n# слабая подсказка: rest — кортеж; подойдёт max((first, *rest)) или max([first, *rest])\n'},
   {id:'funcsarg-t3',title:'Карточка объекта',text:'Напишите функцию describe(name, **props), возвращающую: если свойства есть — «имя: ключ=значение, …» (в порядке передачи); если свойств нет — «имя:». Печатать не нужно. Без подсказок.','s':'def describe(name, **props):\n    pass\n'}],
  quiz:[
   {type:'choice',q:'Что выведет код?',code:'def f(a, b=10):\n    return a + b\nprint(f(1), f(1, 2))',opts:['11 3','11 12','3 3','ошибку'],a:'11 3',why:'f(1) использует b=10, f(1, 2) — своё b.'},
@@ -1047,7 +1047,7 @@ var CH=[
 /* Автопроверка: несколько тестов на задание + ast-проверки (п.2) */
 var TASK_TESTS={
 'print-t1':{ast:[],tests:[{stdin:'',expected:'Привет, Python!\n2 + 2 = 4'}],sol:'print("Привет, Python!")\nprint("2 + 2 =", 2 + 2)'},
-'print-t2':{ast:[],tests:[{stdin:'',expected:'2025-01-15'}],sol:'print("2025", "01", "15", sep="-")'},
+'print-t2':{ast:[],tests:[{stdin:'',expected:'2026-01-15'}],sol:'print("2026", "01", "15", sep="-")'},
 'print-t3':{ast:[],tests:[{stdin:'',expected:'Оценка: 5'}],sol:'print("Оценка:", 2 + 3)'},
 'vars-t1':{ast:[],tests:[{stdin:'',expected:'1 2'}],sol:'a = 2\nb = 1\na, b = b, a\nprint(a, b)'},
 'vars-t2':{ast:[],tests:[{stdin:'',expected:'Итог: 100'}],sol:'score = 90\nbonus = 10\nscore += bonus\nprint(f"Итог: {score}")'},
@@ -1104,9 +1104,9 @@ var TASK_TESTS={
 'funcs-t2':{ast:[{need:'def',msg:'В решении нужна функция def max2(a, b)'}],tests:[{calls:[['max2',[3,7]],['max2',[9,2]],['max2',[-1,-8]],['max2',[5,5]]],expected:[7,9,-1,5]}],sol:'def max2(a, b):\n    if a > b:\n        return a\n    return b'},
 'funcs-t3':{ast:[{need:'def',msg:'В решении нужна функция def initials(first, last)'}],tests:[{calls:[['initials',['Аня','Петрова']],['initials',['борис','ли']],['initials',['Mia','Stone']]],expected:['А.П.','б.л.','M.S.']}],sol:'def initials(first, last):\n    return first[0] + \'.\' + last[0] + \'.\''},
 'funcsarg-t1':{ast:[{need:'def',msg:'В решении нужна функция def power(base, exp=…)'}],tests:[{calls:[['power',[3]],['power',[2,10]],['power',[5,3]]],expected:[9,1024,125]}],sol:'def power(base, exp=2):\n    return base ** exp'},
-'funcsarg-t2':{ast:[{need:'def',msg:'В решении нужна функция с *args'}],tests:[{calls:[['biggest',[1,2,3]],['biggest',[9,4]],['biggest',[-5,-2,-9]],['biggest',[7]]],expected:[3,9,-2,7]}],sol:'def biggest(first, *rest):\n    return max(first, *rest)'},
+'funcsarg-t2':{ast:[{need:'def',msg:'В решении нужна функция с *args'}],tests:[{calls:[['biggest',[1,2,3]],['biggest',[9,4]],['biggest',[-5,-2,-9]],['biggest',[7]]],expected:[3,9,-2,7]}],sol:'def biggest(first, *rest):\n    return max((first, *rest))'},
 'funcsarg-t3':{ast:[{need:'def',msg:'В решении нужна функция с **kwargs'}],tests:[{calls:[['describe',['стол']],['describe',['окно'],{'материал':'дерево'}],['describe',['кот'],{'цвет':'рыжий','возраст':3}]],expected:['стол:','окно: материал=дерево','кот: цвет=рыжий, возраст=3']}],sol:"def describe(name, **props):\n    if not props:\n        return name + ':'\n    parts = []\n    for k, v in props.items():\n        parts.append(str(k) + '=' + str(v))\n    return name + ': ' + ', '.join(parts)"},
-'lambdarecur-t1':{ast:[{need:'lambda',msg:'В решении нужна lambda как ключ сортировки'}],tests:[{stdin:'слон кот ёж',expected:"['ёж', 'кот', 'слон']"},{stdin:'бб а',expected:"['а', 'бб']"},{stdin:'один два',expected:"['один', 'два']"}],sol:'words = input().split()\nwords.sort(key=lambda w: len(w))\nprint(words)'},
+'lambdarecur-t1':{ast:[{need:'lambda',msg:'В решении нужна lambda как ключ сортировки'}],tests:[{stdin:'слон кот ёж',expected:"['ёж', 'кот', 'слон']"},{stdin:'бб а',expected:"['а', 'бб']"},{stdin:'один два',expected:"['два', 'один']"}],sol:'words = input().split()\nwords.sort(key=lambda w: len(w))\nprint(words)'},
 'lambdarecur-t2':{ast:[{need:'def',msg:'В решении нужна функция def'},{need:'recursion:sum_digits',msg:'Функция sum_digits должна вызывать сама себя (рекурсия)'}],tests:[{calls:[['sum_digits',[123]],['sum_digits',[405]],['sum_digits',[7]]],expected:[6,9,7]}],sol:'def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)'},
 'lambdarecur-t3':{ast:[{need:'def',msg:'В решении нужна функция def'},{need:'recursion:power_r',msg:'Функция power_r должна вызывать сама себя (рекурсия)'}],tests:[{calls:[['power_r',[2,10]],['power_r',[5,0]],['power_r',[3,3]]],expected:[1024,1,27]}],sol:'def power_r(base, exp):\n    if exp == 0:\n        return 1\n    return base * power_r(base, exp - 1)'},
 'dicts-t1':{ast:[],tests:[{stdin:'Борис\n4',expected:"{'Аня': 5, 'Борис': 4}"},{stdin:'Мия\n3',expected:"{'Аня': 5, 'Мия': 3}"}],sol:"marks = {'Аня': 5}\nname = input()\nmark = int(input())\nmarks[name] = mark\nprint(marks)"},

@@ -183,6 +183,13 @@ def run_check(p):
             elif r["status"] == "error":
                 got += r["err"]
             rows.append({"ok": r["status"] == "ok" and _norm(got) == _norm(t["expected"]), "stdin": t.get("stdin", ""), "expect": t["expected"], "got": got})
+    if not tests:
+        r = _run(src, {"__name__": "__main__"}, "", limit)
+        if r["status"] == "ok":
+            rows.append({"ok": True, "label": "запуск программы", "expect": "выполнено без ошибок", "got": "выполнено"})
+        else:
+            why = "превышено время выполнения" if r["status"] == "timeout" else "ошибка при выполнении"
+            rows.append({"ok": False, "label": "запуск программы", "expect": "выполнено без ошибок", "got": why + chr(10) + r["out"] + r["err"]})
     return {"kind": "check", "allOk": all(r["ok"] for r in rows), "rows": rows}
 `;
 
@@ -209,12 +216,33 @@ interface PendingCall {
   timeout: number;
 }
 
+export type PyodideStage = 'idle' | 'downloading' | 'initializing' | 'ready';
+
 let worker: Worker | null = null;
 let readyPromise: Promise<void> | null = null;
 let readyResolve: (() => void) | null = null;
 let readyReject: ((error: Error) => void) | null = null;
 const pending = new Map<number, PendingCall>();
 let sequence = 0;
+let pyodideStage: PyodideStage = 'idle';
+const stageListeners = new Set<() => void>();
+
+function setPyodideStage(next: PyodideStage) {
+  if (pyodideStage === next) return;
+  pyodideStage = next;
+  stageListeners.forEach((listener) => listener());
+}
+
+export function getPyodideStage(): PyodideStage {
+  return pyodideStage;
+}
+
+export function subscribePyodideStage(listener: () => void): () => void {
+  stageListeners.add(listener);
+  return () => {
+    stageListeners.delete(listener);
+  };
+}
 
 function resetRunner() {
   worker?.terminate();
@@ -223,6 +251,7 @@ function resetRunner() {
   readyResolve = null;
   readyReject = null;
   pending.clear();
+  setPyodideStage('idle');
 }
 
 function makeWorker() {
@@ -239,7 +268,9 @@ self.onmessage = async function (event) {
     var lastError = null;
     for (var index = 0; index < cdns.length && !loaded; index += 1) {
       try {
+        self.postMessage({ type: 'progress', stage: 'downloading' });
         importScripts(cdns[index] + 'pyodide.js');
+        self.postMessage({ type: 'progress', stage: 'initializing' });
         self.pyodide = await loadPyodide({ indexURL: cdns[index] });
         loaded = true;
       } catch (error) {
@@ -287,9 +318,15 @@ export function ensurePyodide(): Promise<void> {
     readyReject = reject;
   });
   worker = makeWorker();
+  setPyodideStage('downloading');
   worker.onmessage = (event: MessageEvent) => {
     const message = event.data || {};
+    if (message.type === 'progress') {
+      setPyodideStage(message.stage === 'initializing' ? 'initializing' : 'downloading');
+      return;
+    }
     if (message.type === 'ready') {
+      setPyodideStage('ready');
       readyResolve?.();
       readyResolve = null;
       readyReject = null;
