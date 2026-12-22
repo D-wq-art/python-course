@@ -136,10 +136,10 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Кто создал язык Python?",
       "options": [
-        "Бьёрн Страуструп",
+        "Джеймс Гослинг",
         "Гвидо ван Россум",
-        "Линус Торвальдс",
-        "Джеймс Гослинг"
+        "Бьёрн Страуструп",
+        "Линус Торвальдс"
       ],
       "correctAnswer": 1,
       "explanation": "Python создал голландский программист Гвидо ван Россум. Работу над языком он начал в конце 1989 года, а первая версия 0.9.0 вышла в 1991 году. Название язык получил в честь шоу «Летающий цирк Монти Пайтона»."
@@ -149,10 +149,10 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Кто создал язык Python?",
         "options": [
-          "Бьёрн Страуструп",
+          "Джеймс Гослинг",
           "Гвидо ван Россум",
-          "Линус Торвальдс",
-          "Джеймс Гослинг"
+          "Бьёрн Страуструп",
+          "Линус Торвальдс"
         ],
         "correctAnswer": 1,
         "explanation": "Python создал голландский программист Гвидо ван Россум. Работу над языком он начал в конце 1989 года, а первая версия 0.9.0 вышла в 1991 году. Название язык получил в честь шоу «Летающий цирк Монти Пайтона»."
@@ -201,10 +201,10 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какое расширение имеют файлы Python?",
       "options": [
-        ".pt",
         ".pn",
+        ".python",
         ".py",
-        ".python"
+        ".pt"
       ],
       "correctAnswer": 2,
       "explanation": "Исходные файлы на Python сохраняют с расширением .py — например, main.py. Варианты .python, .pn и .pt для этого не используются."
@@ -214,10 +214,10 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какое расширение имеют файлы Python?",
         "options": [
-          ".pt",
           ".pn",
+          ".python",
           ".py",
-          ".python"
+          ".pt"
         ],
         "correctAnswer": 2,
         "explanation": "Исходные файлы на Python сохраняют с расширением .py — например, main.py. Варианты .python, .pn и .pt для этого не используются."
@@ -227,12 +227,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"x\", \"y\", sep=\"*\")",
         "options": [
+          "x*y",
           "xy",
           "x, y",
-          "x y",
-          "x*y"
+          "x y"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 0,
         "explanation": "Аргументы «x» и «y» склеились через звёздочку."
       },
       {
@@ -240,9 +240,9 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"2 + 2 =\", 2 + 2)",
         "options": [
-          "4",
-          "ошибку",
           "2 + 2",
+          "ошибку",
+          "4",
           "2 + 2 = 4"
         ],
         "correctAnswer": 3,
@@ -253,12 +253,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"ab\", end=\"-\")\nprint(\"cd\")",
         "options": [
-          "ab-cd",
           "abcd",
-          "ab и cd на разных строках",
-          "ошибку"
+          "ab-cd",
+          "ошибку",
+          "ab и cd на разных строках"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "end=\"-\" заменяет перенос строки — печать идёт в одну строку."
       },
       {
@@ -275,34 +275,34 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что выведет print(\"5\" + \"5\")?",
         "options": [
-          "10",
           "5 5",
-          "55",
-          "ошибку"
+          "ошибку",
+          "10",
+          "55"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "Строки складываются как текст: «55», а не 10."
       },
       {
         "type": "choice",
         "question": "Что выведет print(\"2+2=\", 2+2)?",
         "options": [
-          "2+2= 2+2",
           "2+2= 4",
-          "ошибку"
+          "ошибку",
+          "2+2= 2+2"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "Выражение вне кавычек Python сначала вычисляет."
       },
       {
         "type": "choice",
         "question": "Как написать комментарий в Python?",
         "options": [
+          "// комментарий",
           "/* комментарий */",
-          "# комментарий",
-          "// комментарий"
+          "# комментарий"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "В Python комментарии начинаются с символа #."
       },
       {
@@ -413,9 +413,9 @@ export const lessons: Lesson[] = [
       "question": "Какое из этих имён переменных НЕДОПУСТИМО в Python?",
       "options": [
         "2nd_place",
-        "_name",
+        "firstName",
         "my_var",
-        "firstName"
+        "_name"
       ],
       "correctAnswer": 0,
       "explanation": "Имя переменной не может начинаться с цифры, поэтому 2nd_place вызовет синтаксическую ошибку. Остальные варианты — _name, my_var и firstName — допустимы, хотя для составных имён в Python принят стиль snake_case."
@@ -426,9 +426,9 @@ export const lessons: Lesson[] = [
         "question": "Какое из этих имён переменных НЕДОПУСТИМО в Python?",
         "options": [
           "2nd_place",
-          "_name",
+          "firstName",
           "my_var",
-          "firstName"
+          "_name"
         ],
         "correctAnswer": 0,
         "explanation": "Имя переменной не может начинаться с цифры, поэтому 2nd_place вызовет синтаксическую ошибку. Остальные варианты — _name, my_var и firstName — допустимы, хотя для составных имён в Python принят стиль snake_case."
@@ -438,12 +438,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "x = 10\nx += 5\nx -= 3\nprint(x)",
         "options": [
-          "15",
-          "12",
           "18",
-          "10"
+          "10",
+          "12",
+          "15"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "10 + 5 = 15, затем 15 − 3 = 12."
       },
       {
@@ -451,11 +451,11 @@ export const lessons: Lesson[] = [
         "question": "Что делает del x?",
         "options": [
           "копирует x",
+          "удаляет все переменные",
           "обнуляет x",
-          "удаляет имя x",
-          "удаляет все переменные"
+          "удаляет имя x"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "del удаляет имя: print(x) после него даст NameError."
       },
       {
@@ -463,24 +463,24 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "a = 1\nb = 2\na, b = b, a\nprint(a, b)",
         "options": [
+          "2 2",
           "2 1",
           "1 1",
-          "2 2",
           "1 2"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Распаковка a, b = b, a меняет значения местами."
       },
       {
         "type": "choice",
         "question": "Какое имя переменной допустимо?",
         "options": [
-          "2day",
-          "my age",
           "my_age",
+          "my age",
+          "2day",
           "print"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "Не с цифры и без пробелов; встроенные имена лучше не занимать."
       },
       {
@@ -488,34 +488,34 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "x = \"5\"\nprint(x + 1)",
         "options": [
-          "51",
-          "6",
           "5",
-          "ошибку TypeError"
+          "6",
+          "ошибку TypeError",
+          "51"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 2,
         "explanation": "Строку нельзя складывать с числом — TypeError."
       },
       {
         "type": "choice",
         "question": "Какое имя допустимо?",
         "options": [
-          "level_2",
           "my score",
+          "level_2",
           "2player"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Имя не может начинаться с цифры."
       },
       {
         "type": "choice",
         "question": "Как создать переменную со значением 10?",
         "options": [
-          "x := 10",
+          "x = 10",
           "var x = 10",
-          "x = 10"
+          "x := 10"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "В Python переменные создаются простым присваиванием: x = 10."
       },
       {
@@ -626,9 +626,9 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт выражение type(3.14).__name__?",
       "options": [
-        "str",
-        "number",
         "int",
+        "number",
+        "str",
         "float"
       ],
       "correctAnswer": 3,
@@ -639,9 +639,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт выражение type(3.14).__name__?",
         "options": [
-          "str",
-          "number",
           "int",
+          "number",
+          "str",
           "float"
         ],
         "correctAnswer": 3,
@@ -652,10 +652,10 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(int(\"3\") + int(\"4\"))",
         "options": [
-          "ошибка",
+          "\"34\"",
           "34",
           "7",
-          "\"34\""
+          "ошибка"
         ],
         "correctAnswer": 2,
         "explanation": "Без int «3» + «4» дало бы «34» (склейка). С int — числа: 7."
@@ -675,8 +675,8 @@ export const lessons: Lesson[] = [
         "question": "Какой тип у значения len(\"питон\")?",
         "options": [
           "int",
-          "str",
           "float",
+          "str",
           "bool"
         ],
         "correctAnswer": 0,
@@ -697,12 +697,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой тип у значения True?",
         "options": [
-          "NoneType",
-          "int",
+          "str",
           "bool",
-          "str"
+          "NoneType",
+          "int"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "True и False — значения типа bool."
       },
       {
@@ -710,32 +710,32 @@ export const lessons: Lesson[] = [
         "question": "Какой тип у значения \"16\"?",
         "options": [
           "int",
-          "str",
-          "float"
+          "float",
+          "str"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Кавычки делают значение строкой."
       },
       {
         "type": "choice",
         "question": "Что вернёт int(\"42\")?",
         "options": [
+          "ошибку",
           "42",
-          "\"42\"",
-          "ошибку"
+          "\"42\""
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "int() преобразует строку в целое число."
       },
       {
         "type": "choice",
         "question": "Что возвращает функция input()?",
         "options": [
-          "число",
+          "строку",
           "список",
-          "строку"
+          "число"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "input() всегда возвращает строку, даже если введено число."
       }
     ],
@@ -820,12 +820,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что всегда возвращает input()?",
       "options": [
-        "зависит от ввода",
-        "строку",
         "дробное число",
-        "целое число"
+        "целое число",
+        "зависит от ввода",
+        "строку"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 3,
       "explanation": "input() всегда даёт str. Для математики нужен int(input())."
     },
     "quizzes": [
@@ -833,12 +833,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что всегда возвращает input()?",
         "options": [
-          "зависит от ввода",
-          "строку",
           "дробное число",
-          "целое число"
+          "целое число",
+          "зависит от ввода",
+          "строку"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "input() всегда даёт str. Для математики нужен int(input())."
       },
       {
@@ -858,9 +858,9 @@ export const lessons: Lesson[] = [
         "code": "n = input()\nprint(n * 3)",
         "options": [
           "777",
-          "21",
           "ошибку",
-          "7 7 7"
+          "7 7 7",
+          "21"
         ],
         "correctAnswer": 0,
         "explanation": "Без int() «7» — строка, умножение строки повторяет её трижды."
@@ -880,10 +880,10 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Ввод: два числа в одной строке «3 4». Какой код их корректно прочитает?",
         "options": [
+          "a = input(2)",
           "a = input() и b = input()",
-          "a, b = int(input())",
           "a, b = input().split()",
-          "a = input(2)"
+          "a, b = int(input())"
         ],
         "correctAnswer": 2,
         "explanation": "split() разрежет строку «3 4» на две части."
@@ -990,12 +990,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт print(None == 0)?",
       "options": [
-        "None",
         "0",
         "False",
-        "True"
+        "True",
+        "None"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 1,
       "explanation": "None — специальное значение «ничего»: не равно ни 0, ни пустой строке. Правильная проверка: x is None."
     },
     "quizzes": [
@@ -1003,12 +1003,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт print(None == 0)?",
         "options": [
-          "None",
           "0",
           "False",
-          "True"
+          "True",
+          "None"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "None — специальное значение «ничего»: не равно ни 0, ни пустой строке. Правильная проверка: x is None."
       },
       {
@@ -1016,23 +1016,23 @@ export const lessons: Lesson[] = [
         "question": "Какой оператор правильнее для проверки на None?",
         "options": [
           "in",
-          "is",
+          "==",
           "=",
-          "=="
+          "is"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "is None — идиома: сравнение тождественности, а не значения."
       },
       {
         "type": "choice",
         "question": "Что напечатает print(None)?",
         "options": [
-          "ошибку",
           "None",
-          "ничего",
-          "0"
+          "0",
+          "ошибку",
+          "ничего"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "None — обычное значение, его можно напечатать."
       },
       {
@@ -1050,12 +1050,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Можно ли в программе полагаться на конкретные числа id()?",
         "options": [
-          "да, они всегда одинаковые",
-          "нет, это деталь реализации Python",
+          "только для строк",
           "только для чисел",
-          "только для строк"
+          "нет, это деталь реализации Python",
+          "да, они всегда одинаковые"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "id может отличаться между запусками и версиями Python — на него не опираются."
       },
       {
@@ -1073,19 +1073,19 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт type(3.14).__name__?",
         "options": [
-          "str",
           "float",
+          "str",
           "int"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "3.14 — дробное число, тип float."
       },
       {
         "type": "choice",
         "question": "Что вернёт type(True).__name__?",
         "options": [
-          "int",
           "str",
+          "int",
           "bool"
         ],
         "correctAnswer": 2,
@@ -1173,10 +1173,10 @@ export const lessons: Lesson[] = [
       "options": [
         "4",
         "3.5",
-        "1",
-        "3"
+        "3",
+        "1"
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 2,
       "explanation": "// отбрасывает дробную часть: 3. Остаток — это 7 % 2 = 1."
     },
     "quizzes": [
@@ -1186,10 +1186,10 @@ export const lessons: Lesson[] = [
         "options": [
           "4",
           "3.5",
-          "1",
-          "3"
+          "3",
+          "1"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 2,
         "explanation": "// отбрасывает дробную часть: 3. Остаток — это 7 % 2 = 1."
       },
       {
@@ -1208,11 +1208,11 @@ export const lessons: Lesson[] = [
         "code": "print(9 / 3)",
         "options": [
           "ошибку",
-          "9",
           "3.0",
+          "9",
           "3"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "Деление / всегда даёт float."
       },
       {
@@ -1230,12 +1230,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Чему равно (1 + 2) * 3?",
         "options": [
-          "3",
           "9",
           "7",
-          "123"
+          "123",
+          "3"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "Скобки меняют порядок действий."
       },
       {
@@ -1253,20 +1253,20 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что выведет print(2 ** 3)?",
         "options": [
-          "5",
           "8",
-          "6"
+          "6",
+          "5"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "** — возведение в степень: 2 в степени 3 = 8."
       },
       {
         "type": "choice",
         "question": "Что выведет print(10 / 3)?",
         "options": [
-          "3.0",
+          "3",
           "3.3333333333333335",
-          "3"
+          "3.0"
         ],
         "correctAnswer": 1,
         "explanation": "/ — обычное деление, всегда возвращает float."
@@ -1371,12 +1371,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт divmod(17, 5)?",
       "options": [
-        "2",
-        "(3, 2)",
+        "3",
         "3.4",
-        "3"
+        "2",
+        "(3, 2)"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 3,
       "explanation": "divmod → пара (частное, остаток) = (3, 2). Удобно: q, r = divmod(a, b)."
     },
     "quizzes": [
@@ -1384,31 +1384,31 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт divmod(17, 5)?",
         "options": [
-          "2",
-          "(3, 2)",
+          "3",
           "3.4",
-          "3"
+          "2",
+          "(3, 2)"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "divmod → пара (частное, остаток) = (3, 2). Удобно: q, r = divmod(a, b)."
       },
       {
         "type": "choice",
         "question": "Что вернёт 0.1 + 0.2 == 0.3?",
         "options": [
-          "True",
+          "False",
           "ошибку",
-          "False"
+          "True"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "0.1+0.2 = 0.30000000000000004. Сравнивают через допуск."
       },
       {
         "type": "choice",
         "question": "Что вернёт divmod(10, 3)?",
         "options": [
-          "(10, 3)",
           "(1, 3)",
+          "(10, 3)",
           "3.33",
           "(3, 1)"
         ],
@@ -1431,12 +1431,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(round(7 / 2))",
         "options": [
+          "3.5",
           "4",
-          "ошибку",
           "3",
-          "3.5"
+          "ошибку"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "round() округляет до целого: 3.5 → 4."
       }
     ],
@@ -1566,12 +1566,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт 'Python'[1]?",
       "options": [
-        "y",
-        "P",
         "yth",
-        "Py"
+        "Py",
+        "y",
+        "P"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 2,
       "explanation": "Индексация в Python начинается с нуля: 'Python'[0] — это 'P', а 'Python'[1] — 'y'. Срез 'Python'[1:3] вернул бы 'yt'."
     },
     "quizzes": [
@@ -1579,12 +1579,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт 'Python'[1]?",
         "options": [
-          "y",
-          "P",
           "yth",
-          "Py"
+          "Py",
+          "y",
+          "P"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Индексация в Python начинается с нуля: 'Python'[0] — это 'P', а 'Python'[1] — 'y'. Срез 'Python'[1:3] вернул бы 'yt'."
       },
       {
@@ -1592,12 +1592,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "s = \"Python\"\nprint(s[1], s[-1])",
         "options": [
-          "P n",
           "y n",
+          "y t",
           "P y",
-          "y t"
+          "P n"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "s[1] = «y», s[-1] = «n»."
       },
       {
@@ -1626,68 +1626,68 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "s = \"Python\"\nprint(s[1:4])",
         "options": [
-          "yth",
-          "ytho",
           "tho",
-          "Pyt"
+          "ytho",
+          "Pyt",
+          "yth"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "С 1-го по 3-й индекс: правая граница не входит."
       },
       {
         "type": "choice",
         "question": "Что вернёт \"кот\"[-1]?",
         "options": [
-          "т",
-          "ошибку",
           "о",
-          "к"
+          "т",
+          "к",
+          "ошибку"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Отрицательные индексы считают с конца."
       },
       {
         "type": "choice",
         "question": "Что выведет print(\"Python\"[1:4])?",
         "options": [
+          "Pyt",
           "ytho",
-          "yth",
-          "Pyt"
+          "yth"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Срез берёт символы с 1 по 3, конец не включается."
       },
       {
         "type": "choice",
         "question": "Что выведет \"Python\"[1:4]?",
         "options": [
+          "Pyt",
           "yth",
-          "ytho",
-          "Pyt"
+          "ytho"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Срез с 1 по 3."
       },
       {
         "type": "choice",
         "question": "Что выведет print(\"Hello\"[-1])?",
         "options": [
-          "Hello",
+          "o",
           "H",
-          "o"
+          "Hello"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "Отрицательный индекс считает с конца: -1 это последний символ."
       },
       {
         "type": "choice",
         "question": "Что выведет print(len(\"Python\"))?",
         "options": [
+          "7",
           "5",
-          "6",
-          "7"
+          "6"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "len() возвращает длину строки: P-y-t-h-o-n = 6 символов."
       }
     ],
@@ -1827,12 +1827,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"  а б  \".strip())",
         "options": [
-          "аб",
-          "  а б  ",
           "а б",
+          "  а б  ",
+          "аб",
           "а  б"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "strip() убирает пробелы только по краям, внутренний пробел между буквами остаётся."
       },
       {
@@ -1841,10 +1841,10 @@ export const lessons: Lesson[] = [
         "options": [
           "меняет строку на месте",
           "удаляет «а»",
-          "меняет все «а» на «о», возвращая новую строку",
-          "меняет только первую «а»"
+          "меняет только первую «а»",
+          "меняет все «а» на «о», возвращая новую строку"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "Сама строка не меняется — возвращается новая."
       },
       {
@@ -1873,11 +1873,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает метод strip()?",
         "options": [
-          "заменяет символы",
           "удаляет пробелы по краям",
+          "заменяет символы",
           "разбивает строку на слова"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "strip() удаляет пробелы и переносы строк в начале и конце."
       },
       {
@@ -1885,10 +1885,10 @@ export const lessons: Lesson[] = [
         "question": "Как подставить переменную name в строку?",
         "options": [
           "\"Привет, {name}\"",
-          "f\"Привет, {name}\"",
-          "\"Привет, name\""
+          "\"Привет, name\"",
+          "f\"Привет, {name}\""
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "f-строка f\"...{name}...\" подставляет значение переменной."
       }
     ],
@@ -1984,12 +1984,12 @@ export const lessons: Lesson[] = [
       "question": "Что выведет код?",
       "code": "s = \"казак\"\nprint(s == s[::-1])",
       "options": [
-        "True",
-        "казак",
         "False",
-        "ошибку"
+        "True",
+        "ошибку",
+        "казак"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "«казак» читается одинаково в обе стороны → True."
     },
     "quizzes": [
@@ -1998,12 +1998,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "s = \"казак\"\nprint(s == s[::-1])",
         "options": [
-          "True",
-          "казак",
           "False",
-          "ошибку"
+          "True",
+          "ошибку",
+          "казак"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "«казак» читается одинаково в обе стороны → True."
       },
       {
@@ -2020,12 +2020,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как перевернуть строку s?",
         "options": [
-          "s.flip()",
-          "reverse(s)",
           "s[::-1]",
-          "s[-1]"
+          "s[-1]",
+          "s.flip()",
+          "reverse(s)"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "Срез с шагом -1."
       },
       {
@@ -2044,12 +2044,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(' '.join(['раз', 'два']))",
         "options": [
-          "раздва",
-          "раз два",
           "раз, два",
-          "['раз', 'два']"
+          "['раз', 'два']",
+          "раз два",
+          "раздва"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "join склеивает через разделитель."
       }
     ],
@@ -2160,12 +2160,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что выведет код: x = 5; print(x > 3 and x < 10)?",
       "options": [
-        "Error",
         "False",
-        "True",
-        "5"
+        "Error",
+        "5",
+        "True"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 3,
       "explanation": "x = 5, значит x > 3 — True и x < 10 — True. Оператор and возвращает True, только когда истинны оба условия, поэтому print выведет True."
     },
     "quizzes": [
@@ -2173,12 +2173,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что выведет код: x = 5; print(x > 3 and x < 10)?",
         "options": [
-          "Error",
           "False",
-          "True",
-          "5"
+          "Error",
+          "5",
+          "True"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "x = 5, значит x > 3 — True и x < 10 — True. Оператор and возвращает True, только когда истинны оба условия, поэтому print выведет True."
       },
       {
@@ -2186,8 +2186,8 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "age = 14\nif age >= 18:\n    print(\"взрослый\")\nelif age >= 12:\n    print(\"подросток\")\nelse:\n    print(\"ребёнок\")",
         "options": [
-          "взрослый",
           "ребёнок",
+          "взрослый",
           "подросток",
           "два слова"
         ],
@@ -2199,9 +2199,9 @@ export const lessons: Lesson[] = [
         "question": "Что вернёт 0 <= 5 <= 10?",
         "options": [
           "True",
-          "False",
+          "ошибку",
           "5",
-          "ошибку"
+          "False"
         ],
         "correctAnswer": 0,
         "explanation": "Python проверит 0<=5 и 5<=10 — обе истинны → True."
@@ -2222,12 +2222,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(not True or False)",
         "options": [
-          "False",
-          "True",
           "None",
-          "ошибка"
+          "False",
+          "ошибка",
+          "True"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "not True = False; False or False = False."
       },
       {
@@ -2245,11 +2245,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Чем в Python выделяется блок кода?",
         "options": [
-          "отступами",
           "точкой с запятой",
-          "фигурными скобками"
+          "фигурными скобками",
+          "отступами"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Отступы — часть синтаксиса Python."
       },
       {
@@ -2257,8 +2257,8 @@ export const lessons: Lesson[] = [
         "question": "Чем выделяется блок?",
         "options": [
           "отступами",
-          "точкой с запятой",
-          "скобками"
+          "скобками",
+          "точкой с запятой"
         ],
         "correctAnswer": 0,
         "explanation": "Отступы — часть синтаксиса."
@@ -2278,11 +2278,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Когда выполнится блок else?",
         "options": [
+          "если все if/elif ложны",
           "всегда",
-          "никогда",
-          "если все if/elif ложны"
+          "никогда"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "else выполняется, если ни одно условие выше не оказалось истинным."
       }
     ],
@@ -2389,12 +2389,12 @@ export const lessons: Lesson[] = [
       "question": "Что выведет код?",
       "code": "print(\"а\" not in \"кот\")",
       "options": [
-        "ошибку",
+        "а",
         "False",
-        "True",
-        "а"
+        "ошибку",
+        "True"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 3,
       "explanation": "Буквы «а» в слове «кот» нет → not in даёт True."
     },
     "quizzes": [
@@ -2403,12 +2403,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"а\" not in \"кот\")",
         "options": [
-          "ошибку",
+          "а",
           "False",
-          "True",
-          "а"
+          "ошибку",
+          "True"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "Буквы «а» в слове «кот» нет → not in даёт True."
       },
       {
@@ -2416,24 +2416,24 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print(\"кот\" in \"котик\")",
         "options": [
-          "котик",
           "ошибку",
           "False",
-          "True"
+          "True",
+          "котик"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 2,
         "explanation": "«кот» — начало слова «котик», вхождение есть."
       },
       {
         "type": "choice",
         "question": "Что проверяет is?",
         "options": [
-          "что это один и тот же объект",
           "порядок",
-          "тип значения",
-          "равенство значений"
+          "что это один и тот же объект",
+          "равенство значений",
+          "тип значения"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "== — значения, is — идентичность объекта."
       },
       {
@@ -2451,32 +2451,32 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "s = \"привет мир\". Что выведет print(\" \" in s)?",
         "options": [
-          "да",
-          "ошибку",
+          "True",
           "False",
-          "True"
+          "да",
+          "ошибку"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 0,
         "explanation": "Пробел входит в строку — in даёт True."
       },
       {
         "type": "choice",
         "question": "Какой оператор правильнее для проверки на None?",
         "options": [
-          "is",
           "in",
           "==",
-          "="
+          "=",
+          "is"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "is None — идиома: сравнение тождественности объектов, а не значений."
       },
       {
         "type": "choice",
         "question": "С чем обычно используют is?",
         "options": [
-          "со строками",
           "со сравнением чисел",
+          "со строками",
           "с None"
         ],
         "correctAnswer": 2,
@@ -2486,22 +2486,22 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что выведет print(\"py\" in \"python\")?",
         "options": [
-          "True",
           "False",
+          "True",
           "ошибку"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Оператор in проверяет вхождение подстроки."
       },
       {
         "type": "choice",
         "question": "Чем отличается == от is?",
         "options": [
-          "ничем",
+          "== сравнивает значения, is — объекты",
           "== для чисел, is для строк",
-          "== сравнивает значения, is — объекты"
+          "ничем"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "== сравнивает значения, is проверяет, один ли это объект в памяти."
       },
       {
@@ -2519,11 +2519,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Чему равно True or False?",
         "options": [
-          "True",
           "False",
-          "ошибка"
+          "ошибка",
+          "True"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "or возвращает True, если хотя бы одна часть истинна."
       },
       {
@@ -2541,11 +2541,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что выведет print(5 > 3 and 2 < 4)?",
         "options": [
-          "True",
+          "False",
           "ошибку",
-          "False"
+          "True"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Оба условия истинны: 5>3 и 2<4, значит and даёт True."
       }
     ],
@@ -2656,12 +2656,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что делает оператор break в цикле?",
       "options": [
-        "Пауза в цикле",
-        "Пропускает итерацию",
         "Перезапускает цикл",
-        "Завершает цикл"
+        "Пауза в цикле",
+        "Завершает цикл",
+        "Пропускает итерацию"
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 2,
       "explanation": "break немедленно завершает цикл и передаёт управление первой строке после него. Итерацию пропускает continue, а не break."
     },
     "quizzes": [
@@ -2669,12 +2669,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает оператор break в цикле?",
         "options": [
-          "Пауза в цикле",
-          "Пропускает итерацию",
           "Перезапускает цикл",
-          "Завершает цикл"
+          "Пауза в цикле",
+          "Завершает цикл",
+          "Пропускает итерацию"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 2,
         "explanation": "break немедленно завершает цикл и передаёт управление первой строке после него. Итерацию пропускает continue, а не break."
       },
       {
@@ -2682,24 +2682,24 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код (в одну строку)?",
         "code": "n = 3\nwhile n > 0:\n    print(n, end=\" \")\n    n -= 1",
         "options": [
-          "3 3 3",
           "бесконечно",
-          "3 2 1",
-          "1 2 3"
+          "3 3 3",
+          "1 2 3",
+          "3 2 1"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 3,
         "explanation": "Печатает 3, 2, 1; при n=0 условие ложно — выход. n -= 1 обязателен!"
       },
       {
         "type": "choice",
         "question": "Что будет, если забыть n -= 1 внутри while n > 0?",
         "options": [
-          "цикл пройдёт 1 раз",
-          "цикл не запустится",
           "вечный цикл",
-          "NameError"
+          "NameError",
+          "цикл пройдёт 1 раз",
+          "цикл не запустится"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "n не меняется → условие вечно истинно → бесконечный цикл."
       },
       {
@@ -2729,12 +2729,12 @@ export const lessons: Lesson[] = [
         "question": "Сколько раз выполнится тело цикла?",
         "code": "i = 5\nwhile i > 2:\n    i = i - 1",
         "options": [
+          "4",
           "3",
-          "2",
           "бесконечно",
-          "4"
+          "2"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Тело работает при i = 5, 4, 3."
       },
       {
@@ -2742,8 +2742,8 @@ export const lessons: Lesson[] = [
         "question": "Что будет, если условие while никогда не станет ложным?",
         "options": [
           "бесконечный цикл",
-          "цикл выполнится один раз",
-          "ошибка синтаксиса"
+          "ошибка синтаксиса",
+          "цикл выполнится один раз"
         ],
         "correctAnswer": 0,
         "explanation": "Пока условие истинно, цикл не останавливается."
@@ -2752,11 +2752,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Сколько раз выполнится цикл: i=0; while i<3: print(i); i+=1?",
         "options": [
-          "3 раза",
+          "2 раза",
           "бесконечно",
-          "2 раза"
+          "3 раза"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "i принимает значения 0, 1, 2 — три итерации."
       },
       {
@@ -2890,8 +2890,8 @@ export const lessons: Lesson[] = [
       "question": "Что делает break?",
       "options": [
         "пропускает текущий шаг",
-        "останавливает программу",
         "перезапускает цикл",
+        "останавливает программу",
         "немедленно выходит из цикла"
       ],
       "correctAnswer": 3,
@@ -2903,8 +2903,8 @@ export const lessons: Lesson[] = [
         "question": "Что делает break?",
         "options": [
           "пропускает текущий шаг",
-          "останавливает программу",
           "перезапускает цикл",
+          "останавливает программу",
           "немедленно выходит из цикла"
         ],
         "correctAnswer": 3,
@@ -2915,11 +2915,11 @@ export const lessons: Lesson[] = [
         "question": "Чем continue отличается от break?",
         "options": [
           "continue выходит из цикла",
+          "continue пропускает остаток шага и продолжает цикл, break выходит совсем",
           "это синонимы",
-          "continue работает только в while",
-          "continue пропускает остаток шага и продолжает цикл, break выходит совсем"
+          "continue работает только в while"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 1,
         "explanation": "Именно так."
       },
       {
@@ -2949,10 +2949,10 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "for i in range(1, 10):\n    if i % 2 == 0:\n        continue\n    if i > 7:\n        break\n    print(i, end=\" \")",
         "options": [
-          "1 3 5",
           "1 2 3 4 5 6 7",
+          "1 3 5 7 9",
           "1 3 5 7",
-          "1 3 5 7 9"
+          "1 3 5"
         ],
         "correctAnswer": 2,
         "explanation": "Чётные пропущены, при i=9 — break. Итог: 1 3 5 7."
@@ -3093,12 +3093,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт list(range(1, 10, 3))?",
       "options": [
-        "[3, 6, 9]",
         "[1, 4, 7]",
-        "[1, 4, 7, 10]",
-        "[1, 3, 6, 9]"
+        "[3, 6, 9]",
+        "[1, 3, 6, 9]",
+        "[1, 4, 7, 10]"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 0,
       "explanation": "range(1, 10, 3) начинается с 1, не доходит до 10 и прибавляет шаг 3: получаются 1, 4, 7. Функция list() превращает этот диапазон в список [1, 4, 7]."
     },
     "quizzes": [
@@ -3106,12 +3106,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт list(range(1, 10, 3))?",
         "options": [
-          "[3, 6, 9]",
           "[1, 4, 7]",
-          "[1, 4, 7, 10]",
-          "[1, 3, 6, 9]"
+          "[3, 6, 9]",
+          "[1, 3, 6, 9]",
+          "[1, 4, 7, 10]"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "range(1, 10, 3) начинается с 1, не доходит до 10 и прибавляет шаг 3: получаются 1, 4, 7. Функция list() превращает этот диапазон в список [1, 4, 7]."
       },
       {
@@ -3141,12 +3141,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Когда выполняется else после цикла for?",
         "options": [
-          "если НЕ было break",
           "всегда",
-          "если был break",
-          "при ошибке"
+          "если НЕ было break",
+          "при ошибке",
+          "если был break"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "else цикла срабатывает, только если цикл дошёл до конца без break."
       },
       {
@@ -3165,12 +3165,12 @@ export const lessons: Lesson[] = [
         "question": "Какие числа выведет цикл?",
         "code": "for i in range(10, 0, -3):\n    print(i)",
         "options": [
+          "10, 9, 8, 7, 6",
           "10, 7, 4",
           "10, 7, 4, 1",
-          "10, 8, 6, 4, 2",
-          "10, 9, 8, 7, 6"
+          "10, 8, 6, 4, 2"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Шаг -3, остановка перед 0."
       },
       {
@@ -3321,12 +3321,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Когда выполняется else после цикла for?",
       "options": [
+        "если НЕ было break",
         "если был break",
         "при ошибке",
-        "если НЕ было break",
         "всегда"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "else цикла срабатывает, только если цикл дошёл до конца без break."
     },
     "quizzes": [
@@ -3334,12 +3334,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Когда выполняется else после цикла for?",
         "options": [
+          "если НЕ было break",
           "если был break",
           "при ошибке",
-          "если НЕ было break",
           "всегда"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "else цикла срабатывает, только если цикл дошёл до конца без break."
       },
       {
@@ -3347,34 +3347,34 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "for i in range(1, 10):\n    if i % 2 == 0:\n        continue\n    if i > 7:\n        break\n    print(i, end=\" \")",
         "options": [
-          "1 3 5",
-          "1 3 5 7",
           "1 2 3 4 5 6 7",
-          "1 3 5 7 9"
+          "1 3 5 7 9",
+          "1 3 5",
+          "1 3 5 7"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "Чётные пропущены (continue), при i=9 — break. Итог: 1 3 5 7."
       },
       {
         "type": "choice",
         "question": "Когда else у цикла НЕ выполнится?",
         "options": [
-          "если сработал break",
+          "если цикл пустой",
           "никогда",
-          "если цикл пустой"
+          "если сработал break"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "else у цикла пропускается при выходе через break."
       },
       {
         "type": "choice",
         "question": "Что делает continue в цикле?",
         "options": [
+          "переходит к следующей итерации",
           "завершает цикл",
-          "пауза в цикле",
-          "переходит к следующей итерации"
+          "пауза в цикле"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "continue пропускает оставшийся код и переходит к следующей итерации."
       },
       {
@@ -3557,12 +3557,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт [1,2,3,4,5][1:4]?",
       "options": [
-        "[2,3,4]",
         "[1,2,3,4]",
-        "[1,2,3]",
-        "[2,3,4,5]"
+        "[2,3,4,5]",
+        "[2,3,4]",
+        "[1,2,3]"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 2,
       "explanation": "Срез [1:4] включает элемент с индексом 1 и не включает элемент с индексом 4: для [1, 2, 3, 4, 5] это [2, 3, 4]."
     },
     "quizzes": [
@@ -3570,12 +3570,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт [1,2,3,4,5][1:4]?",
         "options": [
-          "[2,3,4]",
           "[1,2,3,4]",
-          "[1,2,3]",
-          "[2,3,4,5]"
+          "[2,3,4,5]",
+          "[2,3,4]",
+          "[1,2,3]"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Срез [1:4] включает элемент с индексом 1 и не включает элемент с индексом 4: для [1, 2, 3, 4, 5] это [2, 3, 4]."
       },
       {
@@ -3583,24 +3583,24 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "a = [5, 2, 8]\na.sort()\nprint(a[0], a[-1])",
         "options": [
-          "8 2",
-          "2 8",
           "5 8",
-          "1 8"
+          "1 8",
+          "8 2",
+          "2 8"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "Отсортировано [2, 5, 8]: a[0]=2, a[-1]=8."
       },
       {
         "type": "choice",
         "question": "Что вернёт [1, 2].append(3)?",
         "options": [
-          "[1, 2]",
           "None",
+          "[3]",
           "[1, 2, 3]",
-          "[3]"
+          "[1, 2]"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "append возвращает None! Метод меняет сам список."
       },
       {
@@ -3609,11 +3609,11 @@ export const lessons: Lesson[] = [
         "code": "a = [1, 2, 3]\nprint(a[3])",
         "options": [
           "0",
+          "IndexError — ошибка",
           "None",
-          "3",
-          "IndexError — ошибка"
+          "3"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 1,
         "explanation": "Индекса 3 нет: допустимы 0, 1, 2."
       },
       {
@@ -3632,12 +3632,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "lst = ['а']\nlst.append('б')\nprint(lst)",
         "options": [
-          "['б', 'а']",
-          "['а']",
           "['а', 'б']",
+          "['а']",
+          "['б', 'а']",
           "['аб']"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "append добавляет в конец."
       },
       {
@@ -3655,8 +3655,8 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как добавить элемент в конец списка?",
         "options": [
-          "list.push(x)",
           "list.add(x)",
+          "list.push(x)",
           "list.append(x)"
         ],
         "correctAnswer": 2,
@@ -3667,8 +3667,8 @@ export const lessons: Lesson[] = [
         "question": "Что выведет print([1,2,3][1])?",
         "options": [
           "2",
-          "1",
-          "3"
+          "3",
+          "1"
         ],
         "correctAnswer": 0,
         "explanation": "Индексация с нуля: [0]=1, [1]=2, [2]=3."
@@ -3688,11 +3688,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает метод sort()?",
         "options": [
+          "переворачивает список",
           "сортирует на месте",
-          "создаёт новый список",
-          "переворачивает список"
+          "создаёт новый список"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "sort() сортирует список на месте, изменяя исходный."
       },
       {
@@ -3710,11 +3710,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт [3,1,2].count(1)?",
         "options": [
-          "1",
           "2",
-          "0"
+          "0",
+          "1"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "count() считает количество вхождений элемента: 1 встречается один раз."
       }
     ],
@@ -3815,9 +3815,9 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какой результат у {1,2,3} & {2,3,4}?",
       "options": [
+        "{1,2,3,4}",
         "{1,4}",
         "{}",
-        "{1,2,3,4}",
         "{2,3}"
       ],
       "correctAnswer": 3,
@@ -3828,9 +3828,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой результат у {1,2,3} & {2,3,4}?",
         "options": [
+          "{1,2,3,4}",
           "{1,4}",
           "{}",
-          "{1,2,3,4}",
           "{2,3}"
         ],
         "correctAnswer": 3,
@@ -3840,12 +3840,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Чем кортеж отличается от списка?",
         "options": [
-          "ничем",
           "в кортеже только числа",
+          "кортеж нельзя изменять после создания",
           "кортеж всегда длиннее",
-          "кортеж нельзя изменять после создания"
+          "ничем"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 1,
         "explanation": "Кортеж неизменяем: без append и присваивания по индексу."
       },
       {
@@ -3864,12 +3864,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "t = (5,)\nprint(len(t))",
         "options": [
+          "0",
           "5",
           "1",
-          "ошибка",
-          "0"
+          "ошибка"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Запятая делает кортеж из одного элемента."
       },
       {
@@ -3888,12 +3888,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "x, y = divmod(7, 2)\nprint(y)",
         "options": [
+          "2",
           "3",
-          "1",
           "3.5",
-          "2"
+          "1"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "divmod вернёт пару (3, 1): y — остаток."
       }
     ],
@@ -4005,12 +4005,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что произойдёт при обращении к несуществующему ключу через dict['key']?",
       "options": [
-        "Вызовет ошибку KeyError",
         "Создаст ключ",
+        "Вызовет ошибку KeyError",
         "Вернёт None",
         "Вернёт 0"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "Обращение dict['key'] требует, чтобы ключ существовал: иначе Python выбрасывает KeyError. Если ключа может не быть, используют dict.get('key') — он вернёт None или значение по умолчанию."
     },
     "quizzes": [
@@ -4018,12 +4018,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что произойдёт при обращении к несуществующему ключу через dict['key']?",
         "options": [
-          "Вызовет ошибку KeyError",
           "Создаст ключ",
+          "Вызовет ошибку KeyError",
           "Вернёт None",
           "Вернёт 0"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Обращение dict['key'] требует, чтобы ключ существовал: иначе Python выбрасывает KeyError. Если ключа может не быть, используют dict.get('key') — он вернёт None или значение по умолчанию."
       },
       {
@@ -4031,12 +4031,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))",
         "options": [
-          "None",
-          "KeyError",
+          "0",
           "b",
-          "0"
+          "KeyError",
+          "None"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 0,
         "explanation": "Ключа «b» нет → get вернул 0 вместо ошибки. d[\"b\"] упал бы с KeyError."
       },
       {
@@ -4075,23 +4075,23 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Почему словари быстрые?",
         "options": [
-          "Python находит ключ мгновенно, не перебирая все пары",
+          "они сжаты",
           "ключи всегда короткие",
-          "это магия",
-          "они сжаты"
+          "Python находит ключ мгновенно, не перебирая все пары",
+          "это магия"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Поэтому доступ по ключу одинаково быстрый и в маленьком, и в огромном словаре."
       },
       {
         "type": "choice",
         "question": "Что вернёт d.get(\"x\", 0), если ключа \"x\" нет в словаре?",
         "options": [
-          "None",
           "ошибку",
-          "0"
+          "0",
+          "None"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "get() возвращает значение по умолчанию, если ключа нет."
       },
       {
@@ -4099,8 +4099,8 @@ export const lessons: Lesson[] = [
         "question": "Что произойдёт при d[\"x\"], если ключа \"x\" нет?",
         "options": [
           "KeyError",
-          "вернёт 0",
-          "вернёт None"
+          "вернёт None",
+          "вернёт 0"
         ],
         "correctAnswer": 0,
         "explanation": "Обращение к несуществующему ключу вызывает KeyError."
@@ -4109,11 +4109,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как проверить наличие ключа в словаре?",
         "options": [
+          "dict.has(key)",
           "dict.contains(key)",
-          "key in dict",
-          "dict.has(key)"
+          "key in dict"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Оператор in проверяет наличие ключа в словаре."
       }
     ],
@@ -4207,11 +4207,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт len(set(\"aabbc\"))?",
       "options": [
-        "3",
         "1",
+        "3",
         "5"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "set оставляет только уникальные символы: a, b, c."
     },
     "quizzes": [
@@ -4219,22 +4219,22 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт len(set(\"aabbc\"))?",
         "options": [
-          "3",
           "1",
+          "3",
           "5"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "set оставляет только уникальные символы: a, b, c."
       },
       {
         "type": "choice",
         "question": "Что вернёт {1,2,3} & {2,3,4}?",
         "options": [
-          "{1,4}",
           "{2,3}",
-          "{1,2,3,4}"
+          "{1,2,3,4}",
+          "{1,4}"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "& — пересечение множеств: общие элементы 2 и 3."
       },
       {
@@ -4348,9 +4348,9 @@ export const lessons: Lesson[] = [
       "question": "Что выведет код?",
       "code": "print([x * 2 for x in [1, 2, 3]])",
       "options": [
-        "[1, 2, 3]",
-        "ошибку",
         "[1, 4, 9]",
+        "ошибку",
+        "[1, 2, 3]",
         "[2, 4, 6]"
       ],
       "correctAnswer": 3,
@@ -4362,9 +4362,9 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print([x * 2 for x in [1, 2, 3]])",
         "options": [
-          "[1, 2, 3]",
-          "ошибку",
           "[1, 4, 9]",
+          "ошибку",
+          "[1, 2, 3]",
           "[2, 4, 6]"
         ],
         "correctAnswer": 3,
@@ -4385,12 +4385,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает условие if в конце генератора?",
         "options": [
-          "задаёт шаг",
-          "завершает цикл",
+          "меняет тип",
           "фильтрует элементы",
-          "меняет тип"
+          "завершает цикл",
+          "задаёт шаг"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "Оставляет только те, для которых условие истинно."
       },
       {
@@ -4409,12 +4409,12 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "print([x + 1 for x in range(2, 5)])",
         "options": [
+          "[3, 4, 5]",
           "[2, 3, 4]",
           "[3, 4]",
-          "[2, 3, 4, 5]",
-          "[3, 4, 5]"
+          "[2, 3, 4, 5]"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 0,
         "explanation": "range(2, 5) — это 2, 3, 4; плюс один."
       }
     ],
@@ -4543,12 +4543,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какое ключевое слово используется для возврата значения из функции?",
       "options": [
-        "return",
         "give",
+        "return",
         "send",
         "output"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "Оператор return возвращает значение из функции и сразу завершает её выполнение. Ключевых слов give, send и output в Python нет."
     },
     "quizzes": [
@@ -4556,12 +4556,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какое ключевое слово используется для возврата значения из функции?",
         "options": [
-          "return",
           "give",
+          "return",
           "send",
           "output"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Оператор return возвращает значение из функции и сразу завершает её выполнение. Ключевых слов give, send и output в Python нет."
       },
       {
@@ -4581,10 +4581,10 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт функция без return?",
         "options": [
+          "0",
           "ошибку",
-          "пустую строку",
           "None",
-          "0"
+          "пустую строку"
         ],
         "correctAnswer": 2,
         "explanation": "None — «ничего». Проверяют: result is None."
@@ -4605,35 +4605,35 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "def f():\n    print(5)\nx = f()\nprint(x)",
         "options": [
-          "5, затем None",
-          "5, затем 5",
+          "None, затем 5",
           "ошибку",
-          "None, затем 5"
+          "5, затем 5",
+          "5, затем None"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "f печатает 5, но не возвращает — x получит None."
       },
       {
         "type": "choice",
         "question": "Чем параметр отличается от аргумента?",
         "options": [
-          "параметр — то, что возвращается",
           "параметр — имя в описании функции, аргумент — конкретное значение при вызове",
+          "аргумент — только строки",
           "это одно и то же",
-          "аргумент — только строки"
+          "параметр — то, что возвращается"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "Так принято называть."
       },
       {
         "type": "choice",
         "question": "Что делает return?",
         "options": [
+          "печатает значение",
           "повторяет функцию",
-          "возвращает значение из функции",
-          "печатает значение"
+          "возвращает значение из функции"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "return отдаёт результат туда, где функция вызвана."
       },
       {
@@ -4831,9 +4831,9 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что собирает *args в функции?",
       "options": [
-        "Список",
-        "Множество",
         "Словарь",
+        "Множество",
+        "Список",
         "Кортеж"
       ],
       "correctAnswer": 3,
@@ -4844,9 +4844,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что собирает *args в функции?",
         "options": [
-          "Список",
-          "Множество",
           "Словарь",
+          "Множество",
+          "Список",
           "Кортеж"
         ],
         "correctAnswer": 3,
@@ -4869,12 +4869,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что соберёт *args внутри функции?",
         "options": [
-          "ничего",
-          "кортеж позиционных аргументов",
+          "словарь именованных",
           "список строк",
-          "словарь именованных"
+          "кортеж позиционных аргументов",
+          "ничего"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Лишние позиционные аргументы попадают в кортеж."
       },
       {
@@ -4893,9 +4893,9 @@ export const lessons: Lesson[] = [
         "question": "Что соберёт **kwargs?",
         "options": [
           "словарь именованных аргументов",
+          "строку",
           "генератор",
-          "кортеж чисел",
-          "строку"
+          "кортеж чисел"
         ],
         "correctAnswer": 0,
         "explanation": "Имя=значение превращается в пару ключ→значение."
@@ -4904,34 +4904,34 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой порядок параметров верен?",
         "options": [
-          "обычные, потом *args, потом **kwargs",
           "*args, потом обычные, потом **kwargs",
+          "в любом порядке",
           "**kwargs всегда первым",
-          "в любом порядке"
+          "обычные, потом *args, потом **kwargs"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "Именно такой порядок требует Python."
       },
       {
         "type": "choice",
         "question": "Что выведет print(power(5)) при def power(x, n=2)?",
         "options": [
-          "10",
+          "25",
           "5",
-          "25"
+          "10"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "n по умолчанию равен 2, значит 5 ** 2."
       },
       {
         "type": "choice",
         "question": "Можно ли вызвать функцию greet(name, punct=\"!\") как greet(\"Аня\")?",
         "options": [
+          "да, punct будет None",
           "нет, ошибка",
-          "да, punct будет \"!\"",
-          "да, punct будет None"
+          "да, punct будет \"!\""
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Параметры по умолчанию используются, если аргумент не передан."
       },
       {
@@ -5143,12 +5143,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что делает функция filter()?",
       "options": [
-        "Объединяет списки",
-        "Применяет функцию к каждому",
         "Сортирует элементы",
-        "Отбирает элементы по условию"
+        "Объединяет списки",
+        "Отбирает элементы по условию",
+        "Применяет функцию к каждому"
       ],
-      "correctAnswer": 3,
+      "correctAnswer": 2,
       "explanation": "filter() отбирает из последовательности элементы, для которых функция-условие вернула True. Преобразует каждый элемент map(), сортирует sorted(), а объединяет последовательности zip()."
     },
     "quizzes": [
@@ -5156,24 +5156,24 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает функция filter()?",
         "options": [
-          "Объединяет списки",
-          "Применяет функцию к каждому",
           "Сортирует элементы",
-          "Отбирает элементы по условию"
+          "Объединяет списки",
+          "Отбирает элементы по условию",
+          "Применяет функцию к каждому"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 2,
         "explanation": "filter() отбирает из последовательности элементы, для которых функция-условие вернула True. Преобразует каждый элемент map(), сортирует sorted(), а объединяет последовательности zip()."
       },
       {
         "type": "choice",
         "question": "lambda — это…",
         "options": [
-          "класс",
-          "модуль",
           "цикл",
-          "функция-выражение без имени (обычно)"
+          "функция-выражение без имени (обычно)",
+          "модуль",
+          "класс"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 1,
         "explanation": "Одно выражение вместо тела с return."
       },
       {
@@ -5191,9 +5191,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что обязательно должно быть у рекурсивной функции?",
         "options": [
-          "цикл for",
-          "print",
           "глобальная переменная",
+          "print",
+          "цикл for",
           "условие выхода (база рекурсии)"
         ],
         "correctAnswer": 3,
@@ -5215,23 +5215,23 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "words = ['бб', 'а']\nwords.sort(key=lambda w: len(w))\nprint(words[0])",
         "options": [
-          "['а', 'бб']",
+          "а",
           "бб",
           "ошибку",
-          "а"
+          "['а', 'бб']"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 0,
         "explanation": "После сортировки первым — самое короткое."
       },
       {
         "type": "choice",
         "question": "Что делает срез s[::-1]?",
         "options": [
-          "копирует строку",
           "переворачивает строку",
+          "копирует строку",
           "удаляет первый символ"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "Шаг -1 идёт по строке в обратном порядке."
       },
       {
@@ -5239,54 +5239,54 @@ export const lessons: Lesson[] = [
         "question": "Можно ли использовать цикл внутри функции?",
         "options": [
           "нет",
-          "только while",
-          "да"
+          "да",
+          "только while"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "Внутри функции можно использовать любые конструкции: циклы, условия и т.д."
       },
       {
         "type": "choice",
         "question": "Что вернёт \"hello\"[1:3]?",
         "options": [
-          "\"el\"",
+          "\"ell\"",
           "\"hel\"",
-          "\"ell\""
+          "\"el\""
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Срез с 1 по 3 (не включая): символы на позициях 1 и 2 — \"el\"."
       },
       {
         "type": "choice",
         "question": "Что обязательно нужно для завершения рекурсии?",
         "options": [
+          "базовый случай с готовым ответом",
           "ключевое слово global",
-          "цикл внутри функции",
-          "базовый случай с готовым ответом"
+          "цикл внутри функции"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "Без базового случая функция вызывает себя бесконечно."
       },
       {
         "type": "choice",
         "question": "Что произойдёт без базового случая?",
         "options": [
-          "бесконечная рекурсия и RecursionError",
+          "функция вернёт 0",
           "ничего страшного",
-          "функция вернёт 0"
+          "бесконечная рекурсия и RecursionError"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Вызовы копятся, пока не упрутся в лимит глубины Python."
       },
       {
         "type": "choice",
         "question": "Что такое рекурсивный шаг?",
         "options": [
-          "возврат значения",
           "выход из функции",
-          "вызов той же функции с меньшим аргументом"
+          "вызов той же функции с меньшим аргументом",
+          "возврат значения"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "Рекурсивный шаг — вызов функции с изменённым аргументом, приближающим к базовому случаю."
       }
     ],
@@ -5746,10 +5746,10 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какой режим файла перезаписывает его содержимое?",
       "options": [
-        "r+",
+        "r",
         "a",
         "w",
-        "r"
+        "r+"
       ],
       "correctAnswer": 2,
       "explanation": "Режим 'w' открывает файл на запись и сразу очищает его содержимое, если файл уже существовал. Режим 'a' дописывает данные в конец, а 'r' и 'r+' открывают файл без очистки."
@@ -5759,10 +5759,10 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой режим файла перезаписывает его содержимое?",
         "options": [
-          "r+",
+          "r",
           "a",
           "w",
-          "r"
+          "r+"
         ],
         "correctAnswer": 2,
         "explanation": "Режим 'w' открывает файл на запись и сразу очищает его содержимое, если файл уже существовал. Режим 'a' дописывает данные в конец, а 'r' и 'r+' открывают файл без очистки."
@@ -5772,8 +5772,8 @@ export const lessons: Lesson[] = [
         "question": "В чём преимущество with open(...) as f:",
         "options": [
           "файл закрывается автоматически",
-          "файл работает быстрее",
-          "нельзя писать в файл"
+          "нельзя писать в файл",
+          "файл работает быстрее"
         ],
         "correctAnswer": 0,
         "explanation": "with гарантирует, что файл закроется, даже если в блоке будет ошибка."
@@ -5782,11 +5782,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает режим \"a\" при открытии файла?",
         "options": [
-          "дописывает в конец",
           "читает файл",
+          "дописывает в конец",
           "перезаписывает файл"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "\"a\" (append) дописывает данные в конец файла."
       },
       {
@@ -5794,10 +5794,10 @@ export const lessons: Lesson[] = [
         "question": "Что вернёт f.read()?",
         "options": [
           "одну строку",
-          "всё содержимое файла",
-          "список строк"
+          "список строк",
+          "всё содержимое файла"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "read() читает всё содержимое файла как одну строку."
       }
     ],
@@ -5911,9 +5911,9 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какой способ импорта считается лучшим для читаемости?",
       "options": [
-        "from module import *",
         "import *",
         "import module",
+        "from module import *",
         "from module import func"
       ],
       "correctAnswer": 3,
@@ -5924,9 +5924,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой способ импорта считается лучшим для читаемости?",
         "options": [
-          "from module import *",
           "import *",
           "import module",
+          "from module import *",
           "from module import func"
         ],
         "correctAnswer": 3,
@@ -5937,12 +5937,12 @@ export const lessons: Lesson[] = [
         "question": "Что напечатает код?",
         "code": "import math\nprint(math.sqrt(25))",
         "options": [
-          "25",
           "5",
           "5.0",
+          "25",
           "ошибку"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "sqrt возвращает float."
       },
       {
@@ -5960,12 +5960,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как получить число π из модуля math?",
         "options": [
-          "math.pi()",
           "math.pi",
+          "math.pi()",
           "pi",
           "math.PI"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "pi — константа модуля, без скобок. Запись math.pi() пытается вызвать число, а pi и math.PI не определены."
       },
       {
@@ -5983,12 +5983,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Зачем нужна строка import math?",
         "options": [
-          "чтобы объявить переменную",
-          "чтобы подключить модуль и получить доступ к его командам",
           "чтобы вывести текст",
-          "чтобы ускорить программу"
+          "чтобы объявить переменную",
+          "чтобы ускорить программу",
+          "чтобы подключить модуль и получить доступ к его командам"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 3,
         "explanation": "Без import имена модуля недоступны."
       }
     ],
@@ -6127,8 +6127,8 @@ export const lessons: Lesson[] = [
       "question": "Какой блок выполнится ВСЕГДА, независимо от наличия ошибок?",
       "options": [
         "finally",
-        "else",
         "except",
+        "else",
         "try"
       ],
       "correctAnswer": 0,
@@ -6140,8 +6140,8 @@ export const lessons: Lesson[] = [
         "question": "Какой блок выполнится ВСЕГДА, независимо от наличия ошибок?",
         "options": [
           "finally",
-          "else",
           "except",
+          "else",
           "try"
         ],
         "correctAnswer": 0,
@@ -6151,12 +6151,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает блок except?",
         "options": [
-          "ускоряет код",
-          "останавливает программу навсегда",
           "исправляет синтаксис",
-          "перехватывает ошибку и позволяет программе продолжить работу"
+          "перехватывает ошибку и позволяет программе продолжить работу",
+          "останавливает программу навсегда",
+          "ускоряет код"
         ],
-        "correctAnswer": 3,
+        "correctAnswer": 1,
         "explanation": "Именно его смысл."
       },
       {
@@ -6174,12 +6174,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какая ошибка возникнет при int(\"привет\")?",
         "options": [
-          "ValueError",
-          "NameError",
           "KeyError",
+          "NameError",
+          "ValueError",
           "TypeError"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Тип подходит (строка), значение — нет."
       },
       {
@@ -6187,35 +6187,35 @@ export const lessons: Lesson[] = [
         "question": "Что выведет код?",
         "code": "try:\n    print(1 / 0)\nexcept ZeroDivisionError:\n    print('ловим')\nprint('после')",
         "options": [
-          "ловим, затем после",
-          "программа упадёт",
+          "после, затем ловим",
           "только ловим",
-          "после, затем ловим"
+          "программа упадёт",
+          "ловим, затем после"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "После except программа продолжается."
       },
       {
         "type": "choice",
         "question": "Зачем нужен finally?",
         "options": [
-          "выполняется всегда — с ошибкой или без",
-          "выполняется только при ошибке",
           "заменяет except",
-          "не выполняется никогда"
+          "выполняется всегда — с ошибкой или без",
+          "не выполняется никогда",
+          "выполняется только при ошибке"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Например, чтобы закрыть файл."
       },
       {
         "type": "choice",
         "question": "Когда выполняется блок finally?",
         "options": [
+          "только если try прошёл без ошибок",
           "только если была ошибка",
-          "всегда",
-          "только если try прошёл без ошибок"
+          "всегда"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "finally выполняется независимо от того, было исключение или нет."
       },
       {
@@ -6234,10 +6234,10 @@ export const lessons: Lesson[] = [
         "question": "Какая ошибка возникнет при int(\"abc\")?",
         "options": [
           "SyntaxError",
-          "TypeError",
-          "ValueError"
+          "ValueError",
+          "TypeError"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "ValueError — невозможно преобразовать строку \"abc\" в число."
       }
     ],
@@ -6354,8 +6354,8 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что делает raise ValueError(\"ошибка\")?",
       "options": [
-        "печатает ошибку",
         "возвращает None",
+        "печатает ошибку",
         "бросает исключение, которое нужно ловить"
       ],
       "correctAnswer": 2,
@@ -6366,8 +6366,8 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает raise ValueError(\"ошибка\")?",
         "options": [
-          "печатает ошибку",
           "возвращает None",
+          "печатает ошибку",
           "бросает исключение, которое нужно ловить"
         ],
         "correctAnswer": 2,
@@ -6378,8 +6378,8 @@ export const lessons: Lesson[] = [
         "question": "Как создать свой класс исключения?",
         "options": [
           "class MyErr(Exception): pass",
-          "def MyErr(): pass",
-          "error MyErr"
+          "error MyErr",
+          "def MyErr(): pass"
         ],
         "correctAnswer": 0,
         "explanation": "Свой класс исключения наследуется от Exception."
@@ -6388,9 +6388,9 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает except ValueError as e?",
         "options": [
-          "печать ошибки",
+          "игнорирует ошибку",
           "сохраняет объект ошибки в переменную e",
-          "игнорирует ошибку"
+          "печать ошибки"
         ],
         "correctAnswer": 1,
         "explanation": "as e сохраняет объект исключения для доступа к сообщению."
@@ -6497,11 +6497,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что такое self в методе класса?",
       "options": [
-        "ссылка на конкретный объект",
         "глобальная переменная",
-        "ссылка на класс"
+        "ссылка на класс",
+        "ссылка на конкретный объект"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 2,
       "explanation": "self указывает на тот объект, для которого метод вызван."
     },
     "quizzes": [
@@ -6509,11 +6509,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что такое self в методе класса?",
         "options": [
-          "ссылка на конкретный объект",
           "глобальная переменная",
-          "ссылка на класс"
+          "ссылка на класс",
+          "ссылка на конкретный объект"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "self указывает на тот объект, для которого метод вызван."
       },
       {
@@ -6531,11 +6531,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как создать объект класса Agent?",
         "options": [
-          "new Agent()",
+          "Agent()",
           "create Agent()",
-          "Agent()"
+          "new Agent()"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "Объект создаётся вызовом класса как функции: Agent()."
       }
     ],
@@ -6632,11 +6632,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что делает super().__init__(...)?",
       "options": [
+        "вызывает __init__ родителя",
         "возвращает родителя",
-        "создаёт новый класс",
-        "вызывает __init__ родителя"
+        "создаёт новый класс"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "super() позволяет дочернему классу использовать логику инициализации родителя."
     },
     "quizzes": [
@@ -6644,11 +6644,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает super().__init__(...)?",
         "options": [
+          "вызывает __init__ родителя",
           "возвращает родителя",
-          "создаёт новый класс",
-          "вызывает __init__ родителя"
+          "создаёт новый класс"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "super() позволяет дочернему классу использовать логику инициализации родителя."
       },
       {
@@ -6666,11 +6666,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Можно ли переопределить метод родителя в дочернем классе?",
         "options": [
-          "да",
           "только __init__",
-          "нет"
+          "нет",
+          "да"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 2,
         "explanation": "Дочерний класс может переопределять любые методы родителя."
       }
     ],
@@ -6767,11 +6767,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какой магический метод вызывается при print(объект)?",
       "options": [
-        "__repr__",
         "__str__",
-        "__print__"
+        "__print__",
+        "__repr__"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 0,
       "explanation": "print() использует __str__ для превращения объекта в строку."
     },
     "quizzes": [
@@ -6779,30 +6779,30 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой магический метод вызывается при print(объект)?",
         "options": [
-          "__repr__",
           "__str__",
-          "__print__"
+          "__print__",
+          "__repr__"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 0,
         "explanation": "print() использует __str__ для превращения объекта в строку."
       },
       {
         "type": "choice",
         "question": "Какой метод вызывается при len(объект)?",
         "options": [
-          "__len__",
           "__size__",
+          "__len__",
           "__count__"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "__len__ определяет поведение функции len() для объекта."
       },
       {
         "type": "choice",
         "question": "Какой метод позволяет использовать оператор + для объектов?",
         "options": [
-          "__sum__",
           "__plus__",
+          "__sum__",
           "__add__"
         ],
         "correctAnswer": 2,
@@ -6902,11 +6902,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что вернёт random.randint(1, 1)?",
       "options": [
+        "ошибку",
         "случайное число",
-        "всегда 1",
-        "ошибку"
+        "всегда 1"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 2,
       "explanation": "Если диапазон 1..1, выбор единственный — 1."
     },
     "quizzes": [
@@ -6914,33 +6914,33 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что вернёт random.randint(1, 1)?",
         "options": [
+          "ошибку",
           "случайное число",
-          "всегда 1",
-          "ошибку"
+          "всегда 1"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Если диапазон 1..1, выбор единственный — 1."
       },
       {
         "type": "choice",
         "question": "Что делает math.sqrt(16)?",
         "options": [
-          "8",
           "256",
-          "4"
+          "4",
+          "8"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "sqrt() вычисляет квадратный корень: √16 = 4."
       },
       {
         "type": "choice",
         "question": "Как выбрать случайный элемент из списка?",
         "options": [
+          "random.choice(list)",
           "random.pick(list)",
-          "random.get(list)",
-          "random.choice(list)"
+          "random.get(list)"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "random.choice() возвращает случайный элемент последовательности."
       }
     ],
@@ -7062,11 +7062,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что возвращает timedelta(days=5)?",
       "options": [
+        "объект «5 дней», который можно прибавлять к дате",
         "текущую дату + 5",
-        "число 5",
-        "объект «5 дней», который можно прибавлять к дате"
+        "число 5"
       ],
-      "correctAnswer": 2,
+      "correctAnswer": 0,
       "explanation": "timedelta — это промежуток времени, не конкретная дата."
     },
     "quizzes": [
@@ -7074,19 +7074,19 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что возвращает timedelta(days=5)?",
         "options": [
+          "объект «5 дней», который можно прибавлять к дате",
           "текущую дату + 5",
-          "число 5",
-          "объект «5 дней», который можно прибавлять к дате"
+          "число 5"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "timedelta — это промежуток времени, не конкретная дата."
       },
       {
         "type": "choice",
         "question": "Что возвращает datetime.now()?",
         "options": [
-          "строку с датой",
           "число секунд",
+          "строку с датой",
           "объект текущей даты и времени"
         ],
         "correctAnswer": 2,
@@ -7221,11 +7221,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что делает декоратор @cache?",
       "options": [
+        "запрещает вызывать функцию дважды",
         "запоминает результаты вызовов с теми же аргументами",
-        "сбрасывает кэш после каждого вызова",
-        "запрещает вызывать функцию дважды"
+        "сбрасывает кэш после каждого вызова"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "Кэш хранит пары «аргументы → результат» и при повторе отдаёт готовый ответ."
     },
     "quizzes": [
@@ -7233,11 +7233,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что делает декоратор @cache?",
         "options": [
+          "запрещает вызывать функцию дважды",
           "запоминает результаты вызовов с теми же аргументами",
-          "сбрасывает кэш после каждого вызова",
-          "запрещает вызывать функцию дважды"
+          "сбрасывает кэш после каждого вызова"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "Кэш хранит пары «аргументы → результат» и при повторе отдаёт готовый ответ."
       },
       {
@@ -7256,8 +7256,8 @@ export const lessons: Lesson[] = [
         "question": "Что делает functools.partial?",
         "options": [
           "замораживает часть аргументов",
-          "делает функцию частичной",
-          "удаляет часть аргументов"
+          "удаляет часть аргументов",
+          "делает функцию частичной"
         ],
         "correctAnswer": 0,
         "explanation": "partial() создаёт новую функцию с зафиксированными аргументами."
@@ -7448,11 +7448,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Какой модуль даёт точную десятичную арифметику без ошибок float?",
       "options": [
+        "math",
         "random",
-        "decimal",
-        "math"
+        "decimal"
       ],
-      "correctAnswer": 1,
+      "correctAnswer": 2,
       "explanation": "Decimal хранит числа точно, в отличие от двоичного float."
     },
     "quizzes": [
@@ -7460,33 +7460,33 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Какой модуль даёт точную десятичную арифметику без ошибок float?",
         "options": [
+          "math",
           "random",
-          "decimal",
-          "math"
+          "decimal"
         ],
-        "correctAnswer": 1,
+        "correctAnswer": 2,
         "explanation": "Decimal хранит числа точно, в отличие от двоичного float."
       },
       {
         "type": "choice",
         "question": "Какую ошибку вызывает слишком глубокая рекурсия?",
         "options": [
-          "SyntaxError",
+          "RecursionError",
           "MemoryError",
-          "RecursionError"
+          "SyntaxError"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 0,
         "explanation": "При превышении лимита глубины Python бросает RecursionError."
       },
       {
         "type": "choice",
         "question": "Что делает sys.setrecursionlimit(n)?",
         "options": [
-          "ускоряет рекурсию",
           "запрещает рекурсию",
-          "устанавливает лимит глубины рекурсии"
+          "устанавливает лимит глубины рекурсии",
+          "ускоряет рекурсию"
         ],
-        "correctAnswer": 2,
+        "correctAnswer": 1,
         "explanation": "setrecursionlimit() изменяет максимальную глубину рекурсии."
       }
     ],
@@ -7631,11 +7631,11 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Как отформатировать число 4.5 с двумя знаками после точки в f-строке?",
       "options": [
-        "f\"{4.5:.2f}\"",
         "f\"{4.5:2}\"",
+        "f\"{4.5:.2f}\"",
         "round(4.5, 2)"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "explanation": "В f-строке :.2f даёт формат float с двумя знаками после точки."
     },
     "quizzes": [
@@ -7643,11 +7643,11 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Как отформатировать число 4.5 с двумя знаками после точки в f-строке?",
         "options": [
-          "f\"{4.5:.2f}\"",
           "f\"{4.5:2}\"",
+          "f\"{4.5:.2f}\"",
           "round(4.5, 2)"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 1,
         "explanation": "В f-строке :.2f даёт формат float с двумя знаками после точки."
       }
     ],
@@ -7706,12 +7706,12 @@ export const lessons: Lesson[] = [
       "type": "choice",
       "question": "Что нужно обязательно отметить при установке Python на Windows?",
       "options": [
-        "Add Python to PATH",
         "Download debug binaries",
         "Install pip",
-        "Install for all users"
+        "Install for all users",
+        "Add Python to PATH"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 3,
       "explanation": "Без галочки «Add Python to PATH» команда python не будет находиться в командной строке Windows. Отметить её нужно на первом экране установщика, до нажатия «Install Now»."
     },
     "quizzes": [
@@ -7719,12 +7719,12 @@ export const lessons: Lesson[] = [
         "type": "choice",
         "question": "Что нужно обязательно отметить при установке Python на Windows?",
         "options": [
-          "Add Python to PATH",
           "Download debug binaries",
           "Install pip",
-          "Install for all users"
+          "Install for all users",
+          "Add Python to PATH"
         ],
-        "correctAnswer": 0,
+        "correctAnswer": 3,
         "explanation": "Без галочки «Add Python to PATH» команда python не будет находиться в командной строке Windows. Отметить её нужно на первом экране установщика, до нажатия «Install Now»."
       }
     ],

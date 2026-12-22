@@ -1217,7 +1217,7 @@ function quizzesFor(topic) {
   const normalized = uniqueBy(candidates.filter(Boolean), (item) => (
     `${comparable(item.question)}|${(item.code || '').replace(/\s+/g, ' ').trim()}`
   )).slice(0, 16).map((item) => normalizeQuizForTopic(topic, item));
-  return normalized.map((item, index) => shuffleChoice(item, `${topic[0]}|${index}|${item.question}|${item.code || ''}`));
+  return normalized;
 }
 
 function comparable(value) {
@@ -1307,10 +1307,10 @@ const unorderedLessons = topics.map((topic) => {
 });
 
 // Показ и навигация идут по порядку уроков: установка среды — последний урок курса.
-const lessons = [
+const lessons = balanceQuizChoices([
   ...unorderedLessons.filter((lesson) => lesson.sourceId !== 'setup'),
   ...unorderedLessons.filter((lesson) => lesson.sourceId === 'setup'),
-];
+]);
 
 const modules = moduleDefinitions.map((module) => ({
   ...module,
@@ -1347,14 +1347,67 @@ function shuffleWithSeed(items, seed) {
   return result;
 }
 
-function shuffleChoice(item, seedKey) {
-  if (!item || item.type !== 'choice') return item;
-  const order = shuffleWithSeed(item.options.map((_, index) => index), hashString(seedKey));
-  return {
-    ...item,
-    options: order.map((index) => item.options[index]),
-    correctAnswer: order.indexOf(item.correctAnswer),
-  };
+function placeCorrectChoice(item, target, seedKey) {
+  if (!item || item.type !== 'choice' || target < 0 || target >= item.options.length) return item;
+  const correct = item.correctAnswer;
+  const distractors = item.options
+    .map((_, index) => index)
+    .filter((index) => index !== correct)
+    .map((index) => item.options[index]);
+  const order = shuffleWithSeed(distractors.map((_, index) => index), hashString(seedKey));
+  const shuffledDistractors = order.map((index) => distractors[index]);
+  const options = [];
+  let cursor = 0;
+  for (let position = 0; position < item.options.length; position += 1) {
+    options.push(position === target ? item.options[correct] : shuffledDistractors[cursor++]);
+  }
+  return { ...item, options, correctAnswer: target };
+}
+
+// Расставляет правильные ответы по позициям так, чтобы внутри каждого модуля
+// и каждого урока они были распределены равномерно, а не копились на первом варианте.
+function balanceQuizChoices(lessonList) {
+  const moduleUsageBySize = new Map();
+  const moduleUsageTotal = new Map();
+  return lessonList.map((lesson) => {
+    if (!lesson.quizzes || lesson.quizzes.length === 0) return lesson;
+    if (!moduleUsageTotal.has(lesson.moduleId)) moduleUsageTotal.set(lesson.moduleId, [0, 0, 0, 0]);
+    const totalUsage = moduleUsageTotal.get(lesson.moduleId);
+    const lessonUsage = new Map();
+    let previousTarget = -1;
+    const quizzes = lesson.quizzes.map((item, index) => {
+      if (!item || item.type !== 'choice' || !Array.isArray(item.options) || item.options.length < 2) return item;
+      const optionCount = item.options.length;
+      const usageKey = `${lesson.moduleId}|${optionCount}`;
+      if (!moduleUsageBySize.has(usageKey)) moduleUsageBySize.set(usageKey, Array(optionCount).fill(0));
+      if (!lessonUsage.has(optionCount)) lessonUsage.set(optionCount, Array(optionCount).fill(0));
+      const modUsage = moduleUsageBySize.get(usageKey);
+      const lesUsage = lessonUsage.get(optionCount);
+      const seed = hashString(`${lesson.moduleId}|${lesson.id}|${index}|${item.question}|${item.code || ''}`);
+      const random = seededRandom(seed);
+      const tieBreaks = Array.from({ length: optionCount }, () => random());
+      let target = 0;
+      let bestScore = Number.POSITIVE_INFINITY;
+      for (let position = 0; position < optionCount; position += 1) {
+        const score =
+          (modUsage[position] || 0) * 1_000_000 +
+          (totalUsage[position] || 0) * 1_000 +
+          (lesUsage[position] || 0) * 100 +
+          (position === previousTarget ? 10 : 0) +
+          tieBreaks[position] * 5;
+        if (score < bestScore) {
+          bestScore = score;
+          target = position;
+        }
+      }
+      modUsage[target] += 1;
+      totalUsage[target] += 1;
+      lesUsage[target] += 1;
+      previousTarget = target;
+      return placeCorrectChoice(item, target, `${seed}|${target}`);
+    });
+    return { ...lesson, quiz: quizzes[0], quizzes };
+  });
 }
 
 const game = readLiteral(sources.practice, 'const GAME').map((item, index) => {

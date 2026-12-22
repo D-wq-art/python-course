@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bug, CheckCircle2, Gamepad2, RotateCcw, XCircle } from 'lucide-react';
-import { gameQuestions } from '../data/lessons';
+import { gameQuestions, type GameQuestion } from '../data/lessons';
 import { gameMistakeId, type MistakeEntry } from '../lib/progress';
 import { usePageTitle } from '../lib/usePageTitle';
 import { CountUp, ProgressRing, WindowDots } from './ui';
@@ -15,6 +15,31 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+// Каждый раунд заново перемешивает вопросы и варианты так, чтобы правильные
+// ответы равномерно разошлись по всем позициям, а не встали на первый вариант.
+function prepareRound(items: GameQuestion[]): GameQuestion[] {
+  const questions = shuffle(items);
+  const positionBags = new Map<number, number[]>();
+  return questions.map((question) => {
+    const size = question.options.length;
+    if (size < 2) return question;
+    let bag = positionBags.get(size);
+    if (!bag || bag.length === 0) {
+      bag = shuffle(Array.from({ length: size }, (_, index) => index));
+      positionBags.set(size, bag);
+    }
+    const target = bag.pop() as number;
+    const correct = question.correctAnswer;
+    const distractors = shuffle(question.options.filter((_, index) => index !== correct));
+    const options: string[] = [];
+    let cursor = 0;
+    for (let position = 0; position < size; position += 1) {
+      options.push(position === target ? question.options[correct] : distractors[cursor++]);
+    }
+    return { ...question, options, correctAnswer: target };
+  });
+}
+
 interface GamePageProps {
   onMistake?: (mistake: MistakeEntry) => void;
   onResolved?: (mistakeId: string) => void;
@@ -23,7 +48,7 @@ interface GamePageProps {
 export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) {
   usePageTitle('Игра «Найди ошибку»');
   const [round, setRound] = useState(0);
-  const questions = useMemo(() => shuffle(gameQuestions), [round]);
+  const questions = useMemo(() => prepareRound(gameQuestions), [round]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
