@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Bug, CheckCircle2, Gamepad2, RotateCcw, XCircle 
 import { gameQuestions, type GameQuestion } from '../data/lessons';
 import { gameMistakeId, type MistakeEntry } from '../lib/progress';
 import { usePageTitle } from '../lib/usePageTitle';
-import { CountUp, ProgressRing, WindowDots } from './ui';
+import { CountUp, ProgressRing, useFeedbackScroll, WindowDots } from './ui';
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -54,6 +54,7 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const feedbackRef = useFeedbackScroll(checked);
 
   const question = questions[index];
 
@@ -83,8 +84,11 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
   const next = () => {
     if (index + 1 >= questions.length) {
       setFinished(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
+    const round = document.getElementById('game-round');
+    if (round && round.getBoundingClientRect().top < 64) round.scrollIntoView();
     setIndex(index + 1);
     setAnswer(null);
     setChecked(false);
@@ -128,7 +132,7 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
               </p>
               <p className="mt-1 text-sm text-muted">{message}</p>
             </div>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               <button type="button" onClick={restart} className="btn btn-primary">
                 <RotateCcw className="h-4 w-4" />
                 Играть снова
@@ -151,28 +155,29 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink sm:text-4xl">
             Найди ошибку в коде
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
-            Небольшие баги — обычное дело. Ваша задача — заметить их первым.
+          <p className="mt-2 hidden max-w-xl text-[15px] leading-relaxed text-muted sm:block">
+            Прочитайте код и выберите правильный ответ.
           </p>
         </div>
-        <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-line bg-panel px-4 py-3 text-sm sm:self-auto">
+        <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-line bg-panel px-4 py-3 text-sm sm:inline-flex">
           <Bug className="h-4 w-4 text-muted" />
           <span className="text-muted">Счёт</span>
           <span key={score} className="score-bump font-mono font-medium tabular-nums text-ink">{score}</span>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+      <div id="game-round" className="scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-panel">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-panel-2/60 px-5 py-3">
           <span className="inline-flex items-center gap-2 font-mono text-[11px] tabular-nums text-muted">
             <Gamepad2 className="h-4 w-4 text-faint" />
             Вопрос {index + 1} <span className="text-faint">/ {questions.length}</span>
           </span>
+          <span className="font-mono text-xs text-muted sm:hidden">Счёт: {score}</span>
           <span className="hidden font-mono text-[11px] text-faint md:inline">
             ошибки в коде — обычное дело
           </span>
@@ -184,11 +189,11 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
           />
         </div>
 
-        <div key={index} className="question-enter p-5 sm:p-7">
+        <div key={index} className="question-enter p-3.5 sm:p-7">
           <div className="mb-5 overflow-hidden rounded-2xl border border-code-line bg-code">
             <div className="flex items-center justify-between gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
               <div className="flex min-w-0 items-center gap-3">
-                <WindowDots />
+                <span className="hidden sm:block"><WindowDots /></span>
                 <span className="truncate font-mono text-xs text-[#b8cabf]">
                   bug_hunt_{index + 1}.py
                 </span>
@@ -231,7 +236,8 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
                 <button
                   key={optionIndex}
                   type="button"
-                  disabled={checked}
+                    disabled={checked}
+                    aria-pressed={answer === optionIndex}
                   onClick={() => setAnswer(optionIndex)}
                   className={`group flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left text-sm transition-colors disabled:cursor-default sm:p-4 ${optionStyle}`}
                 >
@@ -247,11 +253,11 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
           </div>
 
           {!checked ? (
-            <button type="button" onClick={check} disabled={answer === null} className="btn btn-primary mt-5">
+            <button type="button" onClick={check} disabled={answer === null} className="btn btn-primary mt-5 w-full sm:w-auto">
               Ответить
             </button>
           ) : (
-            <div className="mt-5 space-y-3" aria-live="polite">
+            <div ref={feedbackRef} className="mt-5 space-y-3" aria-live="polite">
               <div
                 className={`feedback-in rounded-xl border p-4 text-sm ${
                   answer === question.correctAnswer ? 'border-success/40' : 'border-danger/40'
@@ -275,7 +281,7 @@ export default function GamePage({ onMistake, onResolved }: GamePageProps = {}) 
                 </p>
                 <p className="mt-2 leading-relaxed text-muted">{question.explanation}</p>
               </div>
-              <button type="button" onClick={next} className="btn btn-secondary">
+              <button type="button" onClick={next} className="btn btn-secondary w-full sm:w-auto">
                 {index + 1 >= questions.length ? 'Показать результат' : 'Следующий вопрос'}
                 <ArrowRight className="h-4 w-4" />
               </button>

@@ -1,0 +1,302 @@
+/* ===== Живое оформление: цвет и анимация (только CSS) ===== */
+:root {
+  --lv-a: var(--lab-accent-fill);
+  --lv-b: var(--lab-hue-1);
+  --lv-c: var(--lab-hue-2);
+  --lv-d: var(--lab-hue-4);
+  --lv-grad: linear-gradient(110deg, var(--lv-a), var(--lv-b) 35%, var(--lv-c) 65%, var(--lv-d) 85%, var(--lv-a));
+}
+html.light {
+  --lv-a: #7fae1c;
+  --lv-b: #1592ad;
+  --lv-c: #8a5ad8;
+  --lv-d: #d07a1a;
+}
+
+/* --- Логотип: переливающиеся слэши --- */
+.site-header a .brand-slashes {
+  background: var(--lv-grad);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+
+/* --- Подчёркивание активного пункта меню --- */
+.site-header .nav-link[aria-current="page"]:after {
+  width: 18px;
+  background: linear-gradient(90deg, var(--lv-a), var(--lv-b));
+}
+.site-header .nav-link { transition: transform 0.2s var(--lab-ease), color 0.15s, background-color 0.15s; }
+
+/* --- Фон главного экрана: цветные «облака» --- */
+.hero-backdrop { overflow: hidden; }
+.hero-backdrop:after {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  background:
+    radial-gradient(28% 34% at 78% 30%, color-mix(in srgb, var(--lv-a) 22%, transparent), transparent 70%),
+    radial-gradient(24% 30% at 14% 14%, color-mix(in srgb, var(--lv-b) 20%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 52% 62%, color-mix(in srgb, var(--lv-c) 16%, transparent), transparent 72%),
+    radial-gradient(18% 24% at 92% 70%, color-mix(in srgb, var(--lv-d) 14%, transparent), transparent 72%);
+  filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* --- Заголовок: градиентное слово --- */
+.hero-accent {
+  background: var(--lv-grad);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+/* --- Кнопки --- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.18s, background-color 0.18s, border-color 0.18s, opacity 0.18s,
+    transform 0.22s var(--lab-ease), box-shadow 0.25s var(--lab-ease);
+}
+.btn-primary:not(:disabled) { box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--lv-a) 80%, transparent); }
+.btn-primary:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--lab-ease);
+}
+.btn-primary:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn-primary svg { transition: transform 0.25s var(--lab-ease); }
+
+.btn-secondary { transition: color 0.18s, background-color 0.18s, border-color 0.25s, transform 0.22s var(--lab-ease), box-shadow 0.25s; }
+
+/* --- Окно с кодом в hero: парение и цветное свечение --- */
+.hero-terminal {
+  position: relative;
+  box-shadow:
+    0 30px 60px -30px color-mix(in srgb, var(--lv-c) 55%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--lv-b) 25%, transparent),
+    -20px 20px 70px -30px color-mix(in srgb, var(--lv-a) 60%, transparent);
+}
+
+/* --- Плитки со статистикой --- */
+.course-stats > .course-stat {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.3s, transform 0.3s var(--lab-ease);
+}
+.course-stats > .course-stat:nth-child(1) { --lv-t: var(--lv-a); }
+.course-stats > .course-stat:nth-child(2) { --lv-t: var(--lv-b); }
+.course-stats > .course-stat:nth-child(3) { --lv-t: var(--lv-c); }
+.course-stats > .course-stat:nth-child(4) { --lv-t: var(--lv-d); }
+html.light .course-stats > .course-stat:nth-child(1) { --lv-t: var(--lab-hue-3); }
+.course-stats > .course-stat:before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lv-t), transparent);
+  transform-origin: left;
+  transform: scaleX(0.35);
+  transition: transform 0.5s var(--lab-ease);
+}
+.course-stats > .course-stat:after {
+  content: "";
+  position: absolute;
+  right: -40px; bottom: -60px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lv-t) 22%, transparent), transparent);
+  pointer-events: none;
+  transition: transform 0.5s var(--lab-ease);
+}
+.course-stats > .course-stat > div:first-child {
+  color: var(--lv-t);
+  font-weight: 600;
+}
+
+/* --- Карточки модулей: цвет модуля, подъём при наведении --- */
+.module-card {
+  position: relative;
+  transition: transform 0.35s var(--lab-ease), box-shadow 0.35s var(--lab-ease), border-color 0.35s;
+}
+.module-card:before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(var(--tile-hue), transparent 85%);
+  opacity: 0.8;
+  z-index: 1;
+  pointer-events: none;
+}
+.module-heading {
+  background-image: radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--tile-hue) 9%, transparent), transparent 70%);
+}
+.module-card .hue-tile { transition: transform 0.4s var(--lab-ease), box-shadow 0.4s; }
+.module-card .progress-fill {
+  background: linear-gradient(90deg, var(--tile-hue), color-mix(in srgb, var(--tile-hue) 50%, var(--lv-a)));
+}
+
+/* Строки уроков */
+.module-card a.lesson-link { transition: background-color 0.2s, transform 0.25s var(--lab-ease); }
+.module-card a.lesson-link > span:first-child { transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.3s var(--lab-ease); }
+.module-card a.lesson-link svg.lucide-chevron-right { transition: transform 0.25s var(--lab-ease), color 0.2s; }
+
+/* --- Прогресс-полосы и полоса чтения --- */
+.progress-fill { background: linear-gradient(90deg, var(--lv-a), var(--lv-b)); }
+.reading-progress { height: 3px; }
+.reading-progress span { background: var(--lv-grad); background-size: 200% 100%; }
+
+/* --- Карточка-приглашение в игру --- */
+.game-preview {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    radial-gradient(40% 80% at 100% 0%, color-mix(in srgb, var(--lv-c) 14%, transparent), transparent 70%),
+    radial-gradient(40% 80% at 0% 100%, color-mix(in srgb, var(--lv-d) 12%, transparent), transparent 70%);
+}
+.game-preview-code {
+  transition: transform 0.45s var(--lab-ease), box-shadow 0.45s;
+}
+
+/* --- Варианты ответа в игре и тестах --- */
+button.group.rounded-xl.border:not(:disabled) { transition: border-color 0.2s, background-color 0.2s, transform 0.22s var(--lab-ease), box-shadow 0.22s; }
+
+/* --- Свечение в шапке урока --- */
+.panel-wash:before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lv-a) 16%, transparent), transparent 100%);
+}
+.panel-wash:after {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  position: absolute;
+  left: -10%; bottom: -60%;
+  width: min(380px, 60%); height: 260px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lv-c) 10%, transparent), transparent 100%);
+}
+
+/* --- Появление при прокрутке чуть выразительнее --- */
+.reveal { transform: translateY(22px) scale(0.985); }
+.reveal.is-visible { transform: none; }
+
+/* --- Анимации включаются только если пользователь не просил уменьшить движение --- */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header a .brand-slashes { animation: lv-shift 6s linear infinite; }
+  .hero-accent { animation: lv-shift 8s ease-in-out infinite alternate; }
+  .live-dot { box-shadow: 0 0 10px var(--lab-accent-fill); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 40rem) {
+  .hero-backdrop:after { animation: lv-drift 18s ease-in-out infinite alternate; }
+  .hero-terminal { animation: lv-float 6s ease-in-out 0.8s infinite; }
+  .module-card:nth-of-type(odd) .hue-tile { animation: lv-breathe 5s ease-in-out -2.5s infinite; }
+  .module-card:nth-of-type(even) .hue-tile { animation: lv-breathe 5s ease-in-out infinite; }
+}
+
+@keyframes lv-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+@keyframes lv-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(-3%, 2%, 0) rotate(3deg) scale(1.05); }
+  100% { transform: translate3d(3%, -2%, 0) rotate(-2deg) scale(1.02); }
+}
+@keyframes lv-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(0.4deg); }
+}
+@keyframes lv-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tile-hue) 0%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--tile-hue) 12%, transparent); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header .nav-link:hover { transform: translateY(-1px); }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--lv-a) 95%, transparent),
+      0 4px 18px -6px color-mix(in srgb, var(--lv-b) 55%, transparent);
+  }
+  .btn-primary:hover:not(:disabled):before { transform: translateX(120%); }
+  .btn-primary:hover:not(:disabled) svg { transform: translateX(2px) scale(1.1); }
+  .btn-secondary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--lv-b) 55%, var(--lab-line-strong));
+    box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--lv-b) 80%, transparent);
+  }
+  .course-stats > .course-stat:hover { background-color: color-mix(in srgb, var(--lv-t) 6%, var(--lab-panel)); }
+  .course-stats > .course-stat:hover:before { transform: scaleX(1); }
+  .course-stats > .course-stat:hover:after { transform: scale(1.35) translate(-10px, -10px); }
+  .module-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--tile-hue) 35%, var(--lab-line));
+    box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--tile-hue) 90%, transparent);
+  }
+  .module-card:hover .hue-tile { transform: rotate(-8deg) scale(1.08); }
+  .module-card a.lesson-link:hover {
+    transform: translateX(4px);
+    background-color: color-mix(in srgb, var(--tile-hue) 7%, var(--lab-panel-2));
+  }
+  .module-card a.lesson-link:hover > span:first-child {
+    color: var(--tile-hue);
+    border-color: color-mix(in srgb, var(--tile-hue) 45%, transparent);
+    background-color: color-mix(in srgb, var(--tile-hue) 12%, var(--lab-panel));
+    transform: scale(1.08);
+  }
+  .module-card a.lesson-link:hover svg.lucide-chevron-right { transform: translateX(4px); color: var(--tile-hue, var(--lab-accent)); }
+  .game-preview-code:hover {
+    transform: rotate(-1.2deg) scale(1.02);
+    box-shadow: 0 24px 50px -28px color-mix(in srgb, #f08a8a 80%, transparent);
+  }
+  button.group.rounded-xl.border:not(:disabled):hover {
+    transform: translateX(4px);
+    border-color: color-mix(in srgb, var(--lv-b) 45%, var(--lab-line-strong));
+    box-shadow: -4px 0 0 0 color-mix(in srgb, var(--lv-b) 70%, transparent);
+  }
+  button.group.rounded-xl.border:not(:disabled):hover > span:first-child {
+    color: var(--lab-hue-1);
+    border-color: color-mix(in srgb, var(--lab-hue-1) 50%, transparent);
+  }
+}
+
+@media (width < 40rem) {
+  .site-nav {
+    position: fixed;
+    z-index: 60;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.4rem max(1rem, env(safe-area-inset-right)) calc(0.4rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--lab-line-strong);
+    background: var(--lab-header);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.16);
+  }
+  .site-nav .nav-link {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+  .site-nav .nav-link[aria-current="page"]:after { bottom: 3px; }
+  .site-nav .nav-link[aria-current="page"] svg { color: var(--lab-accent); }
+  .hero-backdrop:after { filter: none; }
+  .course-stats > .course-stat:after { right: -70px; bottom: -75px; }
+  .reveal { transform: translateY(8px); transition-duration: 260ms; transition-delay: 0ms; }
+}

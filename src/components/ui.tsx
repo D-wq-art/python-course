@@ -7,6 +7,21 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Показываем начало ответа над нижним меню, если пользователь ещё рядом с кнопкой проверки.
+export function useFeedbackScroll(ready: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !ready || !window.matchMedia('(width < 40rem)').matches) return;
+    const top = node.getBoundingClientRect().top;
+    const bottom = document.querySelector('.site-nav')?.getBoundingClientRect().top || window.innerHeight;
+    if (top > bottom - 120 && top < bottom + 360) {
+      window.scrollBy({ top: top - Math.max(72, bottom / 2) });
+    }
+  }, [ready]);
+  return ref;
+}
+
 interface ProgressRingProps {
   percent: number;
   size?: number;

@@ -11,8 +11,8 @@ export default function FaqPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <div className="enter-up">
         <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+          to="/#modules"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink sm:min-h-0"
         >
           <ArrowLeft className="h-4 w-4" />
           К программе курса
@@ -67,7 +67,7 @@ export default function FaqPage() {
                 className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px] border-b-2 border-r-2 border-faint transition-transform group-open:rotate-[225deg]"
               />
             </summary>
-            <div className="px-5 pb-5 pl-[3.1rem] text-sm leading-relaxed text-muted sm:px-6 sm:pl-[3.6rem]">
+            <div className="px-5 pb-5 text-[15px] leading-relaxed text-muted sm:px-6 sm:pl-[3.6rem] sm:text-sm">
               {item.answer}
             </div>
           </details>

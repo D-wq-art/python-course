@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Gamepad2,
   HelpCircle,
@@ -64,8 +65,8 @@ export default function HomePage({ completedLessons }: HomePageProps) {
         className="hero-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px]"
       />
 
-      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 lg:px-8 lg:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-16">
+      <section className="mx-auto max-w-7xl px-4 pb-8 pt-7 sm:px-6 sm:pb-16 sm:pt-16 lg:px-8 lg:pt-20">
+        <div className="grid items-center gap-7 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-16">
           <div className="min-w-0">
             <p className="enter-up font-mono text-xs text-faint" style={enterDelay(0)}>
               <span className="mr-2 inline-block h-px w-5 -translate-y-1 bg-accent align-middle" aria-hidden="true" />
@@ -73,46 +74,46 @@ export default function HomePage({ completedLessons }: HomePageProps) {
             </p>
 
             <h1
-              className="enter-up mt-5 font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.5rem]"
+              className="enter-up mt-4 font-display text-[clamp(2rem,8.8vw,2.5rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink sm:mt-5 sm:text-5xl lg:text-[3.5rem]"
               style={enterDelay(60)}
             >
               Python с нуля
               <br />
-              до уверенных <span className="text-accent">проектов</span>
+              до уверенных <span className="hero-accent text-accent">проектов</span>
             </h1>
 
-            <p className="enter-up mt-5 max-w-xl text-base leading-relaxed text-muted" style={enterDelay(120)}>
-              Теория, примеры, задачи с автопроверкой и тесты в одном месте. {courseStats.tasks} практических
-              заданий, {courseStats.quizzes} вопросов и настоящий интерпретатор Python — прямо в браузере, без
-              установки.
+            <p className="enter-up mt-4 max-w-xl text-base leading-relaxed text-muted sm:mt-5" style={enterDelay(120)}>
+              Запускайте Python в браузере без установки. В курсе {courseStats.tasks} заданий с автопроверкой и {courseStats.quizzes} вопросов для самопроверки.
             </p>
 
             <p
-              className="enter-up mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 text-xs leading-relaxed text-muted"
+              className="enter-up mt-4 flex items-start gap-2 rounded-xl border border-line bg-panel/70 px-3.5 py-2 text-xs leading-relaxed text-muted sm:inline-flex sm:rounded-full sm:py-1.5"
               style={enterDelay(140)}
             >
-              <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span className="font-medium text-ink">Бесплатно, без регистрации</span>
-              <span aria-hidden="true" className="text-faint">·</span>
-              <span>прогресс хранится только в вашем браузере</span>
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent sm:mt-0" aria-hidden="true" />
+              <span>
+                <span className="block font-medium text-ink sm:inline">Бесплатно, без регистрации</span>
+                <span aria-hidden="true" className="mx-2 hidden text-faint sm:inline">·</span>
+                прогресс хранится только в вашем браузере
+              </span>
             </p>
 
-            <div className="enter-up mt-8 flex flex-wrap items-center gap-3" style={enterDelay(180)}>
-              <Link to={`/lesson/${nextLesson}`} className="btn btn-primary group h-11 px-5">
+            <div className="enter-up mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3" style={enterDelay(180)}>
+              <Link to={`/lesson/${nextLesson}`} className="btn btn-primary group min-h-11 px-5">
                 <Play className="h-4 w-4 fill-current" />
                 {completedCount > 0 ? 'Продолжить обучение' : 'Начать обучение'}
               </Link>
               <button
                 type="button"
                 onClick={() => document.getElementById('modules')?.scrollIntoView()}
-                className="btn btn-secondary h-11 px-5"
+                className="btn btn-secondary min-h-11 px-5"
               >
                 <Layers className="h-4 w-4 text-muted" />
                 Программа курса
               </button>
             </div>
 
-            <ul className="enter-up mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-[13px] text-muted" style={enterDelay(240)}>
+            <ul className="enter-up mt-7 hidden flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted sm:flex" style={enterDelay(240)}>
               {['Python в браузере', 'Автопроверка кода', 'Работа над ошибками', 'Сертификат после курса'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
@@ -144,7 +145,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+          <div className="course-stats grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
             <Stat value={courseStats.lessons} label="уроков" hint="от основ до итоговой задачи" />
             <Stat value={courseStats.modules} label="модулей" hint="единая программа" />
             <Stat value={courseStats.tasks} label="заданий с проверкой" hint="AST и тесты" />
@@ -153,7 +154,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
         </Reveal>
       </section>
 
-      <section id="modules" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+      <section id="modules" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-20 lg:px-8">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
             Программа обучения
@@ -176,13 +177,13 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Поиск по урокам"
                 aria-label="Поиск по урокам"
-                className="h-10 w-full rounded-lg border border-line bg-panel-2 pl-10 pr-24 text-sm text-ink transition-colors placeholder:text-faint focus:border-line-strong"
+                className="h-11 w-full rounded-lg border border-line bg-panel-2 pl-10 pr-12 text-base text-ink transition-colors placeholder:text-faint focus:border-line-strong sm:h-10 sm:pr-24 sm:text-sm"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-faint transition-colors hover:bg-panel-3 hover:text-ink"
+                  className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-md text-faint transition-colors hover:bg-panel-3 hover:text-ink sm:right-2 sm:h-7 sm:w-7"
                   aria-label="Очистить поиск"
                 >
                   <X className="h-4 w-4" />
@@ -194,7 +195,21 @@ export default function HomePage({ completedLessons }: HomePageProps) {
               )}
             </div>
 
-            <div className="no-scrollbar mt-3 flex gap-1 overflow-x-auto">
+            <label className="mt-3 block sm:hidden">
+              <span className="mb-1.5 block text-xs font-medium text-muted">Модуль курса</span>
+              <span className="relative block">
+                <select
+                  value={activeModule ?? ''}
+                  onChange={(event) => setActiveModule(event.target.value ? Number(event.target.value) : null)}
+                  className="h-11 w-full appearance-none truncate rounded-lg border border-line bg-panel-2 pl-3 pr-10 text-base text-ink"
+                >
+                  <option value="">Все модули</option>
+                  {modules.map((module) => <option key={module.id} value={module.id}>{pad2(module.id)} · {module.title}</option>)}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+              </span>
+            </label>
+            <div className="no-scrollbar mt-3 hidden gap-1 overflow-x-auto sm:flex">
               <button
                 type="button"
                 onClick={() => setActiveModule(null)}
@@ -229,7 +244,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-muted transition-colors hover:text-ink"
+              className="min-h-11 text-xs font-medium text-muted transition-colors hover:text-ink sm:min-h-0"
             >
               Сбросить фильтры
             </button>
@@ -260,8 +275,8 @@ export default function HomePage({ completedLessons }: HomePageProps) {
 
             return (
               <Reveal key={module.id} delay={Math.min(moduleIndex * 45, 180)}>
-                <article className="overflow-hidden rounded-2xl border border-line bg-panel">
-                  <div className="flex flex-col gap-4 border-b border-line bg-panel-2/40 p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-6">
+                <article data-hue={((module.id - 1) % 4) + 1} className="module-card overflow-hidden rounded-2xl border border-line bg-panel">
+                  <div className="module-heading flex flex-col gap-3 border-b border-line bg-panel-2/40 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-6">
                     <div className="flex min-w-0 items-start gap-4">
                       <div
                         data-hue={((module.id - 1) % 4) + 1}
@@ -289,11 +304,11 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                         <h3 className="mt-1.5 font-display text-xl font-medium leading-tight text-ink sm:text-2xl">
                           {module.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-muted">{module.description}</p>
+                        <p className="mt-2 hidden text-sm leading-relaxed text-muted sm:block">{module.description}</p>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-3 pl-14 sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:shrink-0 sm:flex-col sm:items-end sm:gap-2">
                       <span className="font-mono text-[11px] tabular-nums text-faint">
                         {moduleCompleted}/{allModuleLessons.length} {moduleDone ? 'готово' : 'пройдено'}
                       </span>
@@ -316,7 +331,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                           <Link
                             key={lesson.id}
                             to={`/lesson/${lesson.id}`}
-                            className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-panel-2 sm:gap-4 sm:px-4"
+                            className="lesson-link group flex items-center gap-2.5 rounded-xl px-2.5 py-3 transition-colors hover:bg-panel-2 sm:gap-4 sm:px-4"
                           >
                             <span
                               className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border font-mono text-[11px] font-medium tabular-nums transition-colors ${
@@ -328,9 +343,9 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                               {isCompleted ? <Check className="h-4 w-4" /> : pad2(getLessonNumber(lesson.id))}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="flex min-w-0 items-center gap-2">
+                              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
                                 <span
-                                  className={`truncate text-sm font-medium sm:text-[15px] ${
+                                  className={`text-sm font-medium leading-snug sm:truncate sm:text-[15px] ${
                                     isCompleted ? 'text-muted' : 'text-ink'
                                   }`}
                                 >
@@ -342,7 +357,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                                   </span>
                                 )}
                               </span>
-                              <span className="mt-0.5 block truncate text-xs text-faint">{lesson.description}</span>
+                              <span className="mt-1 block text-xs leading-relaxed text-faint sm:mt-0.5 sm:truncate">{lesson.description}</span>
                             </span>
                             <span className="hidden shrink-0 items-center gap-2 font-mono text-[11px] tabular-nums text-faint md:flex">
                               {lesson.tasks.length > 0 && (
@@ -377,8 +392,8 @@ export default function HomePage({ completedLessons }: HomePageProps) {
 
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
         <Reveal>
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-            <div className="grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10 lg:p-10">
+          <div className="game-preview overflow-hidden rounded-2xl border border-line bg-panel">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 p-4 sm:gap-8 sm:p-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10 lg:p-10">
               <div>
                 <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
                   Хотите проверить интуицию?
@@ -396,7 +411,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-code-line bg-code">
+              <div className="game-preview-code overflow-hidden rounded-2xl border border-code-line bg-code">
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
                   <WindowDots />
                   <span className="font-mono text-xs text-[#8fa398]">bug_hunt.py</span>
@@ -462,7 +477,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
             </div>
             <Link
               to="/faq"
-              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted transition-colors hover:text-ink sm:self-auto"
+              className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted transition-colors hover:text-ink sm:min-h-0 sm:self-auto"
             >
               <HelpCircle className="h-4 w-4 text-faint" aria-hidden="true" />
               Все вопросы и ответы
@@ -490,7 +505,7 @@ export default function HomePage({ completedLessons }: HomePageProps) {
 
 function TerminalPreview() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-code-line bg-code">
+    <div className="hero-terminal overflow-hidden rounded-2xl border border-code-line bg-code">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
         <WindowDots />
         <span className="font-mono text-xs text-[#8fa398]">hello.py</span>
@@ -563,7 +578,7 @@ function Stat({
   hint: string;
 }) {
   return (
-    <div className="bg-panel px-5 py-6 sm:px-6">
+    <div className="course-stat bg-panel px-3.5 py-4 sm:px-6 sm:py-6">
       <div className="font-display text-3xl font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-4xl">
         <CountUp value={value} />
       </div>

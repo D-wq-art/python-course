@@ -19,6 +19,7 @@ import { pad2 } from '../lib/format';
 import {
   exportProgress,
   parseProgressImport,
+  quizId,
   type MistakeEntry,
   type ProgressSnapshot,
 } from '../lib/progress';
@@ -28,6 +29,7 @@ import { CountUp, ProgressRing, Reveal } from './ui';
 interface ProgressPageProps {
   completedLessons: number[];
   completedTasks: string[];
+  completedQuizzes: string[];
   mistakes: MistakeEntry[];
   certificateName: string;
   onReset: () => void;
@@ -40,6 +42,7 @@ type TransferStatus = { type: 'ok' | 'error'; message: string } | null;
 export default function ProgressPage({
   completedLessons,
   completedTasks,
+  completedQuizzes,
   mistakes,
   certificateName,
   onReset,
@@ -58,6 +61,7 @@ export default function ProgressPage({
   const solvedTasks = completedTasks.length;
   const taskProgress = totalTasks > 0 ? Math.round((solvedTasks / totalTasks) * 100) : 0;
   const totalQuizzes = lessons.reduce((total, lesson) => total + lesson.quizzes.length, 0);
+  const quizProgress = Math.round((completedQuizzes.length / totalQuizzes) * 100);
   const nextLesson = getNextLesson(completedLessons);
   const hasCertificate = completedCount >= totalLessons;
   const remainingLessons = Math.max(0, totalLessons - completedCount);
@@ -79,6 +83,7 @@ export default function ProgressPage({
     const text = exportProgress({
       lessons: completedLessons,
       tasks: completedTasks,
+      quizzes: completedQuizzes,
       mistakes,
       certificateName,
     });
@@ -100,10 +105,10 @@ export default function ProgressPage({
     try {
       const text = await file.text();
       const snapshot = parseProgressImport(text);
-      const hasExisting = completedLessons.length > 0 || completedTasks.length > 0 || mistakes.length > 0;
+      const hasExisting = completedLessons.length || completedTasks.length || completedQuizzes.length || mistakes.length || certificateName;
       if (
         hasExisting &&
-        !confirm('Заменить текущий прогресс данными из файла? Отметки уроков, задания, ошибки и имя для сертификата будут заменены.')
+        !confirm('Заменить текущие результаты уроков, заданий и тестов, ошибки и имя для сертификата данными из файла?')
       ) {
         return;
       }
@@ -115,7 +120,7 @@ export default function ProgressPage({
           'урок',
           'урока',
           'уроков',
-        )}, ${snapshot.tasks.length} ${plural(snapshot.tasks.length, 'задание', 'задания', 'заданий')}, ${
+        )}, ${snapshot.tasks.length} ${plural(snapshot.tasks.length, 'задание', 'задания', 'заданий')}, верных ответов: ${snapshot.quizzes.length}, ${
           snapshot.mistakes.length
         } ${plural(snapshot.mistakes.length, 'ошибка', 'ошибки', 'ошибок')}.`,
       });
@@ -151,14 +156,14 @@ export default function ProgressPage({
             Данные хранятся локально в браузере (localStorage) — ничего не отправляется на сервер.
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 self-start text-xs text-faint sm:self-auto">
+        <span className="hidden shrink-0 items-center gap-2 text-xs text-faint sm:inline-flex">
           <Lock className="h-4 w-4" />
           Хранится в браузере
         </span>
       </div>
 
       <Reveal className="mb-6">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+        <div className="course-stats grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
           <Stat
             value={completedCount}
             label={plural(completedCount, 'урок пройден', 'урока пройдено', 'уроков пройдено')}
@@ -167,7 +172,7 @@ export default function ProgressPage({
             value={solvedTasks}
             label={plural(solvedTasks, 'задача решена', 'задачи решено', 'задач решено')}
           />
-          <Stat value={taskProgress} suffix="%" label="практики" />
+          <Stat value={completedQuizzes.length} label="верных ответов" />
           <Stat value={progress} suffix="%" label="курса" />
         </div>
       </Reveal>
@@ -201,7 +206,7 @@ export default function ProgressPage({
               </Link>
             )}
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-line bg-panel-2/60 p-4">
                 <div className="flex items-baseline justify-between gap-3 text-xs">
                   <span className="font-medium text-muted">Уроки</span>
@@ -217,7 +222,7 @@ export default function ProgressPage({
 
               <div className="rounded-xl border border-line bg-panel-2/60 p-4">
                 <div className="flex items-baseline justify-between gap-3 text-xs">
-                  <span className="font-medium text-muted">Практические задания</span>
+                  <span className="font-medium text-muted">Задания</span>
                   <span className="font-mono font-medium tabular-nums text-ink">
                     {solvedTasks} / {totalTasks}
                   </span>
@@ -226,6 +231,16 @@ export default function ProgressPage({
                   <div className="progress-fill" style={{ '--value': taskProgress } as CSSProperties} />
                 </div>
                 <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{taskProgress}% практики</p>
+              </div>
+              <div className="rounded-xl border border-line bg-panel-2/60 p-4">
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="font-medium text-muted">Тесты</span>
+                  <span className="font-mono font-medium tabular-nums text-ink">{completedQuizzes.length} / {totalQuizzes}</span>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-3">
+                  <div className="progress-fill" style={{ '--value': quizProgress } as CSSProperties} />
+                </div>
+                <p className="mt-2 font-mono text-[11px] tabular-nums text-faint">{quizProgress}% вопросов</p>
               </div>
             </div>
           </div>
@@ -267,7 +282,7 @@ export default function ProgressPage({
                 </button>
               </div>
 
-              <div className="certificate-card relative mt-6 overflow-hidden rounded-2xl border-2 border-accent/60 bg-panel p-6 text-center sm:p-10">
+              <div className="certificate-card relative mt-6 overflow-hidden rounded-2xl border-2 border-accent/60 bg-panel px-4 py-6 text-center sm:p-10">
                 <div aria-hidden="true" className="certificate-deco pointer-events-none absolute inset-3 rounded-xl border border-dashed border-line-strong" />
                 <div className="relative">
                   <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">PY//GENESIS · Сертификат</p>
@@ -414,6 +429,7 @@ export default function ProgressPage({
             {lessons.map((lesson, lessonIndex) => {
               const isCompleted = completedLessons.includes(lesson.id);
               const solved = lesson.tasks.filter((task) => completedTasks.includes(task.id)).length;
+              const answered = lesson.quizzes.filter((quiz) => completedQuizzes.includes(quizId(lesson.id, quiz))).length;
 
               return (
                 <Link
@@ -433,13 +449,14 @@ export default function ProgressPage({
                     {isCompleted ? <Check className="h-4 w-4" /> : pad2(getLessonNumber(lesson.id))}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-sm font-medium ${isCompleted ? 'text-muted' : 'text-ink'}`}>
+                    <span className={`block text-sm font-medium sm:truncate ${isCompleted ? 'text-muted' : 'text-ink'}`}>
                       {lesson.title}
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[11px] tabular-nums text-faint">
-                      {lesson.module}
-                      {lesson.reference ? ' · справочник' : ''}
-                      {lesson.tasks.length > 0 ? ` · практика ${solved}/${lesson.tasks.length}` : ''}
+                    <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-faint">
+                      <span className="hidden sm:inline">{lesson.module}</span>
+                      {lesson.reference && <span>Справочник</span>}
+                      {lesson.tasks.length > 0 && <span>Задания {solved}/{lesson.tasks.length}</span>}
+                      {lesson.quizzes.length > 0 && <span>Тест {answered}/{lesson.quizzes.length}</span>}
                     </span>
                   </span>
                   <span className="hidden shrink-0 text-[11px] text-faint sm:inline">
@@ -471,7 +488,7 @@ export default function ProgressPage({
               </p>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <button type="button" onClick={downloadBackup} className="btn btn-secondary btn-sm">
                 <Download className="h-4 w-4" />
                 Скачать прогресс (JSON)
@@ -490,7 +507,7 @@ export default function ProgressPage({
                 tabIndex={-1}
               />
               <span className="text-xs text-faint">
-                В копию входят уроки, задания, ошибки и имя для сертификата.
+                В копию входят результаты уроков, заданий и тестов, ошибки и имя для сертификата.
               </span>
             </div>
 
@@ -511,14 +528,13 @@ export default function ProgressPage({
         </Reveal>
       </section>
 
-      {(completedCount > 0 || solvedTasks > 0 || mistakes.length > 0 || certificateName.length > 0) && (
+      {(completedCount > 0 || solvedTasks > 0 || completedQuizzes.length > 0 || mistakes.length > 0 || certificateName.length > 0) && (
         <Reveal>
           <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line px-4 py-4 sm:flex-row sm:items-center sm:px-5">
             <div>
               <p className="text-sm font-medium text-ink">Начать курс заново?</p>
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                Сброс удалит отметки о пройденных уроках, решённых заданиях, ошибках и имени для сертификата на этом
-                устройстве.
+                Сброс удалит результаты уроков, заданий и тестов, ошибки и имя для сертификата из этого браузера.
               </p>
             </div>
             <button
@@ -543,7 +559,7 @@ export default function ProgressPage({
 
 function Stat({ value, suffix = '', label }: { value: number; suffix?: string; label: string }) {
   return (
-    <div className="bg-panel px-5 py-6 sm:px-6">
+    <div className="course-stat bg-panel p-4 sm:p-6">
       <div className="font-display text-3xl font-medium leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-4xl">
         <CountUp value={value} suffix={suffix} />
       </div>

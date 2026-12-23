@@ -1,7 +1,8 @@
-import { legacyPlan, lessons } from '../data/lessons';
+import { legacyPlan, lessons, type LessonQuiz } from '../data/lessons.ts';
 
 export const LESSON_PROGRESS_KEY = 'python-course-progress-v2';
 export const TASK_PROGRESS_KEY = 'python-course-tasks-v1';
+export const QUIZ_PROGRESS_KEY = 'python-course-quizzes-v1';
 export const LEGACY_LESSON_KEY = 'python-course-progress';
 export const LEGACY_TASK_KEY = 'pyc-completed';
 export const LEGACY_PRACTICE_KEY = 'pygen_v3';
@@ -11,6 +12,7 @@ export const CERTIFICATE_NAME_KEY = 'python-course-certificate-name';
 export interface ProgressState {
   lessons: number[];
   tasks: string[];
+  quizzes: string[];
 }
 
 export type MistakeSource = 'quiz' | 'game';
@@ -34,7 +36,8 @@ export interface ProgressSnapshot extends ProgressState {
   certificateName: string;
 }
 
-export function quizMistakeId(lessonId: number, question: string, code = ''): string {
+// Вопрос и код сохраняют идентификатор при перестановке вариантов ответа.
+export function quizId(lessonId: number, { question, code = '' }: LessonQuiz): string {
   return `quiz|${lessonId}|${question}|${code}`;
 }
 
@@ -50,14 +53,8 @@ for (const lesson of lessons) {
   lessonByAlias.set(lesson.sourceId, lesson.id);
   for (const alias of lesson.sourceIds) lessonByAlias.set(alias, lesson.id);
 }
-const lessonByTask = new Map<string, number>();
-const taskIds = new Set<string>();
-for (const lesson of lessons) {
-  for (const task of lesson.tasks) {
-    lessonByTask.set(task.id, lesson.id);
-    taskIds.add(task.id);
-  }
-}
+const taskIds = new Set(lessons.flatMap((lesson) => lesson.tasks.map((task) => task.id)));
+const quizIds = new Set(lessons.flatMap((lesson) => lesson.quizzes.map((quiz) => quizId(lesson.id, quiz))));
 
 function readJson<T>(key: string): T | null {
   try {
@@ -73,8 +70,26 @@ function uniqueNumbers(values: number[]): number[] {
   return [...new Set(values)].filter((value) => Number.isInteger(value) && valid.has(value));
 }
 
-function uniqueStrings(values: string[]): string[] {
-  return [...new Set(values)].filter((value) => taskIds.has(value));
+function validIds(values: unknown, valid: Set<string>): string[] {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values)].filter((id): id is string => typeof id === 'string' && valid.has(id));
+}
+
+export function withCompletedLessons(state: ProgressState): ProgressState {
+  // Сохраняем отметки из старых версий, где ответы на вопросы ещё не записывались.
+  const completed = new Set(state.lessons);
+  const tasks = new Set(state.tasks);
+  const quizzes = new Set(state.quizzes);
+  for (const lesson of lessons) {
+    if (lesson.tasks.length + lesson.quizzes.length === 0) continue;
+    if (
+      lesson.tasks.every((task) => tasks.has(task.id)) &&
+      lesson.quizzes.every((quiz) => quizzes.has(quizId(lesson.id, quiz)))
+    ) {
+      completed.add(lesson.id);
+    }
+  }
+  return { ...state, lessons: [...completed] };
 }
 
 export function loadProgress(): ProgressState {
@@ -97,7 +112,7 @@ export function loadProgress(): ProgressState {
 
   const savedTasks = readJson<unknown>(TASK_PROGRESS_KEY);
   if (Array.isArray(savedTasks)) {
-    solvedTasks = uniqueStrings(savedTasks.filter((value): value is string => typeof value === 'string'));
+    solvedTasks = savedTasks;
   } else {
     const legacyTasks = readJson<unknown>(LEGACY_TASK_KEY);
     if (Array.isArray(legacyTasks)) {
@@ -128,24 +143,18 @@ export function loadProgress(): ProgressState {
     }
   }
 
-  solvedTasks = uniqueStrings(solvedTasks);
-  const solved = new Set(solvedTasks);
-  for (const lesson of lessons) {
-    if (lesson.tasks.length > 0 && lesson.tasks.every((task) => solved.has(task.id))) {
-      lessonIds.push(lesson.id);
-    }
-  }
-
-  return {
+  return withCompletedLessons({
     lessons: uniqueNumbers(lessonIds),
-    tasks: solvedTasks,
-  };
+    tasks: validIds(solvedTasks, taskIds),
+    quizzes: validIds(readJson(QUIZ_PROGRESS_KEY), quizIds),
+  });
 }
 
 export function saveProgress(state: ProgressState) {
   try {
     localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(state.lessons));
     localStorage.setItem(TASK_PROGRESS_KEY, JSON.stringify(state.tasks));
+    localStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify(state.quizzes));
   } catch {
     // Storage can be unavailable in private mode — the course still works in memory.
   }
@@ -155,6 +164,7 @@ export function clearProgress() {
   for (const key of [
     LESSON_PROGRESS_KEY,
     TASK_PROGRESS_KEY,
+    QUIZ_PROGRESS_KEY,
     LEGACY_LESSON_KEY,
     LEGACY_TASK_KEY,
     LEGACY_PRACTICE_KEY,
@@ -249,6 +259,7 @@ export function exportProgress(snapshot: ProgressSnapshot): string {
       exportedAt: new Date().toISOString(),
       lessons: snapshot.lessons,
       tasks: snapshot.tasks,
+      quizzes: snapshot.quizzes,
       mistakes: snapshot.mistakes,
       certificateName: snapshot.certificateName,
     },
@@ -272,8 +283,11 @@ export function parseProgressImport(text: string): ProgressSnapshot {
     throw new Error('В файле нет списков пройденных уроков и решённых заданий.');
   }
   return {
-    lessons: uniqueNumbers(data.lessons.filter((value): value is number => typeof value === 'number')),
-    tasks: uniqueStrings(data.tasks.filter((value): value is string => typeof value === 'string')),
+    ...withCompletedLessons({
+      lessons: uniqueNumbers(data.lessons.filter((value): value is number => typeof value === 'number')),
+      tasks: validIds(data.tasks, taskIds),
+      quizzes: validIds(data.quizzes, quizIds),
+    }),
     mistakes: sanitizeMistakes(data.mistakes),
     certificateName: typeof data.certificateName === 'string' ? data.certificateName.trim().slice(0, 80) : '',
   };

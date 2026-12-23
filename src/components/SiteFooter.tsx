@@ -10,9 +10,9 @@ const linkClass = 'text-sm text-muted transition-colors hover:text-ink';
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-line bg-panel/40">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
+    <footer className="mt-8 border-t border-line bg-panel/40 sm:mt-16">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
           <div>
             <Link to="/" className="inline-flex items-center font-display text-base font-semibold tracking-[-0.02em] text-ink">
               PY<span className="text-accent">//</span>GENESIS
@@ -30,7 +30,7 @@ export default function SiteFooter() {
             <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-faint">Курс</h2>
             <ul className="mt-3 space-y-2.5">
               <li>
-                <Link to="/" className={`${linkClass} inline-flex items-center gap-2`}>
+                <Link to="/#modules" className={`${linkClass} inline-flex items-center gap-2`}>
                   <BookOpen className="h-4 w-4 text-faint" aria-hidden="true" />
                   Все уроки
                 </Link>

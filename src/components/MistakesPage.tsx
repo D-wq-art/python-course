@@ -20,10 +20,11 @@ import { WindowDots } from './ui';
 interface MistakesPageProps {
   mistakes: MistakeEntry[];
   onResolved: (mistakeId: string) => void;
+  onQuizSolved: (id: string) => void;
   onClear: () => void;
 }
 
-export default function MistakesPage({ mistakes, onResolved, onClear }: MistakesPageProps) {
+export default function MistakesPage({ mistakes, onResolved, onQuizSolved, onClear }: MistakesPageProps) {
   usePageTitle('Работа над ошибками');
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -50,10 +51,11 @@ export default function MistakesPage({ mistakes, onResolved, onClear }: Mistakes
     if (total > 0) setIndex((value) => (value >= total - 1 ? 0 : value));
   };
 
-  const resolve = (message: string) => {
+  const resolve = (message: string, correct = false) => {
     if (!mistake) return;
     setNotice(message);
-    onResolved(mistake.id);
+    if (correct && mistake.source === 'quiz') onQuizSolved(mistake.id);
+    else onResolved(mistake.id);
     setSelected(null);
     setChecked(false);
   };
@@ -61,7 +63,7 @@ export default function MistakesPage({ mistakes, onResolved, onClear }: Mistakes
   const checkChoice = () => {
     if (!mistake || selected === null || checked) return;
     if (selected === mistake.correctAnswer) {
-      resolve('Верно! Вопрос убран из списка ошибок.');
+      resolve('Верно! Вопрос убран из списка ошибок.', true);
     } else {
       setChecked(true);
     }
@@ -182,13 +184,13 @@ export default function MistakesPage({ mistakes, onResolved, onClear }: Mistakes
               <button
                 type="button"
                 onClick={() => resolve('Вопрос убран из списка ошибок.')}
-                className="text-xs font-medium text-faint transition-colors hover:text-ink"
+                className="min-h-11 text-xs font-medium text-faint transition-colors hover:text-ink sm:min-h-0"
               >
                 Уже понятно — убрать
               </button>
             </div>
 
-            <div className="p-5 sm:p-7">
+            <div className="p-3.5 sm:p-7">
               {mistake.code && (
                 <div className="mb-5 overflow-hidden rounded-2xl border border-code-line bg-code">
                   <div className="flex items-center gap-3 border-b border-code-line bg-code-2 px-4 py-2.5">
@@ -247,7 +249,7 @@ export default function MistakesPage({ mistakes, onResolved, onClear }: Mistakes
                       type="button"
                       onClick={checkChoice}
                       disabled={selected === null}
-                      className="btn btn-primary mt-5"
+                      className="btn btn-primary mt-5 w-full sm:w-auto"
                     >
                       <Check className="h-4 w-4" />
                       Проверить ответ

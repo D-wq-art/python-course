@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import {
   Check,
   CheckCheck,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Eye,
   EyeOff,
@@ -21,6 +22,7 @@ import { checkPython, explainError, runPython, type CheckResult, type RunResult 
 import { pyodideStageLabel, usePyodideStage } from '../lib/usePyodideStage';
 import CodeEditor from './CodeEditor';
 import FormattedContent from './FormattedContent';
+import { useFeedbackScroll } from './ui';
 
 interface PracticePanelProps {
   lesson: Lesson;
@@ -35,7 +37,8 @@ type PanelResult =
   | { type: 'crash'; message: string };
 
 export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: PracticePanelProps) {
-  const [activeId, setActiveId] = useState<string>(lesson.tasks[0]?.id || '');
+  const nextTask = lesson.tasks.find((task) => !completedTasks.includes(task.id));
+  const [activeId, setActiveId] = useState<string>(() => nextTask?.id ?? lesson.tasks[0]?.id ?? '');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -45,17 +48,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
   const [solutionUnlocked, setSolutionUnlocked] = useState(false);
   const [showInput, setShowInput] = useState(false);
   const pythonStage = usePyodideStage();
-
-  useEffect(() => {
-    setActiveId(lesson.tasks[0]?.id || '');
-    setDrafts({});
-    setInputs({});
-    setResult(null);
-    setShowHint(false);
-    setShowSolution(false);
-    setSolutionUnlocked(false);
-    setShowInput(false);
-  }, [lesson.id]);
+  const feedbackRef = useFeedbackScroll(result !== null);
 
   const activeTask = useMemo(
     () => lesson.tasks.find((task) => task.id === activeId) || lesson.tasks[0],
@@ -182,7 +175,26 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-panel">
       <div className="border-b border-line bg-panel-2/60 p-3 sm:px-4 sm:py-3">
-        <div className="flex items-center gap-2">
+        <label className="block sm:hidden">
+          <span className="mb-1.5 block text-xs font-medium text-muted">Выбрать задание</span>
+          <span className="relative block">
+            <select
+              value={activeTask.id}
+              disabled={busy}
+              onChange={(event) => {
+                const task = lesson.tasks.find((item) => item.id === event.target.value);
+                if (task) switchTask(task);
+              }}
+              className="h-11 w-full appearance-none truncate rounded-lg border border-line bg-panel pl-3 pr-10 text-base text-ink disabled:opacity-60"
+            >
+              {lesson.tasks.map((task, index) => (
+                <option key={task.id} value={task.id}>{index + 1}. {task.title}{completedTasks.includes(task.id) ? ' ✓' : ''}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          </span>
+        </label>
+        <div className="hidden items-center gap-2 sm:flex">
           <span className="hidden shrink-0 items-center gap-2 pr-2 text-xs font-medium text-muted md:inline-flex">
             <Terminal className="h-4 w-4 text-faint" />
             Задания
@@ -195,6 +207,8 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
                 <button
                   key={task.id}
                   type="button"
+                  disabled={busy}
+                  aria-pressed={current}
                   onClick={() => switchTask(task)}
                   className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${
                     current
@@ -221,7 +235,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         </div>
       </div>
 
-      <div key={activeTask.id} className="question-enter p-4 sm:p-6">
+      <div key={activeTask.id} className="question-enter p-3 sm:p-6">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] tabular-nums text-faint">
@@ -268,7 +282,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               type="button"
               onClick={() => setShowInput((value) => !value)}
               aria-expanded={showInput}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted transition-colors hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted transition-colors hover:text-ink sm:min-h-0 sm:font-mono sm:text-[11px]"
             >
               <ChevronRight
                 className={`h-4 w-4 transition-transform ${showInput ? 'rotate-90' : ''}`}
@@ -287,7 +301,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
                   spellCheck={false}
                   rows={3}
                   aria-label="Входные данные для программы"
-                  className="code-area block w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] leading-relaxed text-[#e7f0ea] caret-[#c8f25c] outline-none"
+                  className="code-area block w-full resize-y bg-transparent px-3 py-3 font-mono text-base leading-relaxed text-[#e7f0ea] caret-[#c8f25c] outline-none sm:px-4 sm:text-[13px]"
                 />
               </div>
             )}
@@ -295,13 +309,13 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
         )}
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="practice-actions grid grid-cols-2 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center">
             <button type="button" onClick={handleRun} disabled={busy} className="btn btn-secondary">
               <Play className="h-4 w-4" />
               Запустить
             </button>
             {(hasTests || hasGuidedChecks) && (
-              <button type="button" onClick={handleCheck} disabled={busy} className="btn btn-primary">
+              <button type="button" onClick={handleCheck} disabled={busy} className="btn btn-primary max-sm:col-span-2 max-sm:row-start-1">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}
                 {busy ? 'Проверяем…' : 'Проверить решение'}
               </button>
@@ -309,7 +323,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
             <button
               type="button"
               onClick={() => setDrafts((previous) => ({ ...previous, [activeTask.id]: activeTask.starter }))}
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm max-sm:col-span-2 max-sm:row-start-3"
             >
               <RotateCcw className="h-4 w-4" />
               Сбросить код
@@ -346,7 +360,7 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
               type="button"
               onClick={() => setShowSolution((value) => !value)}
               aria-expanded={showSolution}
-              className="inline-flex items-center gap-2 text-xs font-medium text-muted transition-colors hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 text-xs font-medium text-muted transition-colors hover:text-ink sm:min-h-0"
             >
               {showSolution ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showSolution ? 'Скрыть решение' : 'Показать решение'}
@@ -372,7 +386,15 @@ export default function PracticePanel({ lesson, completedTasks, onTaskSolved }: 
           </p>
         )}
 
-        <div aria-live="polite">
+        {solved && nextTask && (
+          <button type="button" disabled={busy} className="btn btn-secondary mt-3 w-full sm:w-auto" onClick={() => {
+            switchTask(nextTask);
+            document.getElementById('practice')?.scrollIntoView();
+          }}>
+            Следующее задание <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
+        <div ref={feedbackRef} aria-live="polite">
         {busy && (
           <div className="feedback-in mt-4 space-y-2">
             <p className="flex items-start gap-2 text-xs leading-relaxed text-faint">

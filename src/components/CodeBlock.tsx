@@ -2,7 +2,7 @@ import { useId, useState, type ReactElement } from 'react';
 import { Check, Copy, Lightbulb, Loader2, Play, Terminal } from 'lucide-react';
 import { explainError, runPython, type RunResult } from '../lib/pythonRunner';
 import { pyodideStageLabel, usePyodideStage } from '../lib/usePyodideStage';
-import { WindowDots } from './ui';
+import { useFeedbackScroll, WindowDots } from './ui';
 
 interface CodeBlockProps {
   code: string;
@@ -34,6 +34,7 @@ const INPUT_PATTERN = /\binput\s*\(/;
 
 export default function CodeBlock({ code, title, explanation, output }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
@@ -41,11 +42,18 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
   const pythonStage = usePyodideStage();
   const stdinId = useId();
   const hasInput = INPUT_PATTERN.test(code);
+  const feedbackRef = useFeedbackScroll(Boolean(result || crash));
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code).catch(() => undefined);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyFailed(false);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
+    }
   };
 
   const handleRun = async () => {
@@ -79,19 +87,19 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
   const showConsole = busy || Boolean(result) || Boolean(crash);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-code-line bg-code">
-      <div className="flex items-center justify-between gap-2 border-b border-code-line bg-code-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+    <div className="code-example overflow-hidden rounded-2xl border border-code-line bg-code">
+      <div className="flex flex-col justify-between gap-3 border-b border-code-line bg-code-2 p-3 sm:flex-row sm:items-center sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:flex-1 sm:gap-3">
           <WindowDots />
-          <span className="truncate font-mono text-xs text-[#b8cabf]">{title}</span>
+          <span className="font-mono text-[13px] text-[#b8cabf] sm:truncate sm:text-xs">{title}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="grid shrink-0 grid-cols-2 items-center gap-2 sm:flex">
           <button
             type="button"
             onClick={handleRun}
             disabled={busy}
             aria-label={busy ? 'Пример выполняется' : 'Запустить пример кода'}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[#c8f25c] px-3 text-xs font-medium text-[#101505] transition-colors hover:bg-[#d7f97d] disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-[#c8f25c] px-2 text-xs font-medium text-[#101505] transition-colors hover:bg-[#d7f97d] disabled:cursor-wait disabled:opacity-60 sm:h-8 sm:px-3"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -104,18 +112,18 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
             type="button"
             onClick={handleCopy}
             aria-label={copied ? 'Код скопирован' : 'Скопировать код'}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-code-line bg-code px-2.5 text-xs font-medium text-[#b8cabf] transition-colors hover:border-[#3a4a42] hover:text-[#eef1ef] sm:px-3"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-code-line bg-code px-2 text-xs font-medium text-[#b8cabf] transition-colors hover:border-[#3a4a42] hover:text-[#eef1ef] sm:h-8 sm:px-3"
           >
             <span key={copied ? 'copied' : 'copy'} className="pop-in inline-flex items-center gap-1.5">
               {copied ? (
                 <>
                   <Check className="h-4 w-4 text-[#86cf95]" />
-                  <span className="hidden sm:inline">Готово</span>
+                  <span>Готово</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4" />
-                  <span className="hidden sm:inline">Копировать</span>
+                  <span>Копировать</span>
                 </>
               )}
             </span>
@@ -123,12 +131,15 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
         </div>
       </div>
 
-      <div className="overflow-x-auto p-4 sm:p-5">
+      {copyFailed && (
+        <p role="status" className="px-3 pt-3 text-sm text-[#e0b56a]">Браузер запретил копирование. Выделите код и скопируйте его вручную.</p>
+      )}
+      <div className="overflow-x-auto p-3 sm:p-5">
         <pre className="font-mono text-[13px] leading-6">
           <code className="text-[#e2ece6]">
             {code.split('\n').map((line, index) => (
               <div key={index} className="flex">
-                <span className="mr-4 inline-block w-7 shrink-0 select-none text-right font-mono text-xs leading-6 tabular-nums text-[#4e6258]">
+                <span className="mr-2 inline-block w-4 shrink-0 select-none text-right font-mono text-xs leading-6 tabular-nums text-[#7f978a] sm:mr-4 sm:w-7">
                   {index + 1}
                 </span>
                 <span className="flex-1">
@@ -153,9 +164,12 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
             value={stdin}
             onChange={(event) => setStdin(event.target.value)}
             spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            autoComplete="off"
             rows={2}
             placeholder="По одному значению на строку"
-            className="code-area block w-full resize-y rounded-lg border border-code-line bg-code px-3 py-2 font-mono text-[12.5px] leading-relaxed text-[#e7f0ea] caret-[#c8f25c] outline-none transition-colors placeholder:text-[#7f978a] focus:border-[#c8f25c]/60"
+            className="code-area block w-full resize-y rounded-lg border border-code-line bg-code px-3 py-2 font-mono text-base leading-relaxed text-[#e7f0ea] caret-[#c8f25c] outline-none transition-colors placeholder:text-[#7f978a] focus:border-[#c8f25c]/60 sm:text-[12.5px]"
           />
           <p className="mt-2 text-xs leading-relaxed text-[#7f978a]">
             Каждый вызов input() читает одну строку. Введите данные и нажмите «Запустить».
@@ -173,7 +187,7 @@ export default function CodeBlock({ code, title, explanation, output }: CodeBloc
       )}
 
       {showConsole && (
-        <div className="border-t border-code-line bg-code px-4 py-3.5 sm:px-5" aria-live="polite">
+        <div ref={feedbackRef} className="border-t border-code-line bg-code px-4 py-3.5 sm:px-5" aria-live="polite">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#8fa398]">
               <Terminal className="h-4 w-4" />

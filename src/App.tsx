@@ -18,6 +18,7 @@ import {
   saveCertificateName,
   saveMistakes,
   saveProgress,
+  withCompletedLessons,
   type MistakeEntry,
   type ProgressSnapshot,
 } from './lib/progress';
@@ -25,11 +26,15 @@ import {
 type Theme = 'dark' | 'light';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
+    if (pathname === '/' && hash === '#modules') {
+      document.getElementById('modules')?.scrollIntoView({ behavior: 'instant' });
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname]);
+  }, [pathname, hash, key]);
 
   return null;
 }
@@ -47,8 +52,8 @@ function PageTransition({ children }: { children: ReactNode }) {
 }
 
 function App() {
-  const [completedLessons, setCompletedLessons] = useState<number[]>(() => loadProgress().lessons);
-  const [completedTasks, setCompletedTasks] = useState<string[]>(() => loadProgress().tasks);
+  const [progress, setProgress] = useState(loadProgress);
+  const { lessons: completedLessons, tasks: completedTasks, quizzes: completedQuizzes } = progress;
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(() => loadMistakes());
   const [certificateName, setCertificateName] = useState<string>(() => loadCertificateName());
   const [theme, setTheme] = useState<Theme>(() => {
@@ -62,8 +67,8 @@ function App() {
   });
 
   useEffect(() => {
-    saveProgress({ lessons: completedLessons, tasks: completedTasks });
-  }, [completedLessons, completedTasks]);
+    saveProgress(progress);
+  }, [progress]);
 
   useEffect(() => {
     saveMistakes(mistakes);
@@ -83,12 +88,16 @@ function App() {
     }
   }, [theme]);
 
-  const markLessonComplete = useCallback((lessonId: number) => {
-    setCompletedLessons((previous) => (previous.includes(lessonId) ? previous : [...previous, lessonId]));
+  const markReferenceRead = useCallback((lessonId: number) => {
+    setProgress((previous) => previous.lessons.includes(lessonId) ? previous : {
+      ...previous, lessons: [...previous.lessons, lessonId],
+    });
   }, []);
 
   const markTaskSolved = useCallback((taskId: string) => {
-    setCompletedTasks((previous) => (previous.includes(taskId) ? previous : [...previous, taskId]));
+    setProgress((previous) => previous.tasks.includes(taskId) ? previous : withCompletedLessons({
+      ...previous, tasks: [...previous.tasks, taskId],
+    }));
   }, []);
 
   const addMistake = useCallback((mistake: MistakeEntry) => {
@@ -99,32 +108,34 @@ function App() {
     setMistakes((previous) => (previous.some((item) => item.id === mistakeId) ? previous.filter((item) => item.id !== mistakeId) : previous));
   }, []);
 
+  const markQuizSolved = useCallback((id: string) => {
+    setProgress((previous) => previous.quizzes.includes(id) ? previous : withCompletedLessons({
+      ...previous, quizzes: [...previous.quizzes, id],
+    }));
+    resolveMistake(id);
+  }, [resolveMistake]);
+
   const clearMistakes = useCallback(() => {
     setMistakes([]);
   }, []);
 
   const resetProgress = useCallback(() => {
-    setCompletedLessons([]);
-    setCompletedTasks([]);
+    setProgress({ lessons: [], tasks: [], quizzes: [] });
     setMistakes([]);
     setCertificateName('');
     clearProgress();
   }, []);
 
   const importProgress = useCallback((snapshot: ProgressSnapshot) => {
-    setCompletedLessons(snapshot.lessons);
-    setCompletedTasks(snapshot.tasks);
+    setProgress({ lessons: snapshot.lessons, tasks: snapshot.tasks, quizzes: snapshot.quizzes });
     setMistakes(snapshot.mistakes);
     setCertificateName(snapshot.certificateName);
-    saveProgress({ lessons: snapshot.lessons, tasks: snapshot.tasks });
-    saveMistakes(snapshot.mistakes);
-    saveCertificateName(snapshot.certificateName);
   }, []);
 
   return (
     <Router>
       <ScrollToTop />
-      <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <div className="app-shell flex min-h-screen flex-col bg-canvas text-ink">
         <Header
           completedLessons={completedLessons}
           theme={theme}
@@ -149,10 +160,11 @@ function App() {
                 <LessonPage
                   completedLessons={completedLessons}
                   completedTasks={completedTasks}
-                  markLessonComplete={markLessonComplete}
+                  completedQuizzes={completedQuizzes}
+                  onReferenceRead={markReferenceRead}
                   markTaskSolved={markTaskSolved}
                   onMistake={addMistake}
-                  onResolved={resolveMistake}
+                  onQuizSolved={markQuizSolved}
                 />
               }
             />
@@ -162,6 +174,7 @@ function App() {
                 <ProgressPage
                   completedLessons={completedLessons}
                   completedTasks={completedTasks}
+                  completedQuizzes={completedQuizzes}
                   mistakes={mistakes}
                   certificateName={certificateName}
                   onReset={resetProgress}
@@ -173,7 +186,7 @@ function App() {
             <Route path="/game" element={<GamePage onMistake={addMistake} onResolved={resolveMistake} />} />
             <Route
               path="/mistakes"
-              element={<MistakesPage mistakes={mistakes} onResolved={resolveMistake} onClear={clearMistakes} />}
+              element={<MistakesPage mistakes={mistakes} onResolved={resolveMistake} onQuizSolved={markQuizSolved} onClear={clearMistakes} />}
             />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="*" element={<NotFoundPage />} />

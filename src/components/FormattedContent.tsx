@@ -6,7 +6,7 @@ interface FormattedContentProps {
 }
 
 const codeBlockClass =
-  'my-4 overflow-x-auto rounded-xl border border-code-line bg-code p-4 font-mono text-[13px] leading-6 text-[#e2ece6]';
+  'lesson-code my-4 overflow-x-auto rounded-xl border border-code-line bg-code p-3 font-mono text-[13px] leading-6 text-[#e2ece6] sm:p-4';
 
 function isTableLine(line: string): boolean {
   const trimmed = line.trim();
@@ -147,14 +147,14 @@ export default function FormattedContent({ content, compact = false }: Formatted
       if (rows.length > 0) {
         const [header, ...body] = rows;
         push(
-          <div key={blockIndex} className="my-4 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full border-collapse text-left text-sm">
+          <div key={blockIndex} className="lesson-table my-4 overflow-x-auto rounded-xl border border-line">
+            <table className="min-w-[520px] w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-line bg-panel-2/60">
                   {header.map((cell, index) => (
                     <th
                       key={index}
-                      className="px-4 py-2.5 font-display text-[13px] font-semibold text-ink"
+                      className="px-3 py-2.5 font-display text-[13px] font-semibold text-ink sm:px-4"
                     >
                       {inline(cell)}
                     </th>
@@ -170,8 +170,8 @@ export default function FormattedContent({ content, compact = false }: Formatted
                           key={cellIndex}
                           className={
                             cellIndex === 0
-                              ? 'px-4 py-2.5 align-top font-mono text-[13px] font-medium text-ink'
-                              : 'px-4 py-2.5 align-top leading-relaxed text-muted'
+                              ? 'px-3 py-2.5 align-top font-mono text-[13px] font-medium text-ink sm:px-4'
+                              : 'px-3 py-2.5 align-top leading-relaxed text-muted sm:px-4'
                           }
                         >
                           {inline(cell)}
@@ -195,7 +195,7 @@ export default function FormattedContent({ content, compact = false }: Formatted
         </blockquote>,
       );
     } else if (line.trim() === '') {
-      push(<div key={blockIndex} className={compact ? 'h-2' : 'h-3'} />);
+      push(<div key={blockIndex} className={compact ? 'hidden sm:block sm:h-2' : 'hidden sm:block sm:h-3'} />);
     } else {
       push(
         <p
