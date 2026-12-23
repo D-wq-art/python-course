@@ -67,13 +67,15 @@ if (iconSvg) {
 }
 
 const sha256 = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('base64');
+// Пути Pyodide синхронны с PYODIDE_VERSION и CDNS в src/lib/pythonRunner.ts.
+const pyodideSources = 'https://cdn.jsdelivr.net/pyodide/v0.28.0/full/ https://unpkg.com/pyodide@0.28.0/full/';
 const csp = [
   "default-src 'none'",
-  `script-src 'sha256-${sha256(scriptBody)}' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com`,
+  `script-src 'sha256-${sha256(scriptBody)}' 'wasm-unsafe-eval' ${pyodideSources}`,
   "style-src 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "img-src data:",
-  "connect-src https://cdn.jsdelivr.net https://unpkg.com",
+  `connect-src ${pyodideSources}`,
   "worker-src blob:",
   "base-uri 'none'",
   "form-action 'none'",

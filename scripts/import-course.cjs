@@ -16,6 +16,16 @@ const sources = {
   final: fs.readFileSync(path.join(archive, 'python-course-final.html'), 'utf8'),
   originalReact: JSON.parse(fs.readFileSync(path.join(root, 'src', 'data', 'legacy-lessons.json'), 'utf8')),
 };
+// Вычитанные и выверенные тексты уроков (основной источник контента).
+const lessonContentPath = path.join(archive, 'lesson-content.md');
+const lessonContent = {};
+if (fs.existsSync(lessonContentPath)) {
+  const raw = fs.readFileSync(lessonContentPath, 'utf8');
+  const parts = raw.split(/<!--\s*lesson:([\w-]+)\s*-->/);
+  for (let index = 1; index < parts.length; index += 2) {
+    lessonContent[parts[index]] = parts[index + 1].trim();
+  }
+}
 
 function readLiteral(source, marker, open = '[') {
   const declaration = source.indexOf(marker);
@@ -1085,6 +1095,9 @@ function extractStarterHint(starter) {
 }
 
 const taskOverrides = {
+  'print-t3': {
+    title: 'Оценка через выражение',
+  },
   'introspect-t2': {
     instruction: 'Создайте x = 5 и выведите название его типа. Точный вывод: одна строка «int».',
     starter: 'x = 5\n# слабая подсказка: type(x).__name__\n',
@@ -1092,6 +1105,49 @@ const taskOverrides = {
     solution: 'x = 5\nprint(type(x).__name__)',
   },
 };
+
+// Подсказки к заданиям, у которых в исходниках не было ни подсказки в стартере,
+// ни пометки «Без подсказок.». Короткие, наводящие на шаг, а не на готовый ответ.
+const taskHints = {
+  'print-t1': 'Каждая строка — отдельный print(). Во втором передайте через запятую строку "2 + 2 =" и выражение 2 + 2.',
+  'print-t3': 'Передайте в print() два аргумента через запятую: строку "Оценка:" и выражение 2 + 3.',
+  'vars-t1': 'Обмен в Python делается без третьей переменной: a, b = b, a.',
+  'vars-t3': 'Сдвиг тоже работает через кортеж: x, y, z = y, z, x. Справа значения вычисляются до присваивания.',
+  'types-t3': 'Считайте n = int(input()). Восклицательный знак добавит f-строка f"{n}!", а удвоить число можно через n * 2.',
+  'inputs-t1': 'Сложите два числа и выведите результат так: print("сумма:", a + b).',
+  'inputs-t2': 'Подставьте имя в f-строку: print(f"Привет, {name}!").',
+  'inputs-t3': 'Считайте возраст через int(input()), прибавьте 1 и напечатайте f-строку «Через год: …».',
+  'introspect-t1': 'Сравнение x is None само возвращает True или False — осталось напечатать результат.',
+  'introspect-t3': 'Напечатайте оба сравнения через print(a is None, b is None) — пробел print поставит сам. Пустая строка — это не None.',
+  'math-t3': 'Цифры трёхзначного числа: сотни n // 100, десятки n // 10 % 10, единицы n % 10.',
+  'mathadv-t3': 'Сначала возьмите модуль через abs(x), затем округлите результат до двух знаков: round(..., 2).',
+  'strings-t3': 'Первые три символа — срез s[:3], последние три — s[-3:].',
+  'strmeth-t3': 'Разделите строку методом split("=") и распакуйте результат в две переменные.',
+  'textwork-t1': 'Слово — палиндром, если оно равно своему развороту: s == s[::-1].',
+  'textwork-t3': 'Заведите best = words[0] и в цикле заменяйте его при len(w) > len(best) — строго больше, чтобы при равенстве осталось первое слово.',
+  'cond-t1': 'Начните с if age >= 18, затем elif age >= 12, а все остальные случаи обработайте в else.',
+  'cond-t3': 'Проверьте оба неравенства сразу: a < b and b < c.',
+  'logicops-t1': 'Оператор in проверяет подстроку: "о" in "кот".',
+  'logicops-t3': 'Пробел — это строка " ". Проверьте " " in s и выведите «да» или «нет».',
+  'whilel-t3': 'На каждом шаге берите последнюю цифру n % 10, накапливайте ответ r = r * 10 + цифра и уменьшайте n через n // 10.',
+  'whiletrue-t3': 'Сначала проверьте n == 0 и сделайте break; отрицательные пропускайте через continue до прибавления к сумме.',
+  'forloop-t3': 'Идите по буквам в цикле for и склеивайте результат через "-", не ставя дефис перед первой буквой.',
+  'loopelse-guided-extra': 'Внутри цикла при ch == "о" напечатайте «нашли» и сделайте break; else после цикла сработает, только если break не было.',
+  'lists-t3': 'Соберите nums = [a, b, c] и напечатайте три строки: print(nums), print(max(nums)), print(sum(nums)).',
+  'tuples-t3': 'Получите q, r = divmod(a, b), затем напечатайте f-строку f"{a}/{b} = {q}, остаток {r}".',
+  'dicts-t3': 'Разберите первую строку через split(), сохраните book = {name: phone} и проверьте if q in book.',
+  'listcomp-t3': 'Добавьте в генератор условие: [n for n in nums if n % 2 == 0].',
+  'funcs-t3': 'Верните строку из первых символов: first[0] + "." + last[0] + ".".',
+  'funcsarg-t3': 'props — это словарь. Если он пуст, верните name + ":". Иначе соберите пары f"{k}={v}" и соедините через ", ".',
+  'lambdarecur-t3': 'База рекурсии: при exp == 0 вернуть 1. Шаг: base * power_r(base, exp - 1).',
+  'mathmod-t3': 'После import math примените math.floor(x) и math.ceil(x).',
+  'tryexcept-t3': 'Оберните разбор строки и сложение в try, а в except ValueError выведите «ошибка ввода».',
+};
+
+function cleanTaskText(text) {
+  return plainText(text || '').replace(/\s*Без подсказок\.?\s*$/i, '').trim();
+}
+
 function tasksFor(topic) {
   const aliases = aliasesFor(topic);
   const tasks = [];
@@ -1105,7 +1161,7 @@ function tasksFor(topic) {
       const created = {
         id: task.id || `${alias}-task-${index + 1}`,
         title: task.title || `Задача ${index + 1}`,
-        instruction: plainText(task.text || ''),
+        instruction: cleanTaskText(task.text),
         starter: task.s || '# Напиши код здесь\n',
         input: fixture.tests?.find((test) => typeof test.stdin === 'string')?.stdin || '',
         tests: fixture.tests || [],
@@ -1115,7 +1171,7 @@ function tasksFor(topic) {
         ...override,
       };
       const extracted = extractStarterHint(created.starter);
-      const hint = created.hint || extracted.hint;
+      const hint = created.hint || extracted.hint || taskHints[created.id];
       tasks.push({
         ...created,
         starter: extracted.starter,
@@ -1174,6 +1230,7 @@ function tasksFor(topic) {
         { need: 'for-else', msg: 'Добавьте блок else после цикла for — он сработает, если break не выполнился.' },
       ],
       solution: chapter.task.sol || '',
+      hint: 'Внутри цикла при ch == "о" напечатайте «нашли» и сделайте break; else после цикла сработает, только если break не было.',
       checks: undefined,
     });
   }
@@ -1229,7 +1286,7 @@ function comparable(value) {
     .trim();
 }
 
-function contentFor(topic) {
+function baseFor(topic) {
   const { react } = topic[4] || {};
   const aliases = aliasesFor(topic);
   const sections = [];
@@ -1249,11 +1306,14 @@ function contentFor(topic) {
     if (practiceText) sections.push(practiceText);
   }
 
-  const base = uniqueBy(
+  return uniqueBy(
     sections.flatMap((section) => section.split(/\n{3,}/)).map((section) => section.trim()).filter(Boolean),
     (section) => section.replace(/\s+/g, ' '),
   ).join('\n\n');
+}
 
+function extrasFor(topic, base) {
+  const aliases = aliasesFor(topic);
   // Добавляем только те абзацы из ранних версий, которых нет в основном тексте.
   const baseComparable = comparable(base);
   const seen = new Set();
@@ -1278,8 +1338,14 @@ function contentFor(topic) {
       if (block.p) addText(block.p);
     }
   }
+  return extras;
+}
 
-  return [base, ...extras].filter(Boolean).join('\n\n');
+function contentFor(topic) {
+  const curated = lessonContent[topic[0]];
+  if (curated) return curated;
+  const base = baseFor(topic);
+  return [base, ...extrasFor(topic, base)].filter(Boolean).join('\n\n');
 }
 
 let id = 0;
